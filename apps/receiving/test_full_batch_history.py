@@ -68,7 +68,14 @@ class FullBatchHistoryTests(TestCase):
         self.assertContains(filtered, "Raw Data saved")
         self.assertNotContains(filtered, "Final Data edited")
         self.assertGreaterEqual(filtered.context["total_events"], 3)
-        self.assertEqual(len(filtered.context["activity"]), 1)
+        self.assertEqual(
+            [event["label"] for event in filtered.context["activity"]],
+            ["Raw Data batch created", "Raw Data saved"],
+        )
+        self.assertTrue(all(
+            event["source"] == "Raw Data"
+            for event in filtered.context["activity"]
+        ))
 
     def test_authenticated_user_without_custody_role_can_view_full_history(self):
         ordinary_user = User.objects.create_user(

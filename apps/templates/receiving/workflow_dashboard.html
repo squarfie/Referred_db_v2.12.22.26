@@ -14,6 +14,7 @@
       </div>
     </div>
     <div class="receiving-hero-actions">
+      <a class="btn btn-outline-light" href="{% url 'receiving_tracking_history_index' %}"><i class="fas fa-history mr-1" aria-hidden="true"></i>Tracking History</a>
       <a class="btn btn-info" href="{% url 'receiving_create' %}"><i class="fas fa-plus mr-2"></i>New receipt</a>
     </div>
   </header>
@@ -99,6 +100,7 @@
                   <a class="btn btn-sm btn-outline-primary" href="{% url 'receiving_workflow_detail' custody.batch_id %}?{{ row_query }}{{ role_page_obj.number }}">Details</a>
                   {% endif %}
                   {% endwith %}
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'receiving_workflow_detail' custody.batch_id %}"><i class="fas fa-history mr-1" aria-hidden="true"></i>Full History</a>
                   {% if custody.can_confirm_here %}<form method="post" class="d-inline" action="{% url 'receiving_workflow_confirm' custody.batch_id %}?{{ row_query }}{{ role_page_obj.number }}">{% csrf_token %}<input type="hidden" name="next" value="receiving_handoffs"><button type="submit" class="btn btn-sm btn-success">Confirm Receipt</button></form>{% endif %}
                   {% endwith %}
                 </td>
@@ -244,7 +246,7 @@
                   <button type="submit" class="endorsement-undo-icon mb-1" title="Undo unconfirmed batch endorsement" aria-label="Undo unconfirmed batch endorsement"><i class="fas fa-undo" aria-hidden="true"></i></button>
                 </form>
                 {% endif %}
-                <a class="btn btn-sm btn-outline-primary receiving-action-detail mb-1" href="{% url 'receiving_workflow_detail' custody.batch_id %}"><i class="fas fa-eye mr-1" aria-hidden="true"></i>Details</a>
+                <a class="btn btn-sm btn-outline-primary receiving-action-detail mb-1" href="{% url 'receiving_workflow_detail' custody.batch_id %}"><i class="fas fa-history mr-1" aria-hidden="true"></i>Full History</a>
               </div></td>
             </tr>
             {% endfor %}

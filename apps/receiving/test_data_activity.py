@@ -76,3 +76,36 @@ class DataActivityTests(TestCase):
         self.assertContains(response, "Raw Data copied to Final")
         self.assertContains(response, "Report released")
         self.assertContains(response, self.user.username)
+
+
+class CourierReceiptActivityTests(TestCase):
+    # Reuse the same actual Bench A intake fixture used by the receiving tests.
+    from apps.receiving.tests import LaboratoryReceivingWorkspaceTests as _Fixture
+    setUp = _Fixture.setUp
+    create_pending_accession = _Fixture.create_pending_accession
+
+    def test_courier_tracking_panel_shows_data_editor_and_release_actor(self):
+        accession = self.create_pending_accession()
+        batch = Batch_Table.objects.create(bat_Batch_Code="AUDIT-COURIER")
+        accession.batch = batch
+        accession.save(update_fields=["batch"])
+        record_data_activity(
+            batch_id=batch.pk, user=self.lab_user, action="raw_saved",
+            accession="26ARS_RI0001", fields=["Site_Org"],
+        )
+        record_data_activity(
+            batch_id=batch.pk, user=self.lab_user, action="final_saved",
+            accession="26ARS_RI0001",
+        )
+        record_data_activity(
+            batch_id=batch.pk, user=self.lab_user, action="released",
+            details="Official release",
+        )
+        response = self.client.get(
+            reverse("receiving_detail", kwargs={"receiving_id": self.receipt.receiving_id})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Raw Data saved")
+        self.assertContains(response, "Final Data edited")
+        self.assertContains(response, "Report released")
+        self.assertContains(response, self.lab_user.username)

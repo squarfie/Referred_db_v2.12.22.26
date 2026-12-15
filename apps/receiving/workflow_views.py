@@ -465,6 +465,23 @@ def workflow_detail(request, batch_id):
                 "actor": None, "description": "Official release recorded",
                 "source": "Verification",
             })
+    from .data_activity import batch_data_activity
+    data_events = batch_data_activity(custody.batch)
+    # Recent releases have an attributed audit event. Preserve the original
+    # date-only milestone only for legacy releases with no audit event.
+    release_times = [
+        event["when"] for event in data_events if event["label"] == "Report released"
+    ]
+    if release_times:
+        activity = [
+            event for event in activity
+            if not (
+                event["source"] == "Verification"
+                and event["label"] == "Released"
+                and any(abs((event["when"] - when).total_seconds()) < 5 for when in release_times)
+            )
+        ]
+    activity.extend(data_events)
     activity.sort(key=lambda entry: entry["when"])
     return render(request, "receiving/workflow_detail.html", {
         "custody": custody, "activity": activity,

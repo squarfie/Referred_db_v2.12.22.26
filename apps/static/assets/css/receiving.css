@@ -1705,6 +1705,8 @@ details.correction .correction-actions .btn {
 }
 .wf-page .wf-event--verification .wf-event-category { background: #f1edfb; color: #645399; }
 .wf-page .wf-event--custody .wf-event-category { background: #e8f6f5; color: #21756f; }
+.wf-page .wf-event--data .wf-event-dot { border-color: #2677b1; }
+.wf-page .wf-event--data .wf-event-category { background: #eaf3fc; color: #205f94; }
 .wf-page .wf-event-meta {
   display: flex;
   flex-wrap: wrap;

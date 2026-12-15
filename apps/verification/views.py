@@ -1568,7 +1568,20 @@ def verification_case_detail(request, case_id):
                 case.released_at = timezone.now()
                 case.mark_qr_generated()
 
-            case.save()
+            # Preserve status and actor attribution together for release.
+            with transaction.atomic():
+                case.save()
+                if action == "release":
+                    from apps.receiving.data_activity import record_data_activity
+                    release_batch_id = (
+                        case.final_batch_id
+                        or (case.final_accession.f_Batch_id_id if case.final_accession_id else None)
+                    )
+                    if release_batch_id:
+                        record_data_activity(
+                            batch_id=release_batch_id, user=request.user,
+                            action="released", details="Official verification release",
+                        )
             messages.success(request, f"Case updated to: {case.get_status_display()}.")
             return redirect("verification_case_detail", case_id=case.id)
 

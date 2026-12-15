@@ -1942,6 +1942,14 @@ def edit_final_data(request, id):
         entry.save()
 
     _handle_saved_final_comment_action(request, isolate)
+    if isolate.f_Batch_id_id:
+        from apps.receiving.data_activity import record_data_activity
+        record_data_activity(
+            batch_id=isolate.f_Batch_id_id, user=request.user, action="final_saved",
+            accession=isolate.f_AccessionNo,
+            fields=form.changed_data,
+            details="Final entry saved, including applicable antibiotic and classification data",
+        )
 
     messages.success(request, "Final data saved successfully.")
     next_after_save = (request.POST.get("next_after_save") or "").strip()

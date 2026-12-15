@@ -1569,6 +1569,12 @@ def verification_case_detail(request, case_id):
                 case.mark_qr_generated()
 
             case.save()
+            if action == "release" and case.final_batch_id:
+                from apps.receiving.data_activity import record_data_activity
+                record_data_activity(
+                    batch_id=case.final_batch_id, user=request.user,
+                    action="released", details="Official verification release",
+                )
             messages.success(request, f"Case updated to: {case.get_status_display()}.")
             return redirect("verification_case_detail", case_id=case.id)
 

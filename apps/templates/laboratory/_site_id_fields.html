@@ -1,6 +1,6 @@
 {% comment %}Site-reported organism picker. Used in the revival and Site ID forms. Values are copied from the sentinel site's referral form.{% endcomment %}
 <div class="lab-organism-picker site-id-picker" data-organism-picker data-allow-unlisted data-endpoint="{% url 'laboratory_organism_search' %}">
-  <label for="site-organism-search">Site-reported organism <span class="site-id-accession">{{ isolate.accession_number }}</span></label>
+  <label for="site-organism-search">Site-reported organism{% if show_accession != False %} <span class="site-id-accession">{{ isolate.accession_number }}</span>{% endif %}</label>
   <input id="site-organism-search" data-organism-search type="search" autocomplete="off" maxlength="255" class="form-control" value="{% if site_id %}{{ site_id.0 }} {{ site_id.1 }}{% endif %}" placeholder="Search by organism name or WHONET code" aria-describedby="site-organism-hint">
   <div class="organism-picker-results" data-organism-results role="listbox" hidden></div>
 

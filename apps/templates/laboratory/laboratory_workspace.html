@@ -1,6 +1,11 @@
 {% extends "layouts/base.html" %}{% load static %}
 {% block title %}Laboratory receiving{% endblock %}
 {% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1"><style>
+#receiving-summary input.is-invalid,
+#accessioning input.is-invalid {
+  border-color: #c43849;
+  background-color: #fff4f5;
+}
 .receiving-organism-grid input[type="number"] {appearance:auto;-moz-appearance:auto;}
 .receiving-organism-grid input[type="number"]::-webkit-inner-spin-button {opacity:1;}
 </style>{% endblock stylesheets %}
@@ -107,14 +112,19 @@
       </div>
   </section>
 
-  <section class="receiving-surface receiving-form-card mb-4{% if step_done.accessioning %} is-complete{% endif %}" id="accessioning">
+  <section class="receiving-surface receiving-form-card mb-4{% if step_done.accessioning %} is-complete{% endif %}" id="accessioning"
+           data-assigned="{{ assigned_isolate_count }}" data-accepted="{{ record.isolates_accepted }}"
+           data-rejected="{{ record.isolates_rejected }}" data-received="{{ record.total_isolates_received }}">
     <div class="receiving-card-header">
       <h2>Step 2: Accessioning</h2>
       <small><i class="fas fa-info-circle mr-1"></i> Save accession ranges before recording the organisms. Ungenerated ranges can be edited or removed here.</small>
     </div>
     <div class="receiving-card-body">
       {% if can_edit %}
-      <form method="post" action="{% url 'laboratory_accession_add' receipt.receiving_id %}" class="row align-items-end mb-3">
+      <p id="accession-count-feedback" class="text-danger small mb-2" aria-live="polite" hidden>
+        <span></span> <a href="#receiving-summary">Review receiving totals</a>
+      </p>
+      <form method="post" action="{% url 'laboratory_accession_add' receipt.receiving_id %}" class="row align-items-end mb-3" data-range-size="0">
         {% csrf_token %}
         {% if accession_form.non_field_errors %}<div class="col-12 alert alert-danger" role="alert">{{ accession_form.non_field_errors }}</div>{% endif %}
           <!-- LaboratoryAccession.date_referred -->
@@ -199,7 +209,7 @@
                   {% endif %}
                 {% elif can_edit %}
                 {% if not item.batch %}
-                <form id="accession-edit-{{ item.pk }}" method="post" action="{% url 'laboratory_accession_edit' item.pk %}">{% csrf_token %}</form>
+                <form id="accession-edit-{{ item.pk }}" method="post" action="{% url 'laboratory_accession_edit' item.pk %}" data-range-size="{{ item.isolate_count }}">{% csrf_token %}</form>
                 <button type="submit" form="accession-edit-{{ item.pk }}" class="btn btn-sm btn-outline-primary mb-1">Save edits</button>
                 {% endif %}
                 <!-- <form method="post" action="{% url 'laboratory_batch_transition' item.pk 'prepare' %}" class="d-inline">
@@ -594,4 +604,4 @@
   });
 </script>
 {% endblock content %}
-{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-inventory-grid.js' %}?v=inventory-columns"></script>{% endblock javascripts %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-inventory-grid.js' %}?v=inventory-columns"></script><script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script>{% endblock javascripts %}

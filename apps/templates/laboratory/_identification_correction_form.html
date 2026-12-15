@@ -1,7 +1,7 @@
 {% comment %}Correction disclosure used by Main Lab ID, Bench A isolate and Main Lab pages.{% endcomment %}
 {% with field_id=correction_kind|add:"-"|add:isolate.pk|stringformat:"s" %}
 <details class="correction mb-3">
-  <summary class="correction-summary">
+  <summary class="correction-summary" >
    <span>
   {% if correction_kind == 'final' and not isolate.approved_organism_code %}
     Record missing Final ID

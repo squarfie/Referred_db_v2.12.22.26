@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.utils.http import urlencode
 from .dashboard import handoff_queue_url, render_receiving_dashboard as _render_receiving_dashboard
 from .activity import receipt_activity, receipt_progress_milestones
 from .forms import ReferralReceiptForm
@@ -15,6 +16,7 @@ from apps.home.permissions import ROLE_LAB_ENCODER
 from .permissions import (can_permanently_delete_receipt, admin_receiving_delete_required, can_manage_secretariat_receiving, receiving_read_required, secretariat_receiving_required)
 from .qr import build_receipt_scan_url, render_qr_png
 from .services import (InvalidReceivingTransition, create_receipt, delete_receipt_permanently, can_delete_receipt_safely, endorse_receipt, recall_courier_endorsement, can_recall_courier_receipt, ReceivingPermissionDenied)
+from .services import delete_receipt_with_workflow
 
 def _receipt_or_404(receiving_id):
     return get_object_or_404(
@@ -178,13 +180,33 @@ def receiving_delete_permanently(request, receiving_id):
     accession or other dependent laboratory work exists.
     """
     receipt = _receipt_or_404(receiving_id)
+    delete_workflow = request.POST.get("scope") == "workflow"
+    dashboard_url = reverse("receiving_workflow_dashboard")
+    all_records_query = urlencode({
+        "tab": "all",
+        **{key: request.POST[key] for key in ("year", "per_page", "q") if key in request.POST},
+    })
+    return_url = f"{dashboard_url}?{all_records_query}"
     if request.POST.get("confirmation", "").strip() != "DELETE PERMANENTLY":
         messages.error(request, "Type DELETE PERMANENTLY to confirm.")
+        if delete_workflow:
+            return redirect(return_url)
         return redirect("receiving_detail", receiving_id=receiving_id)
     try:
-        delete_receipt_permanently(receipt_id=receipt.pk, user=request.user)
+        delete_receipt = delete_receipt_with_workflow if delete_workflow else delete_receipt_permanently
+        delete_receipt(receipt_id=receipt.pk, user=request.user)
+    except ReceivingPermissionDenied as exc:
+        raise PermissionDenied(str(exc)) from exc
+    except ReferralReceipt.DoesNotExist:
+        messages.info(request, "This receiving record has already been deleted.")
+        return redirect(return_url)
     except InvalidReceivingTransition as exc:
         messages.warning(request, str(exc))
+        if delete_workflow:
+            return redirect(return_url)
         return redirect("receiving_detail", receiving_id=receiving_id)
+    if delete_workflow:
+        messages.success(request, "Receiving record and linked workflow records permanently deleted.")
+        return redirect(return_url)
     messages.success(request, "Receiving record permanently deleted.")
     return redirect("secretariat_receiving_dashboard")

@@ -13,6 +13,44 @@ from apps.receiving.models import ReferralReceipt, ReceivingEvent
 
 
 class QrAcknowledgmentAndDeletionTests(TestCase):
+    def test_admin_can_delete_linked_workflow_from_all_records_and_keep_wgs(self):
+        from apps.home.models import Batch_Table, Referred_Data
+        from apps.home_final.models import Final_Data
+        from apps.receiving.models import LaboratoryAccession, LaboratoryIsolate, LaboratoryReceiving
+        from apps.verification.models import VerificationCase
+        from apps.wgs_app.models import WGS_Project
+
+        lab = LaboratoryReceiving.objects.create(receipt=self.receipt)
+        batch = Batch_Table.objects.create(bat_Batch_Code="WORKFLOW-DELETE")
+        accession_range = LaboratoryAccession.objects.create(
+            laboratory_receiving=lab, batch=batch, date_referred=self.receipt.date_received,
+            start_number=1, end_number=1,
+        )
+        isolate = LaboratoryIsolate.objects.create(
+            accession_range=accession_range, accession_number="WORKFLOW-DELETE-01",
+        )
+        raw = Referred_Data.objects.create(Batch_id=batch, AccessionNo=isolate.accession_number)
+        final = Final_Data.objects.create(f_Batch_id=batch, f_AccessionNo=isolate.accession_number)
+        case = VerificationCase.objects.create(final_batch=batch)
+        project = WGS_Project.objects.create(Ref_Accession=final)
+
+        dashboard = reverse("receiving_workflow_dashboard")
+        url = reverse("receiving_delete_permanently", args=[self.receipt.receiving_id])
+        data = {"scope": "workflow", "confirmation": "DELETE PERMANENTLY", "year": "all"}
+        self.client.force_login(self.secretariat)
+        self.assertNotContains(self.client.get(dashboard, {"tab": "all", "year": "all"}), 'name="scope" value="workflow"')
+        self.assertEqual(self.client.post(url, data).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(dashboard, {"tab": "all", "year": "all"}), 'name="scope" value="workflow"')
+        self.assertNotContains(self.client.get(dashboard, {"tab": "processing", "year": "all"}), 'name="scope" value="workflow"')
+        response = self.client.post(url, data)
+        self.assertRedirects(response, f"{dashboard}?tab=all&year=all", fetch_redirect_response=False)
+        for record in (self.receipt, lab, accession_range, isolate, batch, raw, final, case):
+            self.assertFalse(type(record).objects.filter(pk=record.pk).exists())
+        project.refresh_from_db()
+        self.assertIsNone(project.Ref_Accession_id)
+        self.assertEqual(project.original_accession, isolate.accession_number)
+
     def setUp(self):
         self.site = SiteData.objects.create(SiteCode="QRX", SiteName="QR Test Site")
         self.secretariat = User.objects.create_user("qr_secretariat", password="test-pass")

@@ -2,9 +2,24 @@ from apps.laboratory.permissions import can_confirm_lab_receipt
 from datetime import datetime
 
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from .models import LaboratoryReceiving, ReceivingEvent, ReferralReceipt
+from .models import (
+    LaboratoryAccession,
+    LaboratoryAdditionalOrganismCount,
+    LaboratoryBatchHandoff,
+    LaboratoryBatchHandoffEvent,
+    LaboratoryBiobank,
+    LaboratoryIdentification,
+    LaboratoryIdentificationCorrection,
+    LaboratoryIsolate,
+    LaboratoryOrganismCount,
+    LaboratoryReceiving,
+    ReceivingEvent,
+    ReferralReceipt,
+)
+from apps.home.models import Batch_Table
 from apps.home.permissions import ROLE_ADMIN, get_user_roles
 
 from .permissions import (
@@ -229,3 +244,48 @@ def delete_receipt_permanently(*, receipt_id, user):
     if lab_record is not None:
         lab_record.delete()
     receipt.delete()
+
+
+@transaction.atomic
+def delete_receipt_with_workflow(*, receipt_id, user):
+    _require_permission(
+        ROLE_ADMIN in get_user_roles(user),
+        "Only Admins may delete a receipt and its downstream records.",
+    )
+    receipt = ReferralReceipt.objects.select_for_update().get(pk=receipt_id)
+    lab = LaboratoryReceiving.objects.select_for_update().filter(receipt=receipt).first()
+    try:
+        if lab is not None:
+            ranges = list(
+                LaboratoryAccession.objects.select_for_update().filter(laboratory_receiving=lab)
+            )
+            range_ids = [item.pk for item in ranges]
+            batches = list(
+                Batch_Table.objects.select_for_update().filter(
+                    pk__in=[item.batch_id for item in ranges if item.batch_id]
+                ).order_by("pk")
+            )
+            isolate_ids = list(
+                LaboratoryIsolate.objects.select_for_update().filter(
+                    accession_range_id__in=range_ids
+                ).values_list("pk", flat=True)
+            )
+            LaboratoryIdentificationCorrection.objects.filter(isolate_id__in=isolate_ids).delete()
+            LaboratoryIdentification.objects.filter(isolate_id__in=isolate_ids).delete()
+            LaboratoryBiobank.objects.filter(isolate_id__in=isolate_ids).delete()
+            LaboratoryIsolate.objects.filter(pk__in=isolate_ids).delete()
+            LaboratoryBatchHandoffEvent.objects.filter(handoff__accession_id__in=range_ids).delete()
+            LaboratoryBatchHandoff.objects.filter(accession_id__in=range_ids).delete()
+            LaboratoryAdditionalOrganismCount.objects.filter(accession_range_id__in=range_ids).delete()
+            LaboratoryOrganismCount.objects.filter(accession_range_id__in=range_ids).delete()
+            LaboratoryAccession.objects.filter(pk__in=range_ids).delete()
+            # Batch deletion cascades through Raw, Final and Verification.
+            # WGS references to Final use SET_NULL and keep their source records.
+            for batch in batches:
+                batch.delete()
+            lab.delete()
+        receipt.delete()
+    except ProtectedError as exc:
+        raise InvalidReceivingTransition(
+            "Deletion was canceled because another record still protects this receipt or its workflow."
+        ) from exc

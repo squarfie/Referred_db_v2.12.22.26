@@ -205,6 +205,18 @@
                 </form>
                 {% endif %}
                 <a class="btn btn-sm btn-outline-primary receiving-action-detail mb-1" href="{% url 'receiving_detail' receipt.receiving_id %}?from_tab={{ active_tab }}"><i class="fas fa-eye mr-1"></i>Details</a>
+                {% if is_admin and active_tab == 'all' %}
+                <form method="post" class="d-inline" action="{% url 'receiving_delete_permanently' receipt.receiving_id %}"
+                      onsubmit="const typed = window.prompt('Permanently delete this receipt and its linked laboratory (including biobank), Raw, Final and verification records? WGS data is kept. Type DELETE PERMANENTLY to confirm.'); if (typed !== 'DELETE PERMANENTLY') return false; this.elements.confirmation.value = typed; return true;">
+                  {% csrf_token %}
+                  <input type="hidden" name="scope" value="workflow">
+                  <input type="hidden" name="confirmation" value="">
+                  <input type="hidden" name="year" value="{{ selected_year }}">
+                  <input type="hidden" name="per_page" value="{{ per_page }}">
+                  <input type="hidden" name="q" value="{{ q }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger mb-1"><i class="fas fa-trash mr-1" aria-hidden="true"></i>Delete</button>
+                </form>
+                {% endif %}
               </div></td>
             </tr>
             {% endfor %}

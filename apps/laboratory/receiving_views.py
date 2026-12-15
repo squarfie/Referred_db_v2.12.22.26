@@ -394,6 +394,7 @@ def laboratory_receiving_workspace(request, receiving_id):
         "accession_form": LaboratoryAccessionForm(initial={"date_referred": record.date_accepted or receipt.lab_date_received}),
         "organism_form": LaboratoryOrganismCountForm(),
         "ranges": ranges, "batch_rows": batch_rows, "workflow_rows": workflow_rows, "organism_rows": organism_rows, "register_columns": register_columns, "can_edit": can_edit,
+        "assigned_isolate_count": sum(item.isolate_count for item in ranges),
         "register_groups": column_groups(columns),
         "inventory_summary_colspan": len(columns) + (3 if can_edit else 2),
         "final_rows": visible_final_rows, "final_tabs": final_tabs,

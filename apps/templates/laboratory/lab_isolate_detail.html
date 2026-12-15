@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 {% block title %}Isolate {{ isolate.accession_number }}{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-organism-picker.css' %}"><link rel="stylesheet" href="{% static 'assets/css/laboratory-isolate-progress.css' %}?v=20261126-disposition-1"><link rel="stylesheet" href="{% static 'assets/css/isolate-page.css' %}?v=20261126-isolate-3"><link rel="stylesheet" href="{% static 'assets/css/isolate-page-2.css' %}?v=20261126-isolate-page-2-1"><link rel="stylesheet" href="{% static 'assets/css/isolate-history-layout.css' %}?v=20261126-history-left-2">{% endblock stylesheets %}
+{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-organism-picker.css' %}"><link rel="stylesheet" href="{% static 'assets/css/laboratory-isolate-progress.css' %}?v=20261126-disposition-1"><link rel="stylesheet" href="{% static 'assets/css/isolate-page.css' %}?v=20261126-isolate-3"><link rel="stylesheet" href="{% static 'assets/css/isolate-page-2.css' %}?v=disposition-layout-2"><link rel="stylesheet" href="{% static 'assets/css/isolate-history-layout.css' %}?v=20261126-history-left-2">{% endblock stylesheets %}
 {% block content %}
 <main class="receiving-page isolate-detail-page" data-page="laboratory-isolate">
 
@@ -11,8 +11,7 @@
     <div>
       <p class="receiving-eyebrow">Bench A / Laboratory Receiving</p>
       <h1>{{ isolate.accession_number }}</h1>
-      <p class="receiving-hero-subtitle">Batch {{ isolate.accession_range.batch_number }} / {{ isolate.accession_range.total_batches }} &middot; Range {{ isolate.accession_range.reference_range }}{% if isolate.accession_range.batch %} &middot; {{ isolate.accession_range.batch.bat_Batch_Code }}{% endif %}</p>
-      <p class="receiving-hero-subtitle">{{ isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }} &middot; {{ isolate.get_status_display }}</p>
+      {% if isolate.accession_range.batch %}<p class="receiving-hero-subtitle">{{ isolate.accession_range.batch.bat_Batch_Code }}</p>{% endif %}
     </div>
   </div>
   <div class="receiving-hero-actions">
@@ -30,9 +29,7 @@
 <section class="receiving-surface isolate-progress-panel mb-3" aria-label="Isolate workflow progress">
   <div class="isolate-progress-heading">
     <div>
-      <p class="receiving-eyebrow">Bench A workflow progress</p>
       <h2>Processing milestones</h2>
-      <p class="isolate-progress-caption">Receipt and accession-range milestones are shared with other isolates. Scientific milestones reflect this accession.</p>
     </div>
     <div class="isolate-progress-total"><strong>{{ isolate_progress.completed }} / {{ isolate_progress.total }}</strong><span>completed</span></div>
   </div>
@@ -52,8 +49,7 @@
     <div class="isolate-summary-heading">
       <span class="isolate-summary-icon"><i class="fas fa-vial" aria-hidden="true"></i></span>
       <div>
-        <p class="receiving-eyebrow">Isolate record</p>
-        <h2>{{ isolate.accession_number }}</h2>
+        <h2>Isolate details</h2>
         <span class="isolate-summary-status">{{ isolate.get_status_display }}</span>
       </div>
     </div>
@@ -62,10 +58,11 @@
       <div><dt>Accession range</dt><dd>{{ isolate.accession_range.reference_range }}</dd></div>
       <div><dt>Batch</dt><dd>{{ isolate.accession_range.batch_number }} of {{ isolate.accession_range.total_batches }}</dd></div>
     </dl>
-    <p class="isolate-summary-note">The accession QR is used for Main Laboratory handoff and resuming identification. Scanning or printing does not confirm receipt or scientific processing.</p>
+  </div>
+  <div class="ip-qr-controls">
+    <img src="{% url 'laboratory_isolate_qr' isolate.pk %}" width="100" height="100" alt="Scan accession {{ isolate.accession_number }}">
     <a class="btn btn-sm btn-outline-primary" href="{% url 'laboratory_isolate_scan_label' isolate.pk %}" target="_blank" rel="noopener"><i class="fas fa-print mr-1" aria-hidden="true"></i>Print accession QR</a>
   </div>
-  <figure class="isolate-summary-qr"><img src="{% url 'laboratory_isolate_qr' isolate.pk %}" width="136" height="136" alt="Scan accession {{ isolate.accession_number }}"><figcaption>{{ isolate.accession_number }}</figcaption></figure>
 </section>
 
 <!-- Current step -->
@@ -84,6 +81,7 @@
 
   <div class="receiving-card-body ip-step-body">
 
+    {% if disposition %}<div class="ip-disposition-layout">{% endif %}
     {% if disposition %}
     <section class="isolate-disposition-summary" aria-label="Completed disposition decision">
       <div class="isolate-disposition-summary-head">
@@ -109,7 +107,7 @@
       <p class="isolate-disposition-next"><strong>Next</strong>{{ disposition.next_step }}</p>
     </section>
     {% endif %}
-<br>
+    {% if next_action.section != 'revival' or not can_edit_site_id or not can_review or not next_action.allowed or isolate.status == 'revival_failed' %}
     <div class="isolate-site-id-panel">
       <div>
         <span class="isolate-fact-label">Site-reported identification</span>
@@ -117,6 +115,8 @@
       </div>
       <p>Reference for confirmatory ID/AST. Main Laboratory results are recorded separately.</p>
     </div>
+    {% endif %}
+    {% if disposition %}</div>{% endif %}
 
     {% if can_edit_site_id and next_action.section != 'revival' %}
     <details class="ip-disclosure">
@@ -136,13 +136,16 @@
       <p class="ip-lead">{% if isolate.status == 'non_viable' %}This isolate is non-viable. The scientific record is preserved below.{% else %}Processing is complete. The scientific record and storage details are available below.{% endif %}</p>
 
     {% elif next_action.section == 'site_banked' %}
-      <div class="alert alert-info"><div>Temporary Site ID storage is not workflow complete. Main Lab Staff can retrieve this isolate for ID testing from Biobank Inventory.</div></div>
+      <section class="ip-storage-next" aria-labelledby="ip-storage-next-title">
+      <h3 id="ip-storage-next-title">Temporary storage</h3>
+      <p>Main Lab staff can retrieve this isolate for ID testing from Biobank Inventory.</p>
       {% if can_bank %}
       <details class="ip-disclosure">
         <summary>Edit temporary storage details</summary>
         <div class="ip-disclosure-body">{% include 'laboratory/_lab_isolate_storage_form.html' %}</div>
       </details>
       {% endif %}
+      </section>
 
     {% elif not next_action.allowed %}
       <p class="ip-lead">Waiting for {{ next_action.owner }} to {{ next_action.label|lower }}.</p>
@@ -161,25 +164,33 @@
           <button type="submit" class="btn btn-warning"><i class="fas fa-redo mr-1" aria-hidden="true"></i>Retry revival</button>
         </form>
       {% else %}
-        <small><i class="fas fa-info-circle mr-1"></i>Record the actual revival start, completion and outcome. Harvest date is recorded with lyophilization.</small>
-        <form method="post" action="{% url 'laboratory_revival_outcome' isolate.pk %}" class="ip-form">
+        <form method="post" action="{% url 'laboratory_revival_outcome' isolate.pk %}" class="ip-form ip-revival-form">
           {% csrf_token %}
-          {% if can_edit_site_id %}{% include 'laboratory/_site_id_fields.html' %}{% endif %}
-          <div class="ip-grid-3">
+          <div class="ip-revival-layout{% if can_edit_site_id %} has-site-id{% endif %}">
+          {% if can_edit_site_id %}
+          <section class="ip-revival-group" aria-label="Site-reported identification">
+            {% include 'laboratory/_site_id_fields.html' with show_accession=False %}
+          </section>
+          {% endif %}
+          <section class="ip-revival-group" aria-labelledby="revival-details-title">
+          <h3 id="revival-details-title">Revival details</h3>
+          <div class="ip-revival-dates">
             <div class="receiving-field"><label for="revival-started">Revival started</label>
               <input id="revival-started" data-model="LaboratoryIsolate" data-field="revival_started_at" name="started_at" type="datetime-local" step="1" value="{{ revival_attempt_start|date:'Y-m-d\TH:i:s' }}" class="form-control" required style="height: 38px;"></div>
             <div class="receiving-field"><label for="revival-completed">Revival completed</label>
               <input id="revival-completed" data-model="LaboratoryIsolate" data-field="revival_completed_at" name="completed_at" type="datetime-local" step="1" class="form-control" required style="height: 38px;">
             </div>
+          </div>
             <div class="receiving-field"><label for="revival-outcome">Outcome</label>
               <select id="revival-outcome" data-model="LaboratoryIsolate" data-field="status" name="status" class="form-control" required style="height: 38px;">
               <option value="">Choose outcome</option><option value="revived">Revived</option><option value="revival_failed">Revival failed</option><option value="non_viable">Non-viable</option>
             </select>
             </div>
-          </div>
           <div class="receiving-field">
             <label for="revival-reason">Reason / observations <span class="ip-hint">(required for unsuccessful outcomes)</span></label>
             <textarea id="revival-reason" data-model="LaboratoryIsolate" data-field="revival_failed_reason" name="reason" class="form-control" maxlength="1000"></textarea>
+          </div>
+          </section>
           </div>
           <div class="ip-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-check mr-1" aria-hidden="true"></i>Record revival outcome</button></div>
         </form>

@@ -618,7 +618,5 @@ def delete_concordance_when_final_deleted(sender, instance, **kwargs):
     delete the ConcordanceReport for that batch.
     """
 
-    batch = instance.f_Batch_id
-
-    if batch:
-        ConcordanceReport.objects.filter(batch=batch).delete()
+    if instance.f_Batch_id_id:
+        ConcordanceReport.objects.filter(batch_id=instance.f_Batch_id_id).delete()

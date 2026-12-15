@@ -16,7 +16,10 @@
   </div>
 
   {% if isolate.identification_source == 'site' %}
-  <div class="receiving-notice alert alert-info"><i class="fas fa-info-circle" aria-hidden="true"></i><div>Direct banking uses the referring site's identification. This is temporary storage; Main Laboratory testing is still required before final banking. A harvest date is required for sticker printing.</div></div>
+  <div class="receiving-notice alert alert-info">
+    {% if show_notice_icon %}<i class="fas fa-info-circle" aria-hidden="true"></i>{% endif %}
+    <div>Direct banking uses the referring site's identification. This is temporary storage; Main Laboratory testing is still required before final banking. A harvest date is required for sticker printing.</div>
+  </div>
   {% endif %}
 
   {% if isolate.identification_source == 'main_lab' and isolate.status == 'ready_for_biobank' and not storage_only %}

@@ -1,0 +1,34 @@
+{% load static widget_tweaks %}
+<link rel="stylesheet" href="{% static 'assets/css/recommendation-table.css' %}">
+<div data-recommendation-table-editor class="recommendation-editor">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+    <label class="form-control-label mb-0" for="{{ field.id_for_label }}">Recommendation</label>
+    <button type="button" class="btn btn-outline-info btn-sm" data-table-open>Add recommendation table</button>
+  </div>
+  {{ field|append_attr:"class: form-control" }}
+  <div data-table-preview class="table-responsive"></div>
+  <dialog class="recommendation-editor-dialog" aria-labelledby="recommendation-table-title">
+    <div class="recommendation-editor-header">
+      <h5 id="recommendation-table-title"><i class="fas fa-table" aria-hidden="true"></i> Recommendation table</h5>
+      <button type="button" class="recommendation-editor-close" data-table-cancel aria-label="Close recommendation table">×</button>
+    </div>
+    <div class="recommendation-editor-body">
+      <p>Use the first row for headings. The table appears below your recommendation.</p>
+      <div class="table-responsive">
+        <table class="recommendation-editor-grid" aria-label="Recommendation table cells">
+          <tbody data-table-cells></tbody>
+        </table>
+      </div>
+      <div class="d-flex flex-wrap">
+        <button type="button" class="btn btn-outline-info btn-sm mr-2 mb-2" data-table-add-row>Add row</button>
+        <button type="button" class="btn btn-outline-info btn-sm mr-2 mb-2" data-table-add-column>Add column</button>
+        <button type="button" class="btn btn-outline-danger btn-sm mb-2" data-table-remove>Remove table</button>
+      </div>
+    </div>
+    <div class="recommendation-editor-footer">
+      <button type="button" class="btn btn-secondary btn-sm" data-table-cancel>Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" data-table-apply>Apply table</button>
+    </div>
+  </dialog>
+</div>
+<script defer src="{% static 'assets/js/recommendation-table.js' %}?v=2"></script>

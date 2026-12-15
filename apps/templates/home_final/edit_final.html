@@ -1264,7 +1264,7 @@ label.form-control-label{
                       </div>
                       <div class="col-lg-7">
                           <div class="form-group">
-                              <label class='form-control-label' for='f_ars_reco'>Recommendation</label> {{form.f_ars_reco| append_attr:"class: form-control"}}
+                              {% include "includes/recommendation_table_editor.html" with field=form.f_ars_reco %}
                           </div>
                         </div>
                         </div>
@@ -1480,6 +1480,7 @@ label.form-control-label{
 
 <!-- Specific JS goes HERE -->
 {% block javascripts %}
+<script src="{% static 'assets/js/phenotype-search.js' %}"></script>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 
@@ -1714,11 +1715,7 @@ document.addEventListener("DOMContentLoaded", function () {
         search.value = search.value.trim() || target.value.trim() || selectedText();
 
         function matchingOptions() {
-            const typed = search.value.trim().toLowerCase();
-            if (!typed) return options.slice(0, 8);
-            return options
-                .filter(option => option.text.toLowerCase().includes(typed))
-                .slice(0, 8);
+            return matchPhenotypeOptions(options, search.value);
         }
 
         function closeResults() {
@@ -1788,9 +1785,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         function applyPhenotype() {
             const typedRaw = search.value.trim();
-            const typed = typedRaw.toLowerCase();
-            const match = options.find(option => option.text.toLowerCase() === typed)
-                || options.find(option => option.text.toLowerCase().includes(typed));
+            const [match] = matchingOptions();
 
             if (!typedRaw) {
                 applyCustomText("");

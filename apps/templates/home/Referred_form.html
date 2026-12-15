@@ -1122,7 +1122,7 @@ label.form-control-label{
                       </div>
                       <div class="col-lg-6">
                           <div class="form-group">
-                              <label class='form-control-label' for='ars_reco'>Recommendation</label> {{form.ars_reco| append_attr:"class: form-control"}}
+                              {% include "includes/recommendation_table_editor.html" with field=form.ars_reco %}
                           </div>
                         </div>
                         </div>
@@ -1155,6 +1155,7 @@ label.form-control-label{
 
 <!-- Specific JS goes HERE -->
 {% block javascripts %}
+<script src="{% static 'assets/js/phenotype-search.js' %}"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -1636,17 +1637,12 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       function matchingOptions() {
-        const query = search.value.trim().toLowerCase();
-        if (!query) return options.slice(0, 8);
-        return options.filter(option =>
-          option.text.toLowerCase().includes(query) ||
-          option.value.toLowerCase().includes(query)
-        ).slice(0, 8);
+        return matchPhenotypeOptions(options, search.value);
       }
 
-      function applyText(text) {
+      function applyText(text, value = "") {
         search.value = text;
-        select.value = "";
+        select.value = value;
         target.value = isClearText(text) ? "" : text;
         select.dispatchEvent(new Event("change", { bubbles: true }));
         target.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1661,10 +1657,10 @@ document.addEventListener("DOMContentLoaded", function () {
       function renderResults() {
         const matches = matchingOptions();
         results.innerHTML = "";
-        matches.forEach(option => {
+        matches.forEach((option, index) => {
           const item = document.createElement("button");
           item.type = "button";
-          item.className = "phenotype-result";
+          item.className = "phenotype-result" + (index === 0 ? " is-active" : "");
           item.textContent = option.text;
           item.addEventListener("mousedown", event => event.preventDefault());
           item.addEventListener("click", () => {
@@ -1685,6 +1681,13 @@ document.addEventListener("DOMContentLoaded", function () {
       search.value = search.value.trim() || target.value.trim() || selectedText();
 
       search.addEventListener("focus", renderResults);
+      search.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+        } else if (event.key === "Escape") {
+          closeResults();
+        }
+      });
       search.addEventListener("input", () => {
         search.setCustomValidity("");
         if (!search.value.trim()) {
@@ -1702,6 +1705,11 @@ document.addEventListener("DOMContentLoaded", function () {
           return;
         }
         search.setCustomValidity("");
+        const [match] = matchingOptions();
+        if (match) {
+            applyText(match.text, match.value);
+            return;
+        }
         applyText(text);
       });
       window.addEventListener("resize", () => {

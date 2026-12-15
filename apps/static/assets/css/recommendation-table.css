@@ -1,0 +1,112 @@
+.recommendation-editor-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(40rem, calc(100% - 2rem));
+  max-height: min(85vh, 44rem);
+  padding: 0;
+  border: 1px solid #cbddeb;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f2f4a;
+  box-shadow: 0 20px 48px rgba(12, 34, 56, .28);
+}
+
+.recommendation-editor-dialog::backdrop {
+  background: rgba(12, 34, 56, .57);
+}
+
+.recommendation-editor-header,
+.recommendation-editor-footer {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .8rem 1rem;
+}
+
+.recommendation-editor-header {
+  justify-content: space-between;
+  color: #fff;
+  background: linear-gradient(120deg, #0c2238, #0f2f4a 52%, #137f89);
+  border-bottom: 3px solid #00bcd4;
+}
+
+.recommendation-editor-header h5 {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.recommendation-editor-header i {
+  margin-right: .35rem;
+  color: #75dce5;
+}
+
+.recommendation-editor-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: .2rem .35rem;
+}
+
+.recommendation-editor-body {
+  padding: 1rem;
+}
+
+.recommendation-editor-body p {
+  font-size: .83rem;
+  color: #45627a;
+  margin: 0 0 .75rem;
+}
+
+.recommendation-editor-grid,
+.recommendation-editor-preview {
+  width: auto;
+  border-collapse: collapse;
+  margin: 0 0 .75rem;
+}
+
+.recommendation-editor-grid td,
+.recommendation-editor-preview :is(th, td) {
+  border: 1px solid #cbddeb;
+  padding: .28rem .5rem;
+  font-size: .84rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.recommendation-editor-grid tr:first-child,
+.recommendation-editor-preview th {
+  background: #edf7fa;
+  color: #0f2f4a;
+  font-weight: 600;
+}
+
+.recommendation-editor-grid td {
+  vertical-align: top;
+}
+
+.recommendation-editor-grid td:first-child {
+  padding-inline: .25rem;
+}
+
+.recommendation-editor-grid input {
+  width: 7rem;
+  min-width: 6rem;
+  background: #f8fbfd;
+  border-color: #cbddeb;
+}
+
+.recommendation-editor-preview :is(th, td) {
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.recommendation-editor-footer {
+  justify-content: flex-end;
+  background: #f3f8fb;
+  border-top: 1px solid #d8e5ef;
+}

@@ -80,6 +80,7 @@ from openpyxl.styles import Font
 # Project Imports
 # ================================
 from apps.home.views import _apply_signature_defaults_to_batch, link_callback
+from apps.home.recommendation_tables import chunk_recommendation_report, split_recommendation
 from apps.home.models import *
 from apps.home.forms import *
 from apps.home.permissions import (
@@ -2053,15 +2054,10 @@ def _blank_no_organism_report_fields(isolate):
         isolate.f_ars_ip_ipi = ""
 
 
-def _chunk_pdf_isolates_for_print(isolates, recommendation_attr, max_per_page=2):
-    isolate_list = list(isolates)
-    return [
-        isolate_list[i:i + max_per_page]
-        for i in range(0, len(isolate_list), max_per_page)
-    ]
-
-
 def _pdf_has_long_recommendation(value):
+    value, rows = split_recommendation(value)
+    if rows:
+        return True
     text = str(value or "").strip()
     if not text:
         return False
@@ -2128,7 +2124,7 @@ def generate_final_batch_pdf_panel_old(request, id):
         key=final_ars_sort_key
     )
 
-    isolate_pages = _chunk_pdf_isolates_for_print(isolates, "f_ars_reco", max_per_page=2)
+    isolate_pages = chunk_recommendation_report(isolates)
 
 
     # these are the constants

@@ -6,6 +6,7 @@ from django.db.models import Q
 from operator import attrgetter
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
+from apps.home.recommendation_tables import render_recommendation_table, split_recommendation
 from apps.home.models import Organism_List
 
 register = template.Library()
@@ -685,6 +686,12 @@ def _preserve_recommendation_spacing(line):
 
 
 @register.filter
+def recommendation_table(value):
+    _, rows = split_recommendation(value)
+    return render_recommendation_table(rows) if rows else ""
+
+
+@register.filter
 def number_recommendations(value):
     """
     Formats recommendation text as a numbered list.
@@ -692,6 +699,11 @@ def number_recommendations(value):
     Indented lines remain under the preceding recommendation
     without receiving their own number.
     """
+
+    text, rows = split_recommendation(value)
+    if rows:
+        prose = number_recommendations(text) if text.strip() else ""
+        return mark_safe(prose + render_recommendation_table(rows))
 
     cleaned_items = _recommendation_items(value)
 

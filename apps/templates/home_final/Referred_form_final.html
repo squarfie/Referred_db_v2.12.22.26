@@ -966,6 +966,7 @@ label.form-control-label{
 
 <!-- Specific JS goes HERE -->
 {% block javascripts %}
+<script src="{% static 'assets/js/phenotype-search.js' %}"></script>
 
 <script>
   const scrollTopControl = document.getElementById("scrollTopControl");
@@ -1248,17 +1249,12 @@ label.form-control-label{
             }
 
             function matchingOptions() {
-                const query = search.value.trim().toLowerCase();
-                if (!query) return options.slice(0, 8);
-                return options.filter(option =>
-                    option.text.toLowerCase().includes(query) ||
-                    option.value.toLowerCase().includes(query)
-                ).slice(0, 8);
+                return matchPhenotypeOptions(options, search.value);
             }
 
-            function applyText(text) {
+            function applyText(text, value = "") {
                 search.value = text;
-                select.value = "";
+                select.value = value;
                 target.value = isClearText(text) ? "" : text;
                 select.dispatchEvent(new Event("change", { bubbles: true }));
                 target.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1273,10 +1269,10 @@ label.form-control-label{
             function renderResults() {
                 const matches = matchingOptions();
                 results.innerHTML = "";
-                matches.forEach(option => {
+                matches.forEach((option, index) => {
                     const item = document.createElement("button");
                     item.type = "button";
-                    item.className = "phenotype-result";
+                    item.className = "phenotype-result" + (index === 0 ? " is-active" : "");
                     item.textContent = option.text;
                     item.addEventListener("mousedown", event => event.preventDefault());
                     item.addEventListener("click", () => {
@@ -1297,6 +1293,13 @@ label.form-control-label{
             search.value = target.value.trim() || selectedText();
 
             search.addEventListener("focus", renderResults);
+            search.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                } else if (event.key === "Escape") {
+                    closeResults();
+                }
+            });
             search.addEventListener("input", () => {
                 search.setCustomValidity("");
                 if (!search.value.trim()) {
@@ -1314,6 +1317,11 @@ label.form-control-label{
                     return;
                 }
                 search.setCustomValidity("");
+                const [match] = matchingOptions();
+                if (match) {
+                    applyText(match.text, match.value);
+                    return;
+                }
                 applyText(text);
             });
             window.addEventListener("resize", () => {

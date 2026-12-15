@@ -30,6 +30,7 @@ from apps.home.permissions import (
     role_required,
 )
 from apps.home.templatetags.custom_filters import mic_format
+from apps.home.recommendation_tables import split_recommendation
 from apps.home_final.models import Final_AntibioticEntry, Final_Data
 from apps.home_final.utils import antibiotic_print_order, sort_abx_codes_by_antibiotic
 
@@ -1035,7 +1036,7 @@ def _review_rows_for_case(case, selected_accession_id=None):
                 value = getattr(accession, fallback_field, "")
             if field_name == "f_Age_Display" and value in ("", None):
                 value = getattr(accession, "Age" if is_raw else "f_Age", "")
-            recommendation_items = _recommendation_items(value) if field_name == "f_ars_reco" else []
+            recommendation_items = _recommendation_items(split_recommendation(value)[0]) if field_name == "f_ars_reco" else []
             field_rows.append({
                 "name": field_name,
                 "label": label,

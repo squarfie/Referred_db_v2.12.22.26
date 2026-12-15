@@ -70,6 +70,30 @@ class FullBatchHistoryTests(TestCase):
         self.assertGreaterEqual(filtered.context["total_events"], 3)
         self.assertEqual(len(filtered.context["activity"]), 1)
 
+    def test_authenticated_user_without_custody_role_can_view_full_history(self):
+        ordinary_user = User.objects.create_user(
+            "ordinary-history-reader", password="password"
+        )
+        record_data_activity(
+            batch_id=self.batch.pk, user=self.user, action="raw_saved",
+            accession="TRACK-001-A",
+        )
+        self.client.force_login(ordinary_user)
+        response = self.client.get(
+            reverse("receiving_workflow_detail", args=[self.batch.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Raw Data saved")
+        self.assertContains(response, self.user.username)
+
+    def test_anonymous_users_cannot_view_tracking_history(self):
+        self.client.logout()
+        response = self.client.get(
+            reverse("receiving_workflow_detail", args=[self.batch.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response.url)
+
     def test_unknown_filter_falls_back_to_full_history(self):
         record_data_activity(batch_id=self.batch.pk, user=self.user, action="raw_saved")
         response = self.client.get(

@@ -17,7 +17,6 @@ ACTIVITY_LABELS = {
     "raw_saved": ("Raw Data saved", "Raw Data"),
     "raw_initial_encoded": ("Raw Data initially encoded", "Raw Data"),
     "raw_edited": ("Raw Data edited", "Raw Data"),
-    "raw_imported": ("Raw Data imported", "Raw Data"),
     "final_saved": ("Final Data edited", "Final Data"),
     "final_initial_copied": ("Final Data initially copied", "Final Data"),
     "final_batch_copied": ("Raw Data copied to Final", "Final Data"),
@@ -73,7 +72,7 @@ def record_raw_import(*, isolate, user, created=False, fields=()):
     )
 
 
-def record_raw_encoding(*, isolate, user, changed_fields=(), previously_encoded=False, import_source=False):
+def record_raw_encoding(*, isolate, user, changed_fields=(), previously_encoded=False):
     """Attribute a Raw save to the logged-in user; preserve original encoder.
 
     A first-encoder claim is only made for a blank, pre-generated record
@@ -82,33 +81,26 @@ def record_raw_encoding(*, isolate, user, changed_fields=(), previously_encoded=
     """
     if not isolate.Batch_id_id:
         return None
-    if import_source:
-        action = "raw_imported"
-    else:
-        from django.db import transaction
-        # Locks serialize simultaneous first-encoding claims for this record.
-        with transaction.atomic():
-            type(isolate).objects.select_for_update().get(pk=isolate.pk)
-            prior = LogEntry.objects.filter(
-                content_type=ContentType.objects.get_for_model(Batch_Table),
-                object_id=str(isolate.Batch_id_id),
-                change_message__contains='"accession": "' + str(isolate.AccessionNo) + '"',
-            )
-            # If pre-existing content or an earlier attributed save exists,
-            # never call this user the historical original encoder.
-            action = (
-                "raw_initial_encoded"
-                if not previously_encoded and not prior.exists() and changed_fields
-                else "raw_edited"
-            )
-            return record_data_activity(
-                batch_id=isolate.Batch_id_id, user=user, action=action,
-                accession=isolate.AccessionNo, fields=changed_fields,
-            )
-    return record_data_activity(
-        batch_id=isolate.Batch_id_id, user=user, action=action,
-        accession=isolate.AccessionNo, fields=changed_fields,
-    )
+    from django.db import transaction
+    # Locking serializes simultaneous first-encoding claims for this record.
+    with transaction.atomic():
+        type(isolate).objects.select_for_update().get(pk=isolate.pk)
+        prior = LogEntry.objects.filter(
+            content_type=ContentType.objects.get_for_model(Batch_Table),
+            object_id=str(isolate.Batch_id_id),
+            change_message__contains='"accession": "' + str(isolate.AccessionNo) + '"',
+        )
+        # Existing populated records and earlier saved entries must not
+        # be assigned a new historical original encoder.
+        action = (
+            "raw_initial_encoded"
+            if not previously_encoded and not prior.exists() and changed_fields
+            else "raw_edited"
+        )
+        return record_data_activity(
+            batch_id=isolate.Batch_id_id, user=user, action=action,
+            accession=isolate.AccessionNo, fields=changed_fields,
+        )
 
 
 def batch_data_activity(batch):

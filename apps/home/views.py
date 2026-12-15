@@ -10145,6 +10145,16 @@ def upload_combined_table(request):
                     )
                     counters["created_abx" if created else "updated_abx"] += 1
 
+                # Persist the original authenticated importer on the Raw record
+                # itself, including imports before batch assignment. The
+                # batch tracking timeline projects these events once linked.
+                from apps.receiving.data_activity import record_raw_import
+                record_raw_import(
+                    isolate=ref_obj, user=request.user,
+                    created=existing is None,
+                    fields=fields.keys(),
+                )
+
         messages.success(
             request,
             f"Upload complete! {counters['created_ref']} new Referred_Data, "

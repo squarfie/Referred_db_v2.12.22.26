@@ -107,7 +107,7 @@ class UnifiedReceivingHandoffTests(TestCase):
         self.assertContains(sender, 'action="' + undo_url + '"', html=False)
         self.assertContains(sender, 'aria-label="Undo unconfirmed batch endorsement"')
         self.assertNotContains(sender, ">Undo</button>", html=False)
-        self.assertContains(sender, "Details")
+        self.assertContains(sender, "Full History")
         self.assertNotContains(sender, "Confirm Receipt")
         role_sender = self.client.get(reverse("receiving_role_handoffs"))
         self.assertContains(role_sender, 'action="' + undo_url + '"', html=False)

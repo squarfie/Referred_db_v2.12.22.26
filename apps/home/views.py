@@ -13235,21 +13235,22 @@ def tat_monitoring_view(request, batch_id):
                     and verification_case.status == VerificationCase.STATUS_SIGNED_BY_HEAD
                     and roles.intersection({ROLE_ADMIN, ROLE_CHECKER})
                 ):
-                    verification_case.status = VerificationCase.STATUS_RELEASED
-                    verification_case.released_at = timezone.now()
-                    verification_case.mark_qr_generated()
-                    verification_case.save(update_fields=[
-                        "status",
-                        "released_at",
-                        "qr_generated_at",
-                        "updated_at",
-                    ])
-                    from apps.receiving.data_activity import record_data_activity
-                    if verification_case.final_batch_id:
-                        record_data_activity(
-                            batch_id=verification_case.final_batch_id, user=request.user,
-                            action="released", details="Released through TAT Monitoring",
-                        )
+                    with transaction.atomic():
+                        verification_case.status = VerificationCase.STATUS_RELEASED
+                        verification_case.released_at = timezone.now()
+                        verification_case.mark_qr_generated()
+                        verification_case.save(update_fields=[
+                            "status",
+                            "released_at",
+                            "qr_generated_at",
+                            "updated_at",
+                        ])
+                        from apps.receiving.data_activity import record_data_activity
+                        if verification_case.final_batch_id:
+                            record_data_activity(
+                                batch_id=verification_case.final_batch_id, user=request.user,
+                                action="released", details="Released through TAT Monitoring",
+                            )
                     messages.success(
                         request,
                         "Ready-for-release verification case was marked Released from the TAT release date."

@@ -412,7 +412,11 @@ def workflow_dashboard(request):
 @login_required
 @receiving_read_required
 def workflow_detail(request, batch_id):
-    custody = get_object_or_404(visible_custodies(request.user), batch_id=batch_id)
+    # Tracking history is read-only and shared with every authenticated role.
+    # Do not use visible_custodies(): that queryset is for actionable role queues.
+    custody = get_object_or_404(
+        BatchCustody.objects.select_related("batch"), batch_id=batch_id
+    )
     from .activity import batch_full_activity
     all_activity = batch_full_activity(custody.batch)
     categories = [

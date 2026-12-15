@@ -6,6 +6,7 @@ urlpatterns = [
     path("secretariat/", views.secretariat_receiving_dashboard, name="secretariat_receiving_dashboard"),
     path("new/", views.receiving_create, name="receiving_create"),
     path("workflow/", workflow_views.workflow_dashboard, name="receiving_workflow_dashboard"),
+    path("history/", workflow_views.tracking_history_index, name="receiving_tracking_history_index"),
     path("role-handoffs/", workflow_views.role_handoffs, name="receiving_role_handoffs"),
     path("role-handoffs/<int:batch_id>/", workflow_views.role_handoff_detail, name="receiving_role_handoff_detail"),
     path("dmu-handoff/<int:handoff_id>/confirm/", prebatch_views.confirm_dmu_handoff, name="receiving_dmu_confirm"),

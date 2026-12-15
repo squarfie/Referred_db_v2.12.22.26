@@ -2890,6 +2890,19 @@ def raw_data(request, id):
             "antibiotic_view": antibiotic_view,
         })
 
+    # Include antibiotic-only changes when attributing the save.
+    antibiotic_audit_fields = [
+        field.attname for field in AntibioticEntry._meta.concrete_fields
+        if not getattr(field, "auto_now", False)
+        and not getattr(field, "auto_now_add", False)
+    ]
+    def raw_antibiotic_snapshot():
+        return list(
+            AntibioticEntry.objects.filter(ab_idNum_referred=isolates)
+            .order_by("pk").values_list(*antibiotic_audit_fields)
+        )
+    antibiotics_before_save = raw_antibiotic_snapshot()
+
     # Preserve the pre-save state to distinguish first encoding from edits.
     original_was_encoded = any(
         getattr(isolates, name) not in (None, "", "n/a", "N/A")
@@ -3205,11 +3218,15 @@ def raw_data(request, id):
             "ab_Retest_Alert_val",
         ])
 
-    if isolates.Batch_id_id and changed_raw_fields:
+    antibiotics_modified = antibiotics_before_save != raw_antibiotic_snapshot()
+    audit_fields = list(changed_raw_fields)
+    if antibiotics_modified:
+        audit_fields.append("Antibiotic results")
+    if isolates.Batch_id_id and audit_fields:
         from apps.receiving.data_activity import record_raw_encoding
         record_raw_encoding(
             isolate=isolates, user=request.user,
-            changed_fields=changed_raw_fields,
+            changed_fields=audit_fields,
             previously_encoded=original_was_encoded,
         )
     messages.success(request, "Data saved successfully.")

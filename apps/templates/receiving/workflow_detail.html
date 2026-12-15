@@ -54,7 +54,7 @@
     <section class="receiving-surface wf-activity" aria-labelledby="wf-activity-title">
       <div class="wf-card-head">
         <h2 id="wf-activity-title">Activity and tracking</h2>
-        <p>Chronological custody, identification, and verification events. Each entry retains its original actor and timestamp.</p>
+        <p>Chronological custody, Raw and Final Data activity, identification, and verification events. New data changes record who saved them and when.</p>
       </div>
       <div class="wf-timeline" role="list" aria-label="Batch activity in chronological order">
         {% for event in activity %}
@@ -64,7 +64,7 @@
             {{ event.when|date:"F j, Y" }}
           </div>
           {% endifchanged %}
-          <article class="wf-event {% if event.source == 'Custody' %}wf-event--custody{% elif event.source == 'Verification' %}wf-event--verification{% else %}wf-event--laboratory{% endif %}" role="listitem">
+          <article class="wf-event {% if event.source == 'Custody' %}wf-event--custody{% elif event.source == 'Verification' %}wf-event--verification{% elif event.source == 'Raw Data' or event.source == 'Final Data' %}wf-event--data{% else %}wf-event--laboratory{% endif %}" role="listitem">
             <span class="wf-event-dot" aria-hidden="true"></span>
             <div class="wf-event-body">
               <div class="wf-event-top">
@@ -72,6 +72,7 @@
                 <span class="wf-event-category">
                   {% if event.source == 'Custody' %}<i class="fas fa-exchange-alt" aria-hidden="true"></i>
                   {% elif event.source == 'Verification' %}<i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                  {% elif event.source == 'Raw Data' or event.source == 'Final Data' %}<i class="fas fa-edit" aria-hidden="true"></i>
                   {% else %}<i class="fas fa-flask" aria-hidden="true"></i>{% endif %}
                   {{ event.source }}
                 </span>

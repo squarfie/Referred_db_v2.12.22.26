@@ -4,6 +4,7 @@ Events are projected from authoritative models; viewing history must never
 advance custody, verification, biobanking, or release state.
 """
 from .models import LaboratoryAccession
+from .data_activity import batch_data_activity
 
 
 ISOLATE_MILESTONES = (
@@ -60,6 +61,7 @@ def receipt_activity(receipt):
         add(event.occurred_at, event.get_event_type_display(),
             "Receiving", event.remarks or receipt.tracking_number, event.performed_by)
 
+    seen_batches = set()
     for accession in LaboratoryAccession.objects.filter(
         laboratory_receiving__receipt=receipt
     ).select_related("assigned_by", "batch").prefetch_related(
@@ -112,6 +114,15 @@ def receipt_activity(receipt):
                 add(event.performed_at, event.get_action_display(),
                     "Batch Custody", description, event.performed_by)
 
+        # The screenshot's courier receipt timeline is separate from the
+        # generated-batch timeline. Include every linked Raw/Final data event
+        # here too, including legacy Raw-after-Final corrections with actors.
+        if accession.batch_id not in seen_batches:
+            seen_batches.add(accession.batch_id)
+            for event in batch_data_activity(accession.batch):
+                add(event["when"], event["label"], event["source"],
+                    f"{code}: {event['description']}".rstrip(" :"), event["actor"])
+
         for case in accession.batch.verification_cases.all():
             for field, label, actor_field in VERIFICATION_MILESTONES:
                 when = getattr(case, field)
@@ -123,6 +134,26 @@ def receipt_activity(receipt):
                     "Verification", f"{code}: {comment.get_decision_display()}", comment.created_by)
                 add(comment.resolved_at, "Verification comment resolved",
                     "Verification", code, comment.resolved_by)
+
+    # If a newly attributed release event matches the existing status
+    # milestone, display it once with the real actor. Historic releases whose
+    # actor was not recorded remain visible with "Not recorded".
+    attributed_release_times = [
+        event["when"] for event in activity
+        if event["label"] == "Report released" and event["actor"] is not None
+    ]
+    if attributed_release_times:
+        activity = [
+            event for event in activity
+            if not (
+                event["label"] == "Report released"
+                and event["actor"] is None
+                and any(
+                    abs((event["when"] - when).total_seconds()) < 5
+                    for when in attributed_release_times
+                )
+            )
+        ]
 
     # Deterministic chronology; source and label resolve equal timestamps.
     activity.sort(key=lambda item: (

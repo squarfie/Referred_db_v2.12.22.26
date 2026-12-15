@@ -98,6 +98,16 @@ def batch_data_activity(batch):
                 continue
             if not isinstance(payload, dict) or payload.get("action") != "raw_edit_after_final_copy":
                 continue
+            if any(
+                entry["source"] == "Raw Data"
+                and entry["label"] == "Raw Data saved"
+                and entry["actor"] == event.user
+                and abs((entry["when"] - event.action_time).total_seconds()) < 5
+                for entry in result
+            ):
+                # This edit is already represented by the new batch-linked
+                # audit event. Avoid duplicate entries for the same save.
+                continue
             fields = payload.get("changed_fields") or []
             result.append({
                 "when": event.action_time,

@@ -15,7 +15,11 @@ from apps.home.models import Batch_Table, Referred_Data
 DATA_ACTIVITY_PREFIX = "referred_data_activity"
 ACTIVITY_LABELS = {
     "raw_saved": ("Raw Data saved", "Raw Data"),
+    "raw_initial_encoded": ("Raw Data initially encoded", "Raw Data"),
+    "raw_edited": ("Raw Data edited", "Raw Data"),
+    "raw_imported": ("Raw Data imported", "Raw Data"),
     "final_saved": ("Final Data edited", "Final Data"),
+    "final_initial_copied": ("Final Data initially copied", "Final Data"),
     "final_batch_copied": ("Raw Data copied to Final", "Final Data"),
     "final_isolate_copied": ("Raw accession copied to Final", "Final Data"),
     "final_copy_undone": ("Final copy undone", "Final Data"),
@@ -47,6 +51,45 @@ def record_data_activity(*, batch_id, user, action, accession="", fields=(), det
         object_repr=f"Batch {batch_id}",
         action_flag=CHANGE,
         change_message=json.dumps(payload),
+    )
+
+
+
+def record_raw_encoding(*, isolate, user, changed_fields=(), previously_encoded=False, import_source=False):
+    """Attribute a Raw save to the logged-in user; preserve original encoder.
+
+    A first-encoder claim is only made for a blank, pre-generated record
+    being substantively encoded for the first time. Pre-existing/legacy
+    content and previously audited records are always treated as edits.
+    """
+    if not isolate.Batch_id_id:
+        return None
+    if import_source:
+        action = "raw_imported"
+    else:
+        from django.db import transaction
+        # Locks serialize simultaneous first-encoding claims for this record.
+        with transaction.atomic():
+            type(isolate).objects.select_for_update().get(pk=isolate.pk)
+            prior = LogEntry.objects.filter(
+                content_type=ContentType.objects.get_for_model(Batch_Table),
+                object_id=str(isolate.Batch_id_id),
+                change_message__contains='"accession": "' + str(isolate.AccessionNo) + '"',
+            )
+            # If pre-existing content or an earlier attributed save exists,
+            # never call this user the historical original encoder.
+            action = (
+                "raw_initial_encoded"
+                if not previously_encoded and not prior.exists() and changed_fields
+                else "raw_edited"
+            )
+            return record_data_activity(
+                batch_id=isolate.Batch_id_id, user=user, action=action,
+                accession=isolate.AccessionNo, fields=changed_fields,
+            )
+    return record_data_activity(
+        batch_id=isolate.Batch_id_id, user=user, action=action,
+        accession=isolate.AccessionNo, fields=changed_fields,
     )
 
 

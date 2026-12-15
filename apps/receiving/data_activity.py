@@ -189,7 +189,7 @@ def batch_data_activity(batch):
                 continue
             if any(
                 entry["source"] == "Raw Data"
-                and entry["label"] == "Raw Data saved"
+                and entry["label"] in {"Raw Data saved", "Raw Data edited", "Raw Data initially encoded"}
                 and entry["actor"] == event.user
                 and abs((entry["when"] - event.action_time).total_seconds()) < 5
                 for entry in result

@@ -404,10 +404,53 @@
           </div>
           {% endif %}
           {% if row.action.section == 'id_complete' and row.has_final_id and can_edit %}
-            <form method="post" action="{% url 'laboratory_proceed_lyophilization' isolate.pk %}">
-              {% csrf_token %}<input type="hidden" name="next" value="{{ worksheet_next_in_progress }}">
-              <button type="submit" class="btn btn-primary">Proceed to Lyophilization</button>
-            </form>
+            <button type="button" class="btn btn-primary"
+                    data-toggle="modal" data-target="#lyophilization-modal-{{ isolate.pk }}"
+                    aria-haspopup="dialog" aria-controls="lyophilization-modal-{{ isolate.pk }}">
+              Proceed to Lyophilization
+            </button>
+            <div class="modal fade" id="lyophilization-modal-{{ isolate.pk }}" tabindex="-1"
+                 role="dialog" aria-modal="true" aria-labelledby="lyophilization-modal-title-{{ isolate.pk }}">
+              <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h3 class="modal-title h5" id="lyophilization-modal-title-{{ isolate.pk }}">
+                      Lyophilization — {{ isolate.accession_number }}
+                    </h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <form method="post" action="{% url 'laboratory_proceed_lyophilization' isolate.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ worksheet_next_biobank }}">
+                    <div class="modal-body">
+                      <p class="small text-muted">Record the harvest and lyophilization dates. The Main Lab Final ID is read-only. Submitting completes both the start and recording of lyophilization.</p>
+                      <div class="receiving-help-panel mb-3">
+                        <strong>Main Lab Final ID</strong>
+                        <div>{{ isolate.approved_organism_code }} — {{ isolate.final_organism }}</div>
+                      </div>
+                      <div class="form-group">
+                        <label for="modal-lyo-harvest-{{ isolate.pk }}">Date harvested</label>
+                        <input class="form-control" type="date" name="date_harvested"
+                               id="modal-lyo-harvest-{{ isolate.pk }}"
+                               value="{{ biobank.date_harvested|date:'Y-m-d' }}"
+                               {% if biobank.date_harvested %}readonly{% endif %} required>
+                      </div>
+                      <div class="form-group mb-0">
+                        <label for="modal-lyo-date-{{ isolate.pk }}">Date lyophilized</label>
+                        <input class="form-control" type="date" name="date_lyophilized"
+                               id="modal-lyo-date-{{ isolate.pk }}" required>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                      <button type="submit" class="btn btn-primary">Complete Lyophilization</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
           {% elif row.action.section == 'lyophilization' and row.has_final_id and can_edit %}
             <small style="font-weight: bold;">Record harvest and lyophilization dates; Final ID is supplied by Main Lab.</small>
             {% include 'laboratory/_lab_lyophilization_form.html' with return_to=worksheet_next_biobank %}

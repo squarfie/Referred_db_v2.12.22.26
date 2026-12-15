@@ -146,7 +146,11 @@ def batch_data_activity(batch):
     # Prior Raw-after-Final corrections already had Django admin audit entries
     # before this feature. Reuse their real actor/time without backdating
     # ordinary saves or inventing historic editors.
-    raw_ids = list(Referred_Data.objects.filter(Batch_id=batch).values_list("pk", flat=True))
+    raw_lookup = dict(
+        Referred_Data.objects.filter(Batch_id=batch)
+        .values_list("pk", "AccessionNo")
+    )
+    raw_ids = list(raw_lookup)
     if raw_ids:
         legacy = LogEntry.objects.filter(
             content_type=ContentType.objects.get_for_model(Referred_Data),
@@ -171,7 +175,10 @@ def batch_data_activity(batch):
                         else "Raw Data updated by import"
                     ),
                     "actor": event.user,
-                    "description": "Record " + str(event.object_id) + (
+                    "description": "Accession " + (
+                        raw_lookup.get(int(event.object_id), str(event.object_id))
+                        if str(event.object_id).isdigit() else str(event.object_id)
+                    ) + (
                         " — Updated fields: " + ", ".join(str(name) for name in fields[:20])
                         if isinstance(fields, list) and fields else ""
                     ),
@@ -195,7 +202,10 @@ def batch_data_activity(batch):
                 "when": event.action_time,
                 "label": "Raw Data edited after Final copy",
                 "actor": event.user,
-                "description": "Record " + str(event.object_id) + (
+                "description": "Accession " + (
+                        raw_lookup.get(int(event.object_id), str(event.object_id))
+                        if str(event.object_id).isdigit() else str(event.object_id)
+                    ) + (
                     " — Updated fields: " + ", ".join(str(name) for name in fields[:20])
                     if isinstance(fields, list) and fields else ""
                 ),

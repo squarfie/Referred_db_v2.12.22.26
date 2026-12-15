@@ -412,80 +412,43 @@ def workflow_dashboard(request):
 @login_required
 @receiving_read_required
 def workflow_detail(request, batch_id):
-    custody = get_object_or_404(visible_custodies(request.user), batch_id=batch_id)
-    events = custody.events.select_related("performed_by").order_by("performed_at", "pk")
-    activity = [
-        {
-            "when": event.performed_at,
-            "label": event.get_action_display(),
-            "actor": event.performed_by,
-            "description": (
-                f"{event.from_role} → {event.to_role}" if event.to_role else event.from_role
-            ) + (f" — {event.remarks}" if event.remarks else ""),
-            "source": "Custody",
-        }
-        for event in events
+    # Tracking history is read-only and shared with every authenticated role.
+    # Do not use visible_custodies(): that queryset is for actionable role queues.
+    custody = get_object_or_404(
+        BatchCustody.objects.select_related("batch"), batch_id=batch_id
+    )
+    from .activity import batch_full_activity
+    all_activity = batch_full_activity(custody.batch)
+    categories = [
+        ("all", "All activity"), ("Receiving", "Receiving"),
+        ("Bench A", "Bench A"), ("Main Laboratory", "Main Laboratory"),
+        ("Laboratory", "Laboratory"), ("Biobank", "Biobank"),
+        ("DMU Handoff", "DMU Handoff"), ("Custody", "Custody"),
+        ("Raw Data", "Raw Data"), ("Final Data", "Final Data"),
+        ("Verification", "Verification"),
+    ]
+    requested_source = request.GET.get("source", "all")
+    valid_sources = {value for value, _ in categories}
+    source = requested_source if requested_source in valid_sources else "all"
+    activity = (
+        all_activity if source == "all"
+        else [event for event in all_activity if event["source"] == source]
+    )
+    event_counts = {
+        value: (len(all_activity) if value == "all"
+                else sum(event["source"] == value for event in all_activity))
+        for value, _ in categories
+    }
+    source_filters = [
+        {"value": value, "label": label, "count": event_counts[value]}
+        for value, label in categories if value == "all" or event_counts[value]
     ]
     linked_accession = getattr(custody.batch, "laboratory_accession", None)
     receipt = linked_accession.laboratory_receiving.receipt if linked_accession else None
-    if receipt:
-        for event in receipt.events.select_related("performed_by").order_by("occurred_at", "pk"):
-            activity.append({
-                "when": event.occurred_at,
-                "label": event.get_event_type_display(),
-                "actor": event.performed_by,
-                "description": event.remarks or receipt.tracking_number,
-                "source": "Courier and Laboratory",
-            })
-    verification_cases = custody.batch.verification_cases.select_related(
-        "assigned_checker", "assigned_verifier", "assigned_lab_manager", "assigned_head"
-    )
-    verification_events = (
-        ("sent_to_verifier_at", "Submitted for verification", "sent_by_checker"),
-        ("verifier_decision_at", "Verifier decision recorded", "verifier_decision_by"),
-        ("sent_to_lab_manager_at", "Submitted to Lab Manager", "sent_to_lab_manager_by"),
-        ("lab_manager_decision_at", "Lab Manager decision recorded", "lab_manager_decision_by"),
-        ("sent_to_head_at", "Submitted to Head", "sent_to_head_by"),
-        ("head_decision_at", "Head decision recorded", "head_decision_by"),
-        ("signed_by_head_at", "Signed by Head", "signed_by_head"),
-    )
-    for case in verification_cases:
-        for date_field, label, actor_field in verification_events:
-            when = getattr(case, date_field, None)
-            if when:
-                activity.append({
-                    "when": when, "label": label,
-                    "actor": getattr(case, actor_field, None),
-                    "description": case.get_status_display(),
-                    "source": "Verification",
-                })
-        if case.released_at:
-            activity.append({
-                "when": case.released_at, "label": "Released",
-                "actor": None, "description": "Official release recorded",
-                "source": "Verification",
-            })
-    from .data_activity import batch_data_activity
-    data_events = batch_data_activity(custody.batch)
-    # Recent releases have an attributed audit event. Preserve the original
-    # date-only milestone only for legacy releases with no audit event.
-    release_times = [
-        event["when"] for event in data_events if event["label"] == "Report released"
-    ]
-    if release_times:
-        activity = [
-            event for event in activity
-            if not (
-                event["source"] == "Verification"
-                and event["label"] == "Released"
-                and any(abs((event["when"] - when).total_seconds()) < 5 for when in release_times)
-            )
-        ]
-    activity.extend(data_events)
-    activity.sort(key=lambda entry: entry["when"])
     return render(request, "receiving/workflow_detail.html", {
         "custody": custody, "activity": activity,
-        "receipt": receipt,
+        "source_filters": source_filters, "selected_source": source,
+        "total_events": len(all_activity), "receipt": receipt,
         "handoff_return_url": (
             handoff_queue_url(request.GET) if request.GET.get("section") == "handoffs" else ""
         ),

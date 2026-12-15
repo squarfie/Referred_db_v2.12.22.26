@@ -1707,6 +1707,13 @@ details.correction .correction-actions .btn {
 .wf-page .wf-event--custody .wf-event-category { background: #e8f6f5; color: #21756f; }
 .wf-page .wf-event--data .wf-event-dot { border-color: #2677b1; }
 .wf-page .wf-event--data .wf-event-category { background: #eaf3fc; color: #205f94; }
+.wf-page .wf-source-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: 1rem 1.1rem .25rem; }
+.wf-page .wf-source-filter { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .65rem; border: 1px solid #d5e4ec; border-radius: 999px; background: #fff; color: #39566d; font-size: .77rem; font-weight: 600; text-decoration: none; }
+.wf-page .wf-source-filter:hover, .wf-page .wf-source-filter:focus { background: #edf6fa; color: #123b52; text-decoration: none; }
+.wf-page .wf-source-filter.is-active { color: #fff; background: #176a83; border-color: #176a83; }
+.wf-page .wf-source-filter span { padding: .05rem .4rem; border-radius: 999px; background: rgba(23,106,131,.1); font-size: .7rem; }
+.wf-page .wf-source-filter.is-active span { background: rgba(255,255,255,.22); }
+
 .wf-page .wf-event-meta {
   display: flex;
   flex-wrap: wrap;

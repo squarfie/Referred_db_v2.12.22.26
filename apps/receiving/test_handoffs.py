@@ -228,8 +228,12 @@ class UnifiedReceivingHandoffTests(TestCase):
         self.client.force_login(self.checker)
         unseen = self.client.get(reverse("receiving_workflow_dashboard"), {"tab": "all"})
         self.assertEqual(unseen.context["page_obj"].paginator.count, 0)
-        hidden = self.client.get(reverse("receiving_workflow_detail", args=[self.batch.pk]))
-        self.assertEqual(hidden.status_code, 404)
+        # Operational queues remain role scoped, but the tracking history
+        # is read-only and available to every authenticated user.
+        history = self.client.get(reverse("receiving_workflow_detail", args=[self.batch.pk]))
+        self.assertEqual(history.status_code, 200)
+        self.assertContains(history, "Full activity and tracking history")
+        self.assertNotContains(history, "Submit endorsement")
 
     def test_unified_worklist_reuses_existing_inline_receiving_filters(self):
         initialize_custody(batch=self.batch, user=self.lab, initial_role=ROLE_LAB_ENCODER)
@@ -270,7 +274,7 @@ class UnifiedReceivingHandoffTests(TestCase):
         self.assertEqual(read_only.status_code, 200)
         self.assertNotContains(read_only, 'id="receiving-endorsement"')
         self.assertNotContains(read_only, "Submit endorsement")
-        self.assertContains(read_only, "Activity and tracking")
+        self.assertContains(read_only, "Full activity and tracking history")
         role_detail = self.client.get(reverse("receiving_role_handoff_detail", args=[self.batch.pk]))
         self.assertRedirects(
             role_detail, reverse("receiving_workflow_detail", args=[self.batch.pk]) + "?section=handoffs",

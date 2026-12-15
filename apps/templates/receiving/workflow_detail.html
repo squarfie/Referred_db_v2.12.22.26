@@ -1,16 +1,16 @@
 {% extends "layouts/base.html" %}
 {% load static %}
-{% block title %}Receiving Activity{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-activity-timeline-1">{% endblock stylesheets %}
+{% block title %}Complete Batch Tracking History{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261215-full-chronological-history-1">{% endblock stylesheets %}
 {% block content %}
 <main class="receiving-page wf-page">
   <header class="receiving-hero">
     <div class="receiving-hero-main">
       <span class="receiving-hero-icon" aria-hidden="true"><i class="fas fa-history"></i></span>
       <div>
-        <p class="receiving-eyebrow">Batch Receiving History</p>
+        <p class="receiving-eyebrow">Complete Batch Tracking History</p>
         <h1>{{ custody.batch.bat_Batch_Code }}</h1>
-        <p class="receiving-hero-subtitle">Handoff activity is recorded separately from checking, verification and approval.</p>
+        <p class="receiving-hero-subtitle">Full recorded history from courier receiving to laboratory processing, Raw and Final Data, verification, and release — earliest to latest.</p>
       </div>
     </div>
     <div class="receiving-hero-actions">
@@ -53,9 +53,18 @@
 
     <section class="receiving-surface wf-activity" aria-labelledby="wf-activity-title">
       <div class="wf-card-head">
-        <h2 id="wf-activity-title">Activity and tracking</h2>
-        <p>Chronological custody, Raw and Final Data activity, identification, and verification events. New data changes record who saved them and when.</p>
+        <h2 id="wf-activity-title">Full activity and tracking history</h2>
+        <p>{{ total_events }} recorded event{{ total_events|pluralize }} across Receiving, Bench A, Main Laboratory, DMU, Raw/Final Data, custody, and verification. Ordered by the actual date and time recorded for each event. Earlier events are shown first.</p>
+        <p class="small text-muted">Historical events with no recorded user remain unattributed. Dates are never estimated from the current status.</p>
       </div>
+      <nav class="wf-source-filters" aria-label="Filter tracking history by process">
+        {% for option in source_filters %}
+          <a href="?source={{ option.value|urlencode }}" class="wf-source-filter{% if selected_source == option.value %} is-active{% endif %}"
+             {% if selected_source == option.value %}aria-current="page"{% endif %}>
+             {{ option.label }} <span>{{ option.count }}</span>
+          </a>
+        {% endfor %}
+      </nav>
       <div class="wf-timeline" role="list" aria-label="Batch activity in chronological order">
         {% for event in activity %}
           {% ifchanged event.when|date:"Y-m-d" %}
@@ -78,14 +87,14 @@
                 </span>
               </div>
               <div class="wf-event-meta">
-                <span><i class="far fa-clock" aria-hidden="true"></i> <time datetime="{{ event.when|date:'c' }}">{{ event.when|date:"g:i A" }}</time></span>
-                <span><i class="far fa-user" aria-hidden="true"></i> {% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}System or previous user{% endif %}</span>
+                <span><i class="far fa-clock" aria-hidden="true"></i> <time datetime="{{ event.when|date:'c' }}">{{ event.when|date:"g:i:s A" }}</time></span>
+                <span><i class="far fa-user" aria-hidden="true"></i> {% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}Not recorded{% endif %}</span>
               </div>
               {% if event.description %}<div class="wf-event-note">{{ event.description }}</div>{% endif %}
             </div>
           </article>
         {% empty %}
-          <div class="receiving-empty"><i class="fas fa-history" aria-hidden="true"></i><p>No activity has been recorded for this batch.</p></div>
+          <div class="receiving-empty"><i class="fas fa-history" aria-hidden="true"></i><p>No recorded events match this filter.</p></div>
         {% endfor %}
       </div>
     </section>

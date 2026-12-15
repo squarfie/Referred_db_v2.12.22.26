@@ -3340,7 +3340,7 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         response = self.client.get(url)
         self.assertNotContains(response, 'name="whonet_code"')
         self.assertNotContains(response, 'name="whonet_organism_name"')
-        self.assertContains(response, 'Recorded ID:')
+        self.assertContains(response, '<strong>Recorded ID</strong>', html=False)
         self.assertContains(response, 'KPN')
 
 
@@ -3420,7 +3420,7 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         isolate.refresh_from_db()
         self.assertEqual(isolate.approved_organism_code, "KPN")
         page = self.client.get(reverse("laboratory_isolate_detail", kwargs={"isolate_id": isolate.pk}))
-        self.assertContains(page, 'Recorded ID:')
+        self.assertContains(page, '<strong>Recorded ID</strong>', html=False)
         self.assertContains(page, 'KPN')
         # Bench A supplies only dates; identification comes from the
         # previously approved Main Lab/legacy reviewed result.

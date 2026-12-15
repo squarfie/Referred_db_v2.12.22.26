@@ -1,6 +1,7 @@
 """Simplified laboratory transition and scientific-correction endpoints."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -8,7 +9,7 @@ from .identification_workflow import retrieve_for_testing, proceed_to_lyophiliza
 from .models import LaboratoryIsolate
 from .navigation import detail_url, return_url
 from .permissions import main_lab_required, lab_review_required, lab_worklist_required, can_access_main_lab
-from .workflow import WorkflowError
+from .workflow import WorkflowError, complete_lyophilization
 
 
 @login_required
@@ -41,11 +42,31 @@ def laboratory_retrieve_for_testing(request, isolate_id):
 @require_POST
 def laboratory_proceed_lyophilization(request, isolate_id):
     get_object_or_404(LaboratoryIsolate, pk=isolate_id)
+    # The worksheet modal submits the start and completion as one operation.
+    # Legacy callers with no date fields still initiate the existing two-step flow.
+    complete_from_modal = "date_harvested" in request.POST or "date_lyophilized" in request.POST
     try:
-        proceed_to_lyophilization(isolate_id, request.user)
-        messages.success(request, 'Main Lab Final ID is available. Record harvest and lyophilization, then enter storage details.')
+        if complete_from_modal:
+            with transaction.atomic():
+                proceed_to_lyophilization(isolate_id, request.user)
+                complete_lyophilization(
+                    isolate_id,
+                    request.POST.get("date_harvested"),
+                    request.POST.get("date_lyophilized"),
+                    request.user,
+                )
+            messages.success(request, 'Harvest and lyophilization recorded. Continue to final biobanking.')
+        else:
+            proceed_to_lyophilization(isolate_id, request.user)
+            messages.success(request, 'Main Lab Final ID is available. Record harvest and lyophilization, then enter storage details.')
     except WorkflowError as exc:
         messages.error(request, str(exc))
+        if complete_from_modal:
+            # Return to the actionable tab rather than showing the biobank tab after an error.
+            destination = return_url(request)
+            if destination and "final_tab=biobank" in destination:
+                destination = destination.replace("final_tab=biobank", "final_tab=in_progress")
+            return redirect(destination or detail_url(request, isolate_id))
     return redirect(return_url(request) or detail_url(request, isolate_id))
 
 

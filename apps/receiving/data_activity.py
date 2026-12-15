@@ -9,7 +9,7 @@ import json
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.contenttypes.models import ContentType
 
-from apps.home.models import Batch_Table
+from apps.home.models import Batch_Table, Referred_Data
 
 
 DATA_ACTIVITY_PREFIX = "referred_data_activity"
@@ -82,4 +82,31 @@ def batch_data_activity(batch):
             "description": " — ".join(parts),
             "source": source,
         })
+    # Prior Raw-after-Final corrections already had Django admin audit entries
+    # before this feature. Reuse their real actor/time without backdating
+    # ordinary saves or inventing historic editors.
+    raw_ids = list(Referred_Data.objects.filter(Batch_id=batch).values_list("pk", flat=True))
+    if raw_ids:
+        legacy = LogEntry.objects.filter(
+            content_type=ContentType.objects.get_for_model(Referred_Data),
+            object_id__in=[str(pk) for pk in raw_ids],
+        ).select_related("user").order_by("action_time", "pk")
+        for event in legacy:
+            try:
+                payload = json.loads(event.change_message)
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(payload, dict) or payload.get("action") != "raw_edit_after_final_copy":
+                continue
+            fields = payload.get("changed_fields") or []
+            result.append({
+                "when": event.action_time,
+                "label": "Raw Data edited after Final copy",
+                "actor": event.user,
+                "description": "Record " + str(event.object_id) + (
+                    " — Updated fields: " + ", ".join(str(name) for name in fields[:20])
+                    if isinstance(fields, list) and fields else ""
+                ),
+                "source": "Raw Data",
+            })
     return result

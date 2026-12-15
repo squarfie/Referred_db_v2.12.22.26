@@ -4901,6 +4901,17 @@ def edit_data(request, id):
             changed_raw_fields.append(field.name)
     antibiotics_changed = antibiotics_before != antibiotic_snapshot()
 
+    if isolates.Batch_id_id:
+        from apps.receiving.data_activity import record_data_activity
+        audit_fields = list(changed_raw_fields)
+        if antibiotics_changed:
+            audit_fields.append("Antibiotic results")
+        record_data_activity(
+            batch_id=isolates.Batch_id_id, user=request.user, action="raw_saved",
+            accession=isolates.AccessionNo, fields=audit_fields,
+            details="Raw entry saved" if audit_fields else "Raw entry reviewed and saved",
+        )
+
     if changed_raw_fields or antibiotics_changed:
         changed_fields = list(changed_raw_fields)
         if antibiotics_changed:
@@ -9451,6 +9462,12 @@ def copy_batch_to_final(request, batch_id):
                 "ab_Retest_Alert_val",
             ])
 
+    from apps.receiving.data_activity import record_data_activity
+    record_data_activity(
+        batch_id=batch.pk, user=request.user, action="final_batch_copied",
+        details=f"{copied} new, {overwritten} overwritten Final records",
+    )
+
     # SESSION ISOLATE SET ONCE, AFTER COPY
     if last_final_obj:
         request.session["current_final_isolate_id"] = last_final_obj.id
@@ -9551,6 +9568,12 @@ def undo_copy_batch_to_final(request, batch_id):
         ).update(
             status=VerificationCase.STATUS_RETURNED_TO_ENCODER,
             updated_at=timezone.now(),
+        )
+
+        from apps.receiving.data_activity import record_data_activity
+        record_data_activity(
+            batch_id=batch.pk, user=request.user, action="final_copy_undone",
+            details=f"Removed Final copy ({deleted_count} database rows)",
         )
 
         messages.success(
@@ -9824,6 +9847,14 @@ def copy_data_to_final(request, id):
             "ab_Retest_Alert_val",
         ])
 
+
+    if isolate.Batch_id_id:
+        from apps.receiving.data_activity import record_data_activity
+        record_data_activity(
+            batch_id=isolate.Batch_id_id, user=request.user, action="final_isolate_copied",
+            accession=isolate.AccessionNo,
+            details="Final record created" if created else "Existing Final record overwritten",
+        )
 
     if isolate.Batch_id:
         _advance_verification_after_complete_final_copy(isolate.Batch_id)
@@ -13213,6 +13244,12 @@ def tat_monitoring_view(request, batch_id):
                         "qr_generated_at",
                         "updated_at",
                     ])
+                    from apps.receiving.data_activity import record_data_activity
+                    if verification_case.final_batch_id:
+                        record_data_activity(
+                            batch_id=verification_case.final_batch_id, user=request.user,
+                            action="released", details="Released through TAT Monitoring",
+                        )
                     messages.success(
                         request,
                         "Ready-for-release verification case was marked Released from the TAT release date."

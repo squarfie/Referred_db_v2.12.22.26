@@ -2890,6 +2890,29 @@ def raw_data(request, id):
             "antibiotic_view": antibiotic_view,
         })
 
+    # Include antibiotic-only changes when attributing the save.
+    antibiotic_audit_fields = [
+        field.attname for field in AntibioticEntry._meta.concrete_fields
+        if not getattr(field, "auto_now", False)
+        and not getattr(field, "auto_now_add", False)
+    ]
+    def raw_antibiotic_snapshot():
+        return list(
+            AntibioticEntry.objects.filter(ab_idNum_referred=isolates)
+            .order_by("pk").values_list(*antibiotic_audit_fields)
+        )
+    antibiotics_before_save = raw_antibiotic_snapshot()
+
+    # Preserve the pre-save state to distinguish first encoding from edits.
+    original_was_encoded = any(
+        getattr(isolates, name) not in (None, "", "n/a", "N/A")
+        for name in (
+            "Patient_ID", "First_Name", "Last_Name", "Spec_Date",
+            "Site_Org", "Site_OrgName", "ars_OrgCode", "ars_OrgName",
+            "Spec_Type_id",
+        )
+    ) or AntibioticEntry.objects.filter(ab_idNum_referred=isolates).exists()
+
     # Capture user-editable fields for the audit record before saving.
     changed_raw_fields = list(form.changed_data)
     isolates = form.save(commit=False)
@@ -3195,6 +3218,17 @@ def raw_data(request, id):
             "ab_Retest_Alert_val",
         ])
 
+    antibiotics_modified = antibiotics_before_save != raw_antibiotic_snapshot()
+    audit_fields = list(changed_raw_fields)
+    if antibiotics_modified:
+        audit_fields.append("Antibiotic results")
+    if isolates.Batch_id_id and audit_fields:
+        from apps.receiving.data_activity import record_raw_encoding
+        record_raw_encoding(
+            isolate=isolates, user=request.user,
+            changed_fields=audit_fields,
+            previously_encoded=original_was_encoded,
+        )
     messages.success(request, "Data saved successfully.")
     next_after_save = (request.POST.get("next_after_save") or "").strip()
     if next_after_save and url_has_allowed_host_and_scheme(
@@ -4902,15 +4936,27 @@ def edit_data(request, id):
     antibiotics_changed = antibiotics_before != antibiotic_snapshot()
 
     if isolates.Batch_id_id:
-        from apps.receiving.data_activity import record_data_activity
+        from apps.receiving.data_activity import record_raw_encoding
         audit_fields = list(changed_raw_fields)
         if antibiotics_changed:
             audit_fields.append("Antibiotic results")
-        record_data_activity(
-            batch_id=isolates.Batch_id_id, user=request.user, action="raw_saved",
-            accession=isolates.AccessionNo, fields=audit_fields,
-            details="Raw entry saved" if audit_fields else "Raw entry reviewed and saved",
-        )
+        if audit_fields:
+            # Batch generation creates blank Raw placeholders. Only the first
+            # substantive save of a blank record can be called initial encoding.
+            # Existing populated legacy records are edits, not falsely assigned
+            # to the first user saving them after this feature.
+            original_was_encoded = any(
+                raw_before.get(field) not in (None, "", "n/a", "N/A")
+                for field in (
+                    "Patient_ID", "First_Name", "Last_Name", "Spec_Date",
+                    "Site_Org", "Site_OrgName", "ars_OrgCode", "ars_OrgName",
+                    "Spec_Type_id",
+                )
+            ) or bool(antibiotics_before)
+            record_raw_encoding(
+                isolate=isolates, user=request.user, changed_fields=audit_fields,
+                previously_encoded=original_was_encoded,
+            )
 
     if changed_raw_fields or antibiotics_changed:
         changed_fields = list(changed_raw_fields)
@@ -9463,6 +9509,18 @@ def copy_batch_to_final(request, batch_id):
             ])
 
     from apps.receiving.data_activity import record_data_activity
+    # Preserve attribution of the first Final copy for each accession.
+    for final_accession in Final_Data.objects.filter(
+        f_Batch_id=batch, f_AccessionNo__in=[
+            item.AccessionNo for item in isolates
+        ],
+    ).values_list("f_AccessionNo", flat=True):
+        if final_accession not in existing_final_accessions:
+            record_data_activity(
+                batch_id=batch.pk, user=request.user, action="final_initial_copied",
+                accession=final_accession,
+                details="First Final copy of this accession",
+            )
     record_data_activity(
         batch_id=batch.pk, user=request.user, action="final_batch_copied",
         details=f"{copied} new, {overwritten} overwritten Final records",
@@ -9851,7 +9909,8 @@ def copy_data_to_final(request, id):
     if isolate.Batch_id_id:
         from apps.receiving.data_activity import record_data_activity
         record_data_activity(
-            batch_id=isolate.Batch_id_id, user=request.user, action="final_isolate_copied",
+            batch_id=isolate.Batch_id_id, user=request.user,
+            action="final_initial_copied" if created else "final_isolate_copied",
             accession=isolate.AccessionNo,
             details="Final record created" if created else "Existing Final record overwritten",
         )
@@ -10102,6 +10161,16 @@ def upload_combined_table(request):
                         },
                     )
                     counters["created_abx" if created else "updated_abx"] += 1
+
+                # Persist the original authenticated importer on the Raw record
+                # itself, including imports before batch assignment. The
+                # batch tracking timeline projects these events once linked.
+                from apps.receiving.data_activity import record_raw_import
+                record_raw_import(
+                    isolate=ref_obj, user=request.user,
+                    created=existing is None,
+                    fields=fields.keys(),
+                )
 
         messages.success(
             request,

@@ -1,0 +1,57 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Tracking History{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}">{% endblock stylesheets %}
+{% block content %}
+<main class="receiving-page">
+  <header class="receiving-hero">
+    <div class="receiving-hero-main">
+      <span class="receiving-hero-icon" aria-hidden="true"><i class="fas fa-history"></i></span>
+      <div>
+        <p class="receiving-eyebrow">Read-only history</p>
+        <h1>Batch Tracking History</h1>
+        <p class="receiving-hero-subtitle">Search any recorded batch to review its chronological processes, dates and responsible users.</p>
+      </div>
+    </div>
+    <div class="receiving-hero-actions"><a class="btn btn-outline-light" href="{% url 'receiving_workflow_dashboard' %}">Back to Receiving</a></div>
+  </header>
+  <div class="receiving-content">
+    <section class="receiving-surface receiving-table-card">
+      <div class="receiving-board-toolbar">
+        <div><h2 class="receiving-board-title">All generated batches</h2>
+        <p class="receiving-board-subtitle">Available to all signed-in users. No edit, endorse, confirm or release actions are available here.</p></div>
+        <form method="get" class="receiving-filters receiving-filters--inline" role="search">
+          <label class="sr-only" for="tracking-history-search">Search batch</label>
+          <input class="form-control" id="tracking-history-search" name="q" type="search" value="{{ q }}" placeholder="Batch code, site or reference">
+          <button type="submit" class="btn btn-sm btn-info">Search</button>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'receiving_tracking_history_index' %}">Reset</a>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table receiving-table">
+          <caption class="sr-only">Read-only batch history directory</caption>
+          <thead><tr><th scope="col">Batch</th><th scope="col">Site</th><th scope="col">Current holder</th><th scope="col">Created</th><th scope="col">Tracking history</th></tr></thead>
+          <tbody>
+            {% for custody in page_obj %}
+              <tr>
+                <td>{{ custody.batch.bat_Batch_Code|default:custody.batch.bat_Batch_Name }}</td>
+                <td>{{ custody.batch.bat_SiteCode|default:"—" }}</td>
+                <td>{{ custody.current_role|default:"—" }}</td>
+                <td>{{ custody.batch.bat_Date_of_Entry|date:"M j, Y g:i A" }}</td>
+                <td><a class="btn btn-sm btn-outline-primary" href="{% url 'receiving_workflow_detail' custody.batch_id %}"><i class="fas fa-history mr-1" aria-hidden="true"></i>View Full History</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted">No batch histories match this search.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <nav class="receiving-unified-pagination" aria-label="History pagination">
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    </section>
+  </div>
+</main>
+{% endblock %}

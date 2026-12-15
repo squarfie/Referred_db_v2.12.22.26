@@ -411,6 +411,27 @@ def workflow_dashboard(request):
 
 @login_required
 @receiving_read_required
+def tracking_history_index(request):
+    """Read-only directory across all batches, regardless of custody role."""
+    query = (request.GET.get("q") or "").strip()[:120]
+    records = BatchCustody.objects.select_related("batch").order_by(
+        "-batch__bat_Date_of_Entry", "-batch_id"
+    )
+    if query:
+        records = records.filter(
+            Q(batch__bat_Batch_Code__icontains=query)
+            | Q(batch__bat_Batch_Name__icontains=query)
+            | Q(batch__bat_SiteCode__icontains=query)
+            | Q(batch__bat_RefNo__icontains=query)
+        )
+    page_obj = Paginator(records, 25).get_page(request.GET.get("page"))
+    return render(request, "receiving/tracking_history_index.html", {
+        "page_obj": page_obj, "q": query,
+    })
+
+
+@login_required
+@receiving_read_required
 def workflow_detail(request, batch_id):
     # Tracking history is read-only and shared with every authenticated role.
     # Do not use visible_custodies(): that queryset is for actionable role queues.

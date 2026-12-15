@@ -1,12 +1,10 @@
 """Audit logging and Receiving timeline regression tests."""
-import json
-
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.home.models import Batch_Table
+from apps.home.models import Batch_Table, Referred_Data
 from apps.receiving.data_activity import batch_data_activity, record_data_activity
 from apps.receiving.models import BatchCustody
 
@@ -45,6 +43,24 @@ class DataActivityTests(TestCase):
     def test_recording_rejects_unknown_actions(self):
         with self.assertRaises(ValueError):
             record_data_activity(batch_id=self.batch.pk, user=self.user, action="bad")
+
+    def test_prior_raw_after_final_edit_is_read_with_its_original_actor(self):
+        from django.contrib.contenttypes.models import ContentType
+        raw = Referred_Data.objects.create(
+            Batch_id=self.batch, AccessionNo="AUDIT-RAW-001",
+        )
+        LogEntry.objects.create(
+            user=self.user,
+            content_type=ContentType.objects.get_for_model(Referred_Data),
+            object_id=str(raw.pk), object_repr="Historical Raw edit",
+            action_flag=2,
+            change_message='{"action":"raw_edit_after_final_copy","changed_fields":["Site_Org"]}',
+        )
+        events = batch_data_activity(self.batch)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["label"], "Raw Data edited after Final copy")
+        self.assertEqual(events[0]["actor"], self.user)
+        self.assertIn("Site_Org", events[0]["description"])
 
     def test_receiving_tracking_page_includes_raw_final_and_release_actor(self):
         BatchCustody.objects.create(batch=self.batch, current_role="encoder")

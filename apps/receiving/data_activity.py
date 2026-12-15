@@ -55,6 +55,24 @@ def record_data_activity(*, batch_id, user, action, accession="", fields=(), det
 
 
 
+def record_raw_import(*, isolate, user, created=False, fields=()):
+    """Attribute uploads even before an accession is assigned to a batch."""
+    action = "raw_import_created" if created else "raw_import_updated"
+    payload = {
+        "type": DATA_ACTIVITY_PREFIX,
+        "action": action,
+        "fields": sorted({str(field) for field in fields})[:100],
+    }
+    return LogEntry.objects.create(
+        user_id=user.pk,
+        content_type=ContentType.objects.get_for_model(Referred_Data),
+        object_id=str(isolate.pk),
+        object_repr=f"Raw record {isolate.pk}",
+        action_flag=CHANGE,
+        change_message=json.dumps(payload),
+    )
+
+
 def record_raw_encoding(*, isolate, user, changed_fields=(), previously_encoded=False, import_source=False):
     """Attribute a Raw save to the logged-in user; preserve original encoder.
 
@@ -139,7 +157,28 @@ def batch_data_activity(batch):
                 payload = json.loads(event.change_message)
             except (TypeError, ValueError):
                 continue
-            if not isinstance(payload, dict) or payload.get("action") != "raw_edit_after_final_copy":
+            if not isinstance(payload, dict):
+                continue
+            if payload.get("type") == DATA_ACTIVITY_PREFIX and payload.get("action") in {
+                "raw_import_created", "raw_import_updated",
+            }:
+                fields = payload.get("fields") or []
+                result.append({
+                    "when": event.action_time,
+                    "label": (
+                        "Raw Data initially imported"
+                        if payload["action"] == "raw_import_created"
+                        else "Raw Data updated by import"
+                    ),
+                    "actor": event.user,
+                    "description": "Record " + str(event.object_id) + (
+                        " — Updated fields: " + ", ".join(str(name) for name in fields[:20])
+                        if isinstance(fields, list) and fields else ""
+                    ),
+                    "source": "Raw Data",
+                })
+                continue
+            if payload.get("action") != "raw_edit_after_final_copy":
                 continue
             if any(
                 entry["source"] == "Raw Data"

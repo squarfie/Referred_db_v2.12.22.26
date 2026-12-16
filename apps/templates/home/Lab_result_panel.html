@@ -470,6 +470,10 @@ table.report-table td.identification-section-heading,
  padding-bottom: 1px !important;
  vertical-align: middle;
 }
+table.report-table td.identification-section-heading strong,
+.compact-pdf-page table.report-table td.identification-section-heading strong {
+ font-size: 11px !important; line-height: 12px !important; font-weight: bold !important;
+}
 </style>
 
 </head>
@@ -730,7 +734,7 @@ table.report-table td.identification-section-heading,
                     <!-- Sentinel Site Results spans 2 rows -->
                     <td class="identification-section-heading" colspan="4"
                         style="font-size:12px; text-align:center; border-right:1px solid black; border-bottom:0; padding-top: 4px !important;">
-                        <strong>Sentinel Site Results</strong>
+                        <strong><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">Sentinel Site Results</font></strong>
                         <div style="padding-top:3px; text-align: left; font-size: 8px;">  
                         </div>
                     </td>
@@ -921,7 +925,7 @@ table.report-table td.identification-section-heading,
 
                                 <td class="identification-section-heading" style="font-size:12px; border-right:1px solid gray; text-align:center; border-bottom:0; padding-top: 4px !important;"
                                     colspan="4">
-                                    <strong>ARSRL Results</strong>
+                                    <strong><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">ARSRL Results</font></strong>
                                 </td>
 
                             {% endif %}

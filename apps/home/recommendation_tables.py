@@ -35,7 +35,13 @@ def pdf_has_long_recommendation(value):
     text, rows = split_recommendation(value)
     text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
     lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
-    return len(rows) + sum(bool(line.strip()) for line in lines) > 2
+    # Estimate wrapped lines rather than treating every short recommendation
+    # as a reason to compress the entire page.
+    estimated_lines = sum(
+        max(1, (len(line.strip()) + 149) // 150)
+        for line in lines if line.strip()
+    )
+    return estimated_lines + len(rows) > 8
 
 
 def render_recommendation_table(rows):

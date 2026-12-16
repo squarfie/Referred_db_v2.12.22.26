@@ -30,6 +30,7 @@ p { margin: 0; padding: 0; }
 .report-title-gap { height: 2pt; font-size: 2pt; line-height: 2pt; }
 
 /* Patient and identification */
+.identification-pre { padding-top: 3pt; vertical-align: top; }
 .patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 7.5pt; line-height: 8pt; }
 .patient-seq { font-weight: bold; }
 .patient-info-box { text-align: left; font-size: 7pt; line-height: 8pt; padding: 0 1pt; }
@@ -342,9 +343,9 @@ p { margin: 0; padding: 0; }
             <!-- DISK ROW -->
             <tr>
                 {% if forloop.first %}
-                 <td colspan="4" rowspan="9" style="border-top:0; border-bottom:0; text-align:left; padding-left:1.5px; padding-top:1.9px; margin-top:-3px; position:relative; vertical-align: top;">
+                 <td colspan="4" rowspan="9" style="border-top:0; border-bottom:0; text-align:left; padding-left:1.5px; padding-top:1.9px;  position:relative; vertical-align: top;">
 
-                        <div style="font-size:9px; line-height:1; margin-top:-3px; margin-bottom:0; padding-top:0;">
+                        <div class="identification-pre" style="font-size:9px; margin-bottom:0;">
                           {{ isolate.Site_Pre_ed|prefer_text:isolate.Site_Pre }}</div>
                             <div style="height:3px; line-height:3px;">&nbsp;</div>
                         <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i> {{ isolate.Site_OrgName|scientific_name }} </i> </div>
@@ -492,7 +493,7 @@ p { margin: 0; padding: 0; }
                             <td colspan="4" rowspan="9"
                                 style="border-top:0; border-bottom:0; text-align:left; padding-left:1.5px; padding-top:1.9px; margin-top:-3px; position:relative; vertical-align: top;">
 
-                                <div style="font-size:9px; margin-top:-3px; margin-bottom:0; padding-top:0;">
+                                <div class="identification-pre" style="font-size:9px; margin-bottom:0;">
                                    {{ isolate.ars_Pre_ed|prefer_text:isolate.ars_Pre }}
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>

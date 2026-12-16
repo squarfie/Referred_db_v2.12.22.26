@@ -31,6 +31,14 @@ def split_recommendation(value):
     return value, []
 
 
+def pdf_recommendation_item_count(value):
+    text, rows = split_recommendation(value)
+    text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
+    lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
+    count = sum(bool(line.strip()) for line in lines)
+    return count + max(0, len(rows) - 1)
+
+
 def pdf_has_long_recommendation(value):
     text, rows = split_recommendation(value)
     text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)

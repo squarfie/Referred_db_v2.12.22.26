@@ -30,6 +30,7 @@ p { margin: 0; padding: 0; }
 .report-title-gap { height: 2pt; font-size: 2pt; line-height: 2pt; }
 
 /* Patient and identification */
+.identification-pre { padding-top: 3pt; vertical-align: top; }
 .patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 7.5pt; line-height: 8pt; }
 .patient-seq { font-weight: bold; }
 .patient-info-box { text-align: left; font-size: 7pt; line-height: 8pt; padding: 0 1pt; }
@@ -189,7 +190,7 @@ p { margin: 0; padding: 0; }
             <strong><i>No Organism Identified</i></strong>
         {% endif %}
     </td>
-    <td colspan="{% if site_is_plus %}11{% else %}6{% endif %}">{{ isolate.f_Site_Pre_ed|prefer_text:isolate.f_Site_Pre }}</td>
+    <td class="identification-pre" colspan="{% if site_is_plus %}11{% else %}6{% endif %}">{{ isolate.f_Site_Pre_ed|prefer_text:isolate.f_Site_Pre }}</td>
     <td colspan="{% if site_is_plus %}11{% else %}6{% endif %}">{{ isolate.f_Site_Pos_ed|prefer_text:isolate.f_Site_Pos }}</td>
     {% if not site_is_plus %}
     <td colspan="10" style="border-top: 0;">{{isolate.f_Comments|default:""}}</td>
@@ -324,7 +325,7 @@ p { margin: 0; padding: 0; }
             <strong><i>No Organism Identified</i></strong>
         {% endif %}
     </td>
-    <td colspan="{% if site_is_plus %}11{% else %}6{% endif %}">{{ isolate.f_Site_Pre_ed|prefer_text:isolate.f_Site_Pre }}</td>
+    <td class="identification-pre" colspan="{% if site_is_plus %}11{% else %}6{% endif %}">{{ isolate.f_Site_Pre_ed|prefer_text:isolate.f_Site_Pre }}</td>
     <td colspan="{% if site_is_plus %}11{% else %}6{% endif %}">{{ isolate.f_Site_Pos_ed|prefer_text:isolate.f_Site_Pos }}</td>
     {% if not site_is_plus %}
     <td colspan="10" style="border-top: 0;">&nbsp;</td>
@@ -379,7 +380,7 @@ p { margin: 0; padding: 0; }
             <strong><i>No Organism Identified</i></strong>
         {% endif %}
     </td>
-    <td colspan="6">{{ isolate.f_ars_Pre_ed|prefer_text:isolate.f_ars_Pre }}</td>
+    <td class="identification-pre" colspan="6">{{ isolate.f_ars_Pre_ed|prefer_text:isolate.f_ars_Pre }}</td>
     <td colspan="6">{{ isolate.f_ars_Post_ed|prefer_text:isolate.f_ars_Post }}</td>
     <td colspan="4" style="text-align: left; font-size: 8px;"><span style="font-weight: bold; padding-inline: 1px;">ESBL</span> <br>
         CT/CTL: {{isolate.f_ars_ct_ctl|default:""}} <br>

@@ -487,7 +487,13 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
  font-size: 8px !important;
 }
 
-table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell .result-value, table.report-table td.abx-col .abx-inner, table.report-table.compact-pdf-page td.abx-col .abx-inner {font-size:7.5pt !important;line-height:7.5pt !important;font-weight:bold !important; padding:0 !important; margin:0 !important;}
+table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell .result-value, table.report-table td.abx-col .abx-inner, table.report-table.compact-pdf-page td.abx-col .abx-inner {font-size:9pt !important;line-height:10pt !important;font-weight:bold !important; padding:0 !important; margin:0 !important;}
+
+/* Give result glyphs sufficient physical height; avoid nested block shrink. */
+table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell,
+table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {font-size:9pt !important;line-height:10pt !important;height:10pt !important;padding:0 !important;vertical-align:middle;}
+.result-value, .abx-inner {font-size:9pt !important;line-height:10pt !important;font-weight:bold;}
+.recommendation-text, .recommendation-text-row td, .compact-pdf-page .recommendation-text {font-size:7.5px !important;line-height:1.05 !important;}
 </style>
 
 </head>
@@ -809,8 +815,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
 
             
                     {% for abx, data in row %}
-                        <td class="result-cell">
-                            <div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</div>
+                        <td class="result-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                            <span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</span>
                         </td>
                     {% endfor %}
 
@@ -841,8 +847,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
             </tr>
             <tr>
                                 {% for abx, data in row %}
-                                    <td class="result-cell enris-cell">
-                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div>{% endif %}
+                                    <td class="result-cell enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                                     {%if data.disk.ab_Disk_enRIS %}<span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</span>{% else %}<span class="result-value" style="font-size:9pt; font-weight:bold;">&nbsp;</span>{% endif %}
                                     </td>
                                 {% endfor %}
 
@@ -878,8 +884,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                 {% endif %}
 
                 {% for abx, data in row %}
-                    <td class="result-cell mic">
-                        <div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</div>
+                    <td class="result-cell mic" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                        <span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</span>
                     </td>
                 {% endfor %}
 
@@ -904,8 +910,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
 
 
                 {% for abx, data in row %}
-                    <td class="result-cell mic enris-cell">
-                        <div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>
+                    <td class="result-cell mic enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                        <span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</span>
                     </td>
                 {% endfor %}
 
@@ -1009,8 +1015,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                             <td rowspan="2"><strong>DISK</strong></td>
                             {% endif %}
                             {% for abx, data in row %}
-                                <td class="result-cell">
-                                    <div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</div>
+                                <td class="result-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                                    <span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</span>
                                 </td>
                             {% endfor %}
 
@@ -1048,9 +1054,9 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                             
 
                             {% for abx, data in row %}
-                                <td class="result-cell enris-cell">
+                                <td class="result-cell enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
                                {% if data.disk.ab_Retest_Disk_enRIS %}
-                                    <div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div>{% endif %}
+                                    <span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</span>{% else %}<span class="result-value" style="font-size:9pt; font-weight:bold;">&nbsp;</span>{% endif %}
         
                                 </td>
                             {% endfor %}
@@ -1083,8 +1089,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                             {% endif %}
 
                                 {% for abx, data in row %}
-                                    <td class="result-cell mic">
-                                        <div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</div>
+                                    <td class="result-cell mic" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                                        <span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</span>
                                     </td>
                                 {% endfor %}
 
@@ -1121,8 +1127,8 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                         <!-- interpretation row for MIC -->
                         <tr>
                                 {% for abx, data in row %}
-                                    <td class="result-cell mic enris-cell">
-                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div>{% endif %}
+                                    <td class="result-cell mic enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;">
+                                   {% if data.mic.ab_Retest_MIC_enRIS %}<span class="result-value" style="font-size:9pt; font-weight:bold;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</span>{% else %}<span class="result-value" style="font-size:9pt; font-weight:bold;">&nbsp;</span>{% endif %}
                                     </td>
                                 {% endfor %}
                                 {% with abx_count=row|length %}

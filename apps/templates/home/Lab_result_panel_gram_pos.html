@@ -139,16 +139,6 @@ th, td {
     font-weight: 600;
 }
 
-.abx-header {
-    font-weight: bold;
-    font-size: 9.5px;
-    vertical-align: middle !important;
-    text-align: center !important;
-    padding: 0 !important;
-    height: 15px !important;
-    line-height: 15px !important;
-}
-
 
 
 
@@ -316,13 +306,6 @@ th, td {
     line-height: 1.12;
 }
 
-.compact-pdf-page .abx-header {
-    padding: 0 !important;
-    height: 14px !important;
-    line-height: 14px !important;
-    vertical-align: middle !important;
-}
-
 .compact-pdf-page .signature-gap td {
     height: 1px !important;
     line-height: 1px !important;
@@ -388,7 +371,6 @@ table.report-table .recommendation-cell,
 
 /* Fit two isolate panels without sacrificing interpretation font size. */
 table.report-table tr, .compact-pdf-page table.report-table tr { height: 10px; }
-table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header { height: 10px !important; line-height: 10px !important; }
 table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 11px !important; line-height: 1.05 !important; }
 table.report-table .recommendation-cell { height: auto !important; padding: 1px !important; }
 .recommendation-text, .compact-pdf-page .recommendation-text { font-size: 10px !important; line-height: 1.12 !important; }
@@ -416,13 +398,6 @@ table.report-table th, table.report-table td,
 .compact-pdf-page .recommendation-continuation {
  font-size: 7px !important;
 }
-.compact-pdf-page table.report-table .abx-header {
- font-size: 10px !important; height: 10px !important; line-height: 10px !important;
- padding: 0.75px 0.10px 0.10px 0.10px !important;
-}
-table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header {
- padding:1px 0.5px 0.5px 0.5px !important;
-}
 
 /* One typography definition for all antibiotic results. */
 table.report-table td.result-cell {
@@ -449,6 +424,19 @@ table.report-table td.result-cell .result-value {
  padding: 0;
  text-align: center;
  white-space: nowrap;
+}
+
+/* Consistent, readable antibiotic column headers. */
+table.report-table .abx-header,
+.compact-pdf-page table.report-table .abx-header {
+ font-family: Helvetica;
+ font-size: 11px !important;
+ font-weight: bold;
+ height: 12px !important;
+ line-height: 12px !important;
+ padding: 1.25px 0.5px 0.5px 0.5px !important;
+ text-align: center;
+ vertical-align: middle;
 }
 </style>
 
@@ -712,7 +700,7 @@ table.report-table td.result-cell .result-value {
                 <td>&nbsp;</td>
 
                     {% for abx, data in row %}
-                        <th class="abx-header" style=" border-right:1px solid black;">{{ abx }}</th>
+                        <th class="abx-header" style=" border-right:1px solid black;"><font face="Helvetica" style="font-size:8.25pt; font-weight:bold;">{{ abx }}</font></th>
 
                     {% endfor %}
    
@@ -848,7 +836,7 @@ table.report-table td.result-cell .result-value {
                             <td>&nbsp;</td>
 
                             {% for abx, data in row %}
-                                <th class="abx-header">{{ abx }}</th>
+                                <th class="abx-header"><font face="Helvetica" style="font-size:8.25pt; font-weight:bold;">{{ abx }}</font></th>
                             {% endfor %}
 
                             {% with abx_count=row|length %}

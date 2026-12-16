@@ -13,11 +13,18 @@
 } */
 
 
-@page {
-    size: Legal landscape;
-    margin: 0.50cm;
-    margin-bottom: 1.6cm;
+{% for page in pages %}
+@page {% if not forloop.first %}report_page_{{ forloop.counter }}{% endif %} {
+    size: legal landscape;
+    @frame report_content {
+        left: 14.2pt; top: 14.2pt; width: 979.6pt; height: 536pt;
+    }
+    @frame report_footer {
+        -pdf-frame-content: report-footer-{{ forloop.counter }};
+        left: 14.2pt; top: 556pt; width: 979.6pt; height: 46pt;
+    }
 }
+{% endfor %}
 
 body {
     font-family: Calibri, Trebuchet MS, sans-serif;
@@ -139,6 +146,42 @@ tr {
 </style>
 </head>
 <body>
+{% for page in pages %}
+<div class="print-footer" id="report-footer-{{ forloop.counter }}">
+  <table style="width:100%; border-collapse:collapse;">
+    <tr>
+      <td colspan="1" style="font-size: 7px;">Date:</td>
+      <td colspan="2" style="border-bottom: 1px solid black;">{% if page.0.isolate.f_Date_Accomplished_ARSP %}{{ page.0.isolate.f_Date_Accomplished_ARSP|date:"d-M-Y" }}{% else %}&nbsp;{% endif %}</td>
+      <td colspan="2" style="font-size: 7px;">Encoded by:</td>
+      <td colspan="4" style="border-bottom: 1px solid black;">&nbsp;</td>
+      <td colspan="2" style="font-size: 7px;">Checked by:</td>
+      <td colspan="4" style="border-bottom: 1px solid black;">&nbsp;</td>
+      <td colspan="2" style="font-size: 7px;">Verified by:</td>
+      <td colspan="7" style="border-bottom: 1px solid black;">&nbsp; / &nbsp;</td>
+      <td colspan="2" style="font-size: 7px;">Noted by:</td>
+      <td colspan="4" style="border-bottom: 1px solid black;">&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="1"></td>
+      <td colspan="2" style="font-size: 9px;"></td>
+      <td colspan="2"></td>
+      <td colspan="4" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Encoder|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Enc_Lic page.0.isolate.f_arsp_Encoder|staff_license as enc_lic %}{% if enc_lic|lower != "none" %}Lic No: {{ enc_lic }}{% else %}&nbsp;{% endif %}</td>
+      <td colspan="2"></td>
+      <td colspan="4" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Checker|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Chec_Lic page.0.isolate.f_arsp_Checker|staff_license as chec_lic %}{% if chec_lic %}Lic No: {{ chec_lic|default:"" }}{% else %}&nbsp;{% endif %}</td>
+      <td colspan="2"></td>
+      <td colspan="7" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Verifier|with_staff_credentials|professional_caps }} / {{ page.0.isolate.f_arsp_LabManager|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Ver_Lic page.0.isolate.f_arsp_Verifier|staff_license as ver_lic %}{% clean_firstof page.0.isolate.f_arsp_Lab_Lic page.0.isolate.f_arsp_LabManager|staff_license as lab_lic %}{% if ver_lic or lab_lic %}License No.:{% if ver_lic %} {{ ver_lic|default:"" }}{% endif %}{% if ver_lic and lab_lic %} / {% endif %}{% if lab_lic %}{{ lab_lic|default:"" }}{% endif %}{% else %}&nbsp;{% endif %}</td>
+      <td colspan="2"></td>
+      <td colspan="4" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Head|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Head_Lic page.0.isolate.f_arsp_Head|staff_license as head_lic %}{% if head_lic %}Lic No: {{ head_lic|default:"" }}{% else %}&nbsp;{% endif%}</td>
+    </tr>
+    <tr>
+      <td colspan="30" style="font-size:10px; border: 1px solid black; padding: 2px;">
+        THIS CONFIRMATORY TEST RESULTS ARE FOR THE LABORATORY WHOSE NAME IS INDICATED AT THE TOP OF THIS PAGE.
+        IF THESE RESULTS DO NOT BEAR THE NAME OF YOUR LABORATORY, KINDLY DISREGARD AND RETURN TO ARSRL.
+      </td>
+    </tr>
+  </table>
+</div>
+{% endfor %}
 
 {% for page in pages %}
 
@@ -595,50 +638,11 @@ tr {
 </tbody>
 </table>
 
-{% if page|length == 1 %}
-<tr>
-    <td colspan="30" style="height: 300px; border: none;"></td>
-</tr>
-{% endif %}
 
-
-<div class="print-footer" style="margin-top: 80px;">
-  <table style="width:100%; border-collapse:collapse;">
-    <tr>
-      <td colspan="1" style="font-size: 7px;">Date:</td>
-      <td colspan="2" style="border-bottom: 1px solid black;">{% if page.0.isolate.f_Date_Accomplished_ARSP %}{{ page.0.isolate.f_Date_Accomplished_ARSP|date:"d-M-Y" }}{% else %}&nbsp;{% endif %}</td>
-      <td colspan="2" style="font-size: 7px;">Encoded by:</td>
-      <td colspan="4" style="border-bottom: 1px solid black;">&nbsp;</td>
-      <td colspan="2" style="font-size: 7px;">Checked by:</td>
-      <td colspan="4" style="border-bottom: 1px solid black;">&nbsp;</td>
-      <td colspan="2" style="font-size: 7px;">Verified by:</td>
-      <td colspan="7" style="border-bottom: 1px solid black;">&nbsp; / &nbsp;</td>
-      <td colspan="2" style="font-size: 7px;">Noted by:</td>
-      <td colspan="4" style="border-bottom: 1px solid black;">&nbsp;</td>
-    </tr>
-    <tr>
-      <td colspan="1"></td>
-      <td colspan="2" style="font-size: 9px;"></td>
-      <td colspan="2"></td>
-      <td colspan="4" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Encoder|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Enc_Lic page.0.isolate.f_arsp_Encoder|staff_license as enc_lic %}{% if enc_lic|lower != "none" %}Lic No: {{ enc_lic }}{% else %}&nbsp;{% endif %}</td>
-      <td colspan="2"></td>
-      <td colspan="4" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Checker|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Chec_Lic page.0.isolate.f_arsp_Checker|staff_license as chec_lic %}{% if chec_lic %}Lic No: {{ chec_lic|default:"" }}{% else %}&nbsp;{% endif %}</td>
-      <td colspan="2"></td>
-      <td colspan="7" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Verifier|with_staff_credentials|professional_caps }} / {{ page.0.isolate.f_arsp_LabManager|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Ver_Lic page.0.isolate.f_arsp_Verifier|staff_license as ver_lic %}{% clean_firstof page.0.isolate.f_arsp_Lab_Lic page.0.isolate.f_arsp_LabManager|staff_license as lab_lic %}{% if ver_lic or lab_lic %}License No.:{% if ver_lic %} {{ ver_lic|default:"" }}{% endif %}{% if ver_lic and lab_lic %} / {% endif %}{% if lab_lic %}{{ lab_lic|default:"" }}{% endif %}{% else %}&nbsp;{% endif %}</td>
-      <td colspan="2"></td>
-      <td colspan="4" style="font-size: 9px;">{{ page.0.isolate.f_arsp_Head|with_staff_credentials|professional_caps }}<br>{% clean_firstof page.0.isolate.f_arsp_Head_Lic page.0.isolate.f_arsp_Head|staff_license as head_lic %}{% if head_lic %}Lic No: {{ head_lic|default:"" }}{% else %}&nbsp;{% endif%}</td>
-    </tr>
-    <tr>
-      <td colspan="30" style="font-size:10px; border: 1px solid black; padding: 2px;">
-        THIS CONFIRMATORY TEST RESULTS ARE FOR THE LABORATORY WHOSE NAME IS INDICATED AT THE TOP OF THIS PAGE.
-        IF THESE RESULTS DO NOT BEAR THE NAME OF YOUR LABORATORY, KINDLY DISREGARD AND RETURN TO ARSRL.
-      </td>
-    </tr>
-  </table>
-</div>
 
 {% if not forloop.last %}
-<div class="page-break"></div>
+<pdf:nexttemplate name="report_page_{{ forloop.counter|add:1 }}" />
+<pdf:nextpage />
 {% endif %}
 
 {% endfor %}

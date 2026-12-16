@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
 
 <style>
-@page {
+{% for page in pages %}
+@page {% if not forloop.first %}report_page_{{ forloop.counter }}{% endif %} {
     size: legal landscape;
     @frame report_content {
         left: 14.2pt;
@@ -15,7 +16,7 @@
         height: 536pt;
     }
     @frame report_footer {
-        -pdf-frame-content: report-footer;
+        -pdf-frame-content: report-footer-{{ forloop.counter }};
         left: 14.2pt;
         top: 556pt;
         width: 979.6pt;
@@ -23,6 +24,7 @@
     }
 }
 
+{% endfor %}
 html, body {
     margin: 0;
     padding: 0;
@@ -496,8 +498,9 @@ table.report-table td.result-cell.mic .result-value {
 </head>
 
 <body>
-<div id="report-footer">
-{% with isolate=pages.0.0.isolate %}
+{% for page in pages %}
+<div id="report-footer-{{ forloop.counter }}">
+{% with isolate=page.0.isolate %}
 <table width="100%" style="width: 100%;">
       <tbody>
         
@@ -615,6 +618,7 @@ table.report-table td.result-cell.mic .result-value {
     </table>
 {% endwith %}
 </div>
+{% endfor %}
 
 {% for page in pages %}
 <div class="{% if page.0.compact_page %}compact-pdf-page{% endif %}">
@@ -1182,7 +1186,8 @@ table.report-table td.result-cell.mic .result-value {
 </div>
 
 {% if not forloop.last %}
-<div class="page-break"></div>
+<pdf:nexttemplate name="report_page_{{ forloop.counter|add:1 }}" />
+<pdf:nextpage />
 {% endif %}
 
 {% endfor %}

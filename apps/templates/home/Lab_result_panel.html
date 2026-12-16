@@ -30,6 +30,7 @@ p { margin: 0; padding: 0; }
 .report-title-gap { height: 2pt; font-size: 2pt; line-height: 2pt; }
 
 /* Patient and identification */
+.organism-name { font-size: 7pt; line-height: 8pt; font-weight: bold; font-style: italic; white-space: normal; }
 .identification-pre { padding-top: 3pt; vertical-align: top; }
 .patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 7.5pt; line-height: 8pt; }
 .patient-seq { font-weight: bold; }
@@ -40,7 +41,7 @@ p { margin: 0; padding: 0; }
 /* Antibiotic grid: adjust these three sections independently. */
 .report-table { table-layout: fixed; }
 .report-table tr { height: 8pt; }
-.abx-header, th.abx-col { font-size: 6pt; font-weight: bold; height: 8pt; line-height: 7pt; padding: 0; }
+.abx-header, th.abx-col { font-size: 6pt; font-weight: bold; height: 8pt; line-height: 7pt; padding: 1pt 0 0; }
 .result-cell, td.abx-col { font-size: 7pt; height: 8pt; line-height: 8pt; padding: 0; white-space: nowrap; }
 .result-value, .abx-inner { font-size: 7pt; font-weight: bold; line-height: 8pt; margin: 0; padding: 0; }
 .enris-cell, .enris-cell .result-value, .enris-cell span, .enris-cell strong { font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; white-space: nowrap; }
@@ -370,7 +371,7 @@ p { margin: 0; padding: 0; }
                         <div class="identification-pre" style="font-size:9px; margin-bottom:0;">
                           {{ isolate.Site_Pre_ed|prefer_text:isolate.Site_Pre }}</div>
                             <div style="height:3px; line-height:3px;">&nbsp;</div>
-                        <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i> {{ isolate.Site_OrgName|scientific_name }} </i> </div>
+                        <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i class="organism-name"> {{ isolate.Site_OrgName|scientific_name }} </i> </div>
                         <div style="height:3px; line-height:3px;">&nbsp;</div>
                         <div style="font-size: 9px;">{{ isolate.Site_Pos_ed|prefer_text:isolate.Site_Pos }}</div>
                     
@@ -570,7 +571,7 @@ p { margin: 0; padding: 0; }
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>
                                 <div style="font-size:10.5px; margin-bottom:1.2px; font-weight: bold; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">
-                                 <i>{{ isolate.ars_OrgName|scientific_name }}</i>
+                                 <i class="organism-name">{{ isolate.ars_OrgName|scientific_name }}</i>
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>
                                 <div style="font-size:9px;">

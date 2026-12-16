@@ -51,14 +51,14 @@ html, body {
     border: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
     vertical-align: top !important;
 }
 
 .header-container p {
     margin: 0 !important;
     padding: 0 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
 }
 
 .header-container img {
@@ -105,7 +105,7 @@ table.report-table td {
 }
 
 table.report-table tr {
-    height: 15px;
+    height: 12px;
     width: auto;
 }
 
@@ -306,7 +306,7 @@ th, td {
 .compact-pdf-page .header-container th,
 .compact-pdf-page .header-container td,
 .compact-pdf-page .header-container p {
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
 }
 
 .compact-pdf-page .header-container img {
@@ -332,7 +332,7 @@ th, td {
 }
 
 .compact-pdf-page table.report-table tr {
-    height: 14px;
+    height: 12px;
 }
 
 .compact-pdf-page table.report-table .mic {
@@ -386,26 +386,26 @@ th, td {
 .compact-pdf-page .recommendation-label {
     font-size: 10px !important;
     padding: 0.2px 1px 0 1px !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
 }
 
 .compact-pdf-page .recommendation-text {
     font-size: 10px !important;
     padding: 0.2px 1px !important;
     margin: 0 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
 }
 
 .compact-pdf-page .recommendation-row td,
 .compact-pdf-page .recommendation-cell {
     padding: 0 1px !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
 }
 
 .compact-pdf-page .result-cell,
 .compact-pdf-page .result-cell.mic {
     font-size: 8.8px !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
     padding: 0 !important;
     vertical-align: middle !important;
 }
@@ -484,6 +484,47 @@ table.report-table .recommendation-cell,
     font-size: 10px !important;
     line-height: 1.25 !important;
 }
+
+/* Prioritize susceptibility interpretation readability. */
+table td.enris-cell,
+table td.enris-cell.mic,
+table.report-table td.result-cell.enris-cell,
+table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
+table td.enris-cell .result-value,
+table td.enris-cell span,
+table td.enris-cell strong {
+    font-size: 13px !important;
+    font-weight: bold !important;
+    line-height: 15px !important;
+    vertical-align: middle !important;
+}
+
+
+/* Fit two isolate panels without sacrificing interpretation font size. */
+table.report-table tr, .compact-pdf-page table.report-table tr { height: 10px; }
+table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header { height: 10px !important; line-height: 10px !important; }
+table.report-table td.result-cell, table.report-table td.result-cell.mic,
+.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic { line-height: 10px !important; padding: 0 !important; }
+table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
+table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell strong { font-size: 12px !important; line-height: 12px !important; padding: 0 !important; }
+table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 11px !important; line-height: 1.05 !important; }
+table.report-table .recommendation-cell { height: auto !important; padding: 1px !important; }
+.recommendation-text, .compact-pdf-page .recommendation-text { font-size: 10px !important; line-height: 1.12 !important; }
+
+table.report-table td.result-cell .result-value,
+.compact-pdf-page table.report-table td.result-cell .result-value,
+table.report-table td.result-cell.mic .result-value,
+.compact-pdf-page table.report-table td.result-cell.mic .result-value {
+ line-height: 10px !important; padding: 0 !important;
+}
+table.report-table tr.recommendation-row, .compact-pdf-page table.report-table tr.recommendation-row {
+ height: auto !important; line-height: 1.1 !important;
+}
+table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.enris-cell { line-height: 12px !important; }
 </style>
 
 </head>
@@ -1041,7 +1082,8 @@ table.report-table .recommendation-cell,
 
 
                 <!-- ================= RECOMMENDATION ================= -->
-                <tr class="recommendation-row">
+                {% if isolate.ars_reco %}
+<tr class="recommendation-row">
                     <td colspan="42" class="recommendation-cell">
                         <div class="recommendation-label">
                             <strong>Recommendation</strong>
@@ -1052,6 +1094,7 @@ table.report-table .recommendation-cell,
                         </div>
                     </td>
                 </tr>
+{% endif %}
 
 
 

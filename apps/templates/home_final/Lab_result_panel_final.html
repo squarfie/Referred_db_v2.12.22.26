@@ -55,7 +55,7 @@ th, td {
     text-align: center;
     vertical-align: middle;
     padding: 1.5px;
-    line-height: 0.8;
+    line-height: 1.12;
 }
 
 .gray {
@@ -85,7 +85,7 @@ th, td {
     vertical-align: middle;
     font-size: 9px;
     font-weight: bold;
-    line-height: auto !important;
+    line-height: 1.15 !important;
 }
 
 .enris-cell {
@@ -129,12 +129,12 @@ tr {
 }
 
 .recommendation-text-row {
-    height: 36px !important;
+    height: auto;
 }
 
 .recommendation-text-row td {
-    font-size: 8.2px !important;
-    line-height: 1.05 !important;
+    font-size:10px !important;
+    line-height: 1.25 !important;
     vertical-align: top !important;
     padding: 1px 2px !important;
 }
@@ -616,13 +616,13 @@ tr {
 <tr class="recommendation-text-row">
     <td colspan="30"
         style="
-            font-size:6.2px !important;
-            line-height:1.05 !important;
+            font-size:10px !important;
+            line-height: 1.25 !important;
             text-align:left;
             vertical-align:top;
             border-top:0;
             padding:1px 2px 1px 2px;
-            height:36px;
+            height: auto;
         ">
         {{ isolate.f_ars_reco|number_recommendations|safe }}
     </td>

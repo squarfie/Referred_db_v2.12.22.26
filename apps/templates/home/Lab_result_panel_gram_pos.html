@@ -501,6 +501,20 @@ table td.enris-cell strong {
     vertical-align: middle !important;
 }
 
+
+/* Fit two isolate panels without sacrificing interpretation font size. */
+table.report-table tr, .compact-pdf-page table.report-table tr { height: 12px; }
+table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header { height: 12px !important; line-height: 12px !important; }
+table.report-table td.result-cell, table.report-table td.result-cell.mic,
+.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic { line-height: 12px !important; padding: 0 !important; }
+table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
+table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell strong { font-size: 12px !important; line-height: 12px !important; padding: 0 !important; }
+table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 11px !important; line-height: 1.05 !important; }
+table.report-table .recommendation-cell { height: auto !important; padding: 1px !important; }
+.recommendation-text, .compact-pdf-page .recommendation-text { font-size: 10px !important; line-height: 1.12 !important; }
+
 </style>
 
 </head>

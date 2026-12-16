@@ -539,6 +539,52 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
 }
 .recommendation-text, .compact-pdf-page .recommendation-text,
 .recommendation-text-row td { margin: 0 !important; padding: 0 !important; }
+
+/* Uniform antibiotic grid: identical metrics for populated and empty cells. */
+table td.result-cell, table td.result-cell.mic, table td.result-cell.enris-cell, table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
+.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
+ height: 12px !important; line-height: 12px !important; padding: 0.25px 0.5px !important; vertical-align: middle !important;
+}
+table td.result-cell span, table td.result-cell strong, table td.result-cell .result-value, table td.result-cell .abx-inner,
+.compact-pdf-page table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell.mic .result-value {
+ line-height: 12px !important; margin: 0 !important; padding: 0 !important;
+}
+
+/* Smaller recommendation body only on compact pages. */
+.compact-pdf-page .recommendation-text,
+.compact-pdf-page .recommendation-text td,
+.compact-pdf-page .recommendation-text th,
+.compact-pdf-page .recommendation-continuation {
+ font-size: 7px !important;
+}
+
+/* Compact grid metrics; normal layout remains unchanged. */
+.compact-pdf-page table.report-table td.result-cell,
+.compact-pdf-page table.report-table td.result-cell.mic,
+.compact-pdf-page table.report-table td.result-cell.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
+ height: 10px !important; line-height: 10px !important;
+ padding: 0.10px !important; font-size: 9px !important;
+}
+.compact-pdf-page table.report-table td.result-cell span,
+.compact-pdf-page table.report-table td.result-cell strong,
+.compact-pdf-page table.report-table td.result-cell .result-value,
+.compact-pdf-page table.report-table td.result-cell.mic .result-value {
+ font-size: 9px !important; line-height: 10px !important;
+}
+.compact-pdf-page table.report-table td.result-cell.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.enris-cell span,
+.compact-pdf-page table.report-table td.result-cell.enris-cell strong,
+.compact-pdf-page table.report-table td.result-cell.enris-cell .result-value,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell .result-value {
+ font-size: 10px !important; line-height: 10px !important; font-weight: bold !important;
+}
+.compact-pdf-page table.report-table .abx-header {
+ font-size: 10px !important; height: 10px !important; line-height: 10px !important;
+ padding: 0.10px !important;
+}
 </style>
 
 </head>
@@ -824,7 +870,7 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
                         <div style="font-size:9px; line-height:1; margin-top:-3px; margin-bottom:0; padding-top:0;">
                           {{ isolate.Site_Pre_ed|prefer_text:isolate.Site_Pre }}</div>
                             <div style="height:3px; line-height:3px;">&nbsp;</div>
-                        <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i> {{ isolate.Site_OrgName|scientific_name }} </i> </div>
+                        <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i> {% with printed_name=isolate.Site_OrgName|scientific_name %}{{ printed_name|wordwrap:19|linebreaksbr }}{% endwith %} </i> </div>
                         <div style="height:3px; line-height:3px;">&nbsp;</div>
                         <div style="font-size: 9px;">{{ isolate.Site_Pos_ed|prefer_text:isolate.Site_Pos }}</div>
                     
@@ -974,7 +1020,7 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>
                                 <div style="font-size:10.5px; margin-bottom:1.2px; font-weight: bold; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">
-                                 <i>{{ isolate.ars_OrgName|scientific_name }}</i>
+                                 <i>{% with printed_name=isolate.ars_OrgName|scientific_name %}{{ printed_name|wordwrap:19|linebreaksbr }}{% endwith %}</i>
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>
                                 <div style="font-size:9px;">

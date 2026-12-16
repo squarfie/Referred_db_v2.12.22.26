@@ -8,7 +8,19 @@
 <style>
 @page {
     size: legal landscape;
-    margin: 0.50cm 0.50cm 0.35cm;
+    @frame report_content {
+        left: 14.2pt;
+        top: 14.2pt;
+        width: 979.6pt;
+        height: 536pt;
+    }
+    @frame report_footer {
+        -pdf-frame-content: report-footer;
+        left: 14.2pt;
+        top: 556pt;
+        width: 979.6pt;
+        height: 46pt;
+    }
 }
 
 html, body {
@@ -484,6 +496,125 @@ table.report-table td.result-cell.mic .result-value {
 </head>
 
 <body>
+<div id="report-footer">
+{% with isolate=pages.0.0.isolate %}
+<table width="100%" style="width: 100%;">
+      <tbody>
+        
+
+                    <tr class="signature-row" >
+                        <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                            <strong>Date:</strong>
+                        </td>
+
+                        <td colspan="5" style="border-left:0; border-right:0; border-top:0; ">
+                            {% if batch.bat_Date_Accomplished %}
+                                {{ batch.bat_Date_Accomplished|date:"d-M-Y" }}
+                            {% elif isolate.Date_Accomplished_ARSP %}
+                                {{ isolate.Date_Accomplished_ARSP|date:"d-M-Y" }}
+                            {% endif %}
+                        </td>
+
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                            <strong>Encoded by:</strong>
+                        </td>
+
+                        <td colspan="5" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
+                            {% clean_firstof batch.bat_Encoder isolate.arsp_Encoder as encoder_name %}
+                            {{ encoder_name|with_staff_credentials|professional_caps }}
+                        </td>
+
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                            <strong>Checked by:</strong>
+                        </td>
+
+                        <td colspan="6" style="border-left:0; border-right:0; border-top:0; text-align:center;">
+                            {% clean_firstof batch.bat_Checker isolate.arsp_Checker as checker_name %}
+                            {{ checker_name|with_staff_credentials|professional_caps }}
+                        </td>
+
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                            <strong>Verified by:</strong>
+                        </td>
+
+                        <td colspan="10" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
+                            {% clean_firstof batch.bat_Verifier isolate.arsp_Verifier as verifier_name %}
+                            {% clean_firstof batch.bat_LabManager isolate.arsp_LabManager as lab_manager_name %}
+                            {% if verifier_name and lab_manager_name %}
+                                {{ verifier_name|with_staff_credentials|professional_caps }} / {{ lab_manager_name|with_staff_credentials|professional_caps }}
+                            {% elif verifier_name %}
+                                {{ verifier_name|with_staff_credentials|professional_caps }}
+                            {% elif lab_manager_name %}
+                                {{ lab_manager_name|with_staff_credentials|professional_caps }}
+                            {% endif %}
+                        </td>
+
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                            <strong>Noted by:</strong>
+                        </td>
+
+                        <td colspan="7" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
+                            {% clean_firstof batch.bat_Head isolate.arsp_Head as head_name %}
+                            {{ head_name|with_staff_credentials|professional_caps }}
+                        </td>
+                    </tr>
+                    <tr class="signature-row" style="height:8px; text-align:center; line-height:1;">
+                        <td colspan="2" style="border:none;"></td>
+                        <td colspan="4" style="border:none;"></td>
+
+                  
+                        <td colspan="7" style="border:none; font-size:9.5px;">
+                           {% clean_firstof batch.bat_Enc_Lic isolate.arsp_Enc_Lic encoder_name|staff_license as enc_lic %}
+                           {% if enc_lic %}
+                               License No.: {{ enc_lic|default:"&nbsp;" }}
+                            {% else %}
+                               &nbsp;
+                            {% endif %}
+                        </td>
+
+    
+                        <td colspan="8" style="border:none; font-size:9.5px;">
+                            {% clean_firstof isolate.arsp_Chec_Lic batch.bat_Chec_Lic checker_name|staff_license as chec_lic %}
+                            {% if chec_lic %}
+                               License No.: {{ chec_lic|default:"&nbsp;" }}
+                               {% else %}
+                               &nbsp;
+                            {% endif %}
+                        </td>
+
+
+                        <td colspan="12" style="border:none; font-size:9.5px;">
+                            {% clean_firstof isolate.arsp_Ver_Lic batch.bat_Ver_Lic verifier_name|staff_license as ver_lic %}
+                            {% clean_firstof isolate.arsp_Lab_Lic batch.bat_Lab_Lic lab_manager_name|staff_license as lab_lic %}
+
+                            {% if ver_lic and lab_lic %}
+                               License No.: {{ ver_lic }} / {{ lab_lic }}
+                            {% elif ver_lic %}
+                                License No.: {{ ver_lic }}
+                            {% elif lab_lic %}
+                               License No.: {{ lab_lic }}
+                            {% else %}
+                                &nbsp;
+                            {% endif %}
+                        </td>
+
+                        <td colspan="2" style="border:none;"></td>
+                        <td colspan="7" style="border:none; font-size:9.5px;">
+                            {% clean_firstof batch.bat_Head_Lic isolate.arsp_Head_Lic head_name|staff_license as head_lic %}
+                            {% if head_lic %}
+                           License No.: {{ head_lic|default:"&nbsp;" }}
+                           {% else %}
+                           &nbsp;
+                            {% endif %}
+                        </td>
+                    </tr>
+
+
+        {% include "includes/lab_report_footer.html" %}
+      </tbody>
+    </table>
+{% endwith %}
+</div>
 
 {% for page in pages %}
 <div class="{% if page.0.compact_page %}compact-pdf-page{% endif %}">
@@ -514,7 +645,7 @@ table.report-table td.result-cell.mic .result-value {
 
                     <div style="text-align:right; line-height:1; margin:0; padding:0;">
                         <div style="font-size:9px; color:black; font-weight:bold; margin:0 0 2px 0; padding:0;">
-                            Page {{ forloop.counter }} of {{ pages|length }}
+                            Page <pdf:pagenumber /> of <pdf:pagecount />
                         </div>
                             <div style="line-height: 3px;">&nbsp;</div>
                         <div style="font-size:10px; color:gray; font-weight:bold; margin:0; padding:0; white-space:nowrap;">
@@ -1046,130 +1177,6 @@ table.report-table td.result-cell.mic .result-value {
 {% endwith %}
 {% endfor %}
 
-<!-- Keep signatures, licenses and the report notice in a single PDF table row. -->
-</tbody>
-</table>
-<table width="100%" style="width: 100%;">
-<tbody>
-<tr style="height: auto !important;">
-  <td style="height: auto !important; border: none; padding: 1.5px 0 0; -pdf-keep-in-frame-mode: overflow;">
-    <table width="100%" style="width: 100%;">
-      <tbody>
-        {% include "includes/lab_report_signature_space.html" %}
-
-                    <tr class="signature-row" >
-                        <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
-                            <strong>Date:</strong>
-                        </td>
-
-                        <td colspan="5" style="border-left:0; border-right:0; border-top:0; ">
-                            {% if batch.bat_Date_Accomplished %}
-                                {{ batch.bat_Date_Accomplished|date:"d-M-Y" }}
-                            {% elif isolate.Date_Accomplished_ARSP %}
-                                {{ isolate.Date_Accomplished_ARSP|date:"d-M-Y" }}
-                            {% endif %}
-                        </td>
-
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
-                            <strong>Encoded by:</strong>
-                        </td>
-
-                        <td colspan="5" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
-                            {% clean_firstof batch.bat_Encoder isolate.arsp_Encoder as encoder_name %}
-                            {{ encoder_name|with_staff_credentials|professional_caps }}
-                        </td>
-
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
-                            <strong>Checked by:</strong>
-                        </td>
-
-                        <td colspan="6" style="border-left:0; border-right:0; border-top:0; text-align:center;">
-                            {% clean_firstof batch.bat_Checker isolate.arsp_Checker as checker_name %}
-                            {{ checker_name|with_staff_credentials|professional_caps }}
-                        </td>
-
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
-                            <strong>Verified by:</strong>
-                        </td>
-
-                        <td colspan="10" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
-                            {% clean_firstof batch.bat_Verifier isolate.arsp_Verifier as verifier_name %}
-                            {% clean_firstof batch.bat_LabManager isolate.arsp_LabManager as lab_manager_name %}
-                            {% if verifier_name and lab_manager_name %}
-                                {{ verifier_name|with_staff_credentials|professional_caps }} / {{ lab_manager_name|with_staff_credentials|professional_caps }}
-                            {% elif verifier_name %}
-                                {{ verifier_name|with_staff_credentials|professional_caps }}
-                            {% elif lab_manager_name %}
-                                {{ lab_manager_name|with_staff_credentials|professional_caps }}
-                            {% endif %}
-                        </td>
-
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
-                            <strong>Noted by:</strong>
-                        </td>
-
-                        <td colspan="7" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
-                            {% clean_firstof batch.bat_Head isolate.arsp_Head as head_name %}
-                            {{ head_name|with_staff_credentials|professional_caps }}
-                        </td>
-                    </tr>
-                    <tr class="signature-row" style="height:8px; text-align:center; line-height:1;">
-                        <td colspan="2" style="border:none;"></td>
-                        <td colspan="4" style="border:none;"></td>
-
-                  
-                        <td colspan="7" style="border:none; font-size:9.5px;">
-                           {% clean_firstof batch.bat_Enc_Lic isolate.arsp_Enc_Lic encoder_name|staff_license as enc_lic %}
-                           {% if enc_lic %}
-                               License No.: {{ enc_lic|default:"&nbsp;" }}
-                            {% else %}
-                               &nbsp;
-                            {% endif %}
-                        </td>
-
-    
-                        <td colspan="8" style="border:none; font-size:9.5px;">
-                            {% clean_firstof isolate.arsp_Chec_Lic batch.bat_Chec_Lic checker_name|staff_license as chec_lic %}
-                            {% if chec_lic %}
-                               License No.: {{ chec_lic|default:"&nbsp;" }}
-                               {% else %}
-                               &nbsp;
-                            {% endif %}
-                        </td>
-
-
-                        <td colspan="12" style="border:none; font-size:9.5px;">
-                            {% clean_firstof isolate.arsp_Ver_Lic batch.bat_Ver_Lic verifier_name|staff_license as ver_lic %}
-                            {% clean_firstof isolate.arsp_Lab_Lic batch.bat_Lab_Lic lab_manager_name|staff_license as lab_lic %}
-
-                            {% if ver_lic and lab_lic %}
-                               License No.: {{ ver_lic }} / {{ lab_lic }}
-                            {% elif ver_lic %}
-                                License No.: {{ ver_lic }}
-                            {% elif lab_lic %}
-                               License No.: {{ lab_lic }}
-                            {% else %}
-                                &nbsp;
-                            {% endif %}
-                        </td>
-
-                        <td colspan="2" style="border:none;"></td>
-                        <td colspan="7" style="border:none; font-size:9.5px;">
-                            {% clean_firstof batch.bat_Head_Lic isolate.arsp_Head_Lic head_name|staff_license as head_lic %}
-                            {% if head_lic %}
-                           License No.: {{ head_lic|default:"&nbsp;" }}
-                           {% else %}
-                           &nbsp;
-                            {% endif %}
-                        </td>
-                    </tr>
-
-
-        {% include "includes/lab_report_footer.html" %}
-      </tbody>
-    </table>
-  </td>
-</tr>
 </tbody>
 </table>
 </div>

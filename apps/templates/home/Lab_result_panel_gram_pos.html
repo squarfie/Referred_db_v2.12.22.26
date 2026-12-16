@@ -824,7 +824,7 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
                         <div style="font-size:9px; line-height:1; margin-top:-3px; margin-bottom:0; padding-top:0;">
                           {{ isolate.Site_Pre_ed|prefer_text:isolate.Site_Pre }}</div>
                             <div style="height:3px; line-height:3px;">&nbsp;</div>
-                        <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i> {{ isolate.Site_OrgName|scientific_name }} </i> </div>
+                        <div style="font-size: 10.5px; margin-bottom: 1.2px; font-weight: bold;"> <i> {% with printed_name=isolate.Site_OrgName|scientific_name %}{{ printed_name|wordwrap:19|linebreaksbr }}{% endwith %} </i> </div>
                         <div style="height:3px; line-height:3px;">&nbsp;</div>
                         <div style="font-size: 9px;">{{ isolate.Site_Pos_ed|prefer_text:isolate.Site_Pos }}</div>
                     
@@ -974,7 +974,7 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>
                                 <div style="font-size:10.5px; margin-bottom:1.2px; font-weight: bold; white-space:normal; word-wrap:break-word; overflow-wrap:break-word;">
-                                 <i>{{ isolate.ars_OrgName|scientific_name }}</i>
+                                 <i>{% with printed_name=isolate.ars_OrgName|scientific_name %}{{ printed_name|wordwrap:19|linebreaksbr }}{% endwith %}</i>
                                 </div>
                                  <div style="height:3px; line-height:3px;">&nbsp;</div>
                                 <div style="font-size:9px;">

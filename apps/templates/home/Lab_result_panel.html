@@ -557,6 +557,31 @@ table.report-table tr.recommendation-row, .compact-pdf-page table.report-table t
  height: auto !important; line-height: 1.1 !important;
 }
 table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.enris-cell { line-height: 12px !important; }
+
+/* Paired report: keep row metrics consistent for the PDF renderer.
+   Edit these values to tune the printed antibiotic grid. */
+table.report-table td, table.report-table th,
+.compact-pdf-page table.report-table td, .compact-pdf-page table.report-table th {
+    padding: 0 !important;
+    line-height: 9px !important;
+}
+table.report-table tr, .compact-pdf-page table.report-table tr {
+    height: 9px !important;
+}
+table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header {
+    height: 9px !important; line-height: 9px !important;
+}
+table.report-table td.result-cell, table.report-table td.result-cell.mic,
+table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
+.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
+table.report-table td.result-cell .result-value, table.report-table td.enris-cell .result-value {
+    line-height: 10px !important; padding: 0 !important;
+}
+table.report-table tr.recommendation-row, table.report-table td.recommendation-cell {
+    height: auto !important; line-height: 1.05 !important;
+}
+
 </style>
 
 </head>

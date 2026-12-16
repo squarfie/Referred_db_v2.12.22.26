@@ -31,25 +31,11 @@ def split_recommendation(value):
     return value, []
 
 
-def pdf_recommendation_item_count(value):
-    text, rows = split_recommendation(value)
-    text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
-    lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
-    count = sum(bool(line.strip()) for line in lines)
-    return count + max(0, len(rows) - 1)
-
-
 def pdf_has_long_recommendation(value):
     text, rows = split_recommendation(value)
     text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
     lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
-    # Estimate wrapped lines rather than treating every short recommendation
-    # as a reason to compress the entire page.
-    estimated_lines = sum(
-        max(1, (len(line.strip()) + 149) // 150)
-        for line in lines if line.strip()
-    )
-    return estimated_lines + len(rows) > 8
+    return len(rows) + sum(bool(line.strip()) for line in lines) > 2
 
 
 def render_recommendation_table(rows):
@@ -61,9 +47,9 @@ def render_recommendation_table(rows):
     widths = [round(width * scale) for width in widths]
     # xhtml2pdf uses explicit cell widths to size nested tables.
     cell_style = (
-        "border:0;height:6pt!important;"
-        "padding:0pt 0.5pt!important;text-align:center;vertical-align:middle;font:6pt/1 Helvetica,Arial,sans-serif;"
-        "font-size:6pt!important;line-height:6.5pt!important;overflow-wrap:anywhere;"
+        "border:0;"
+        "padding:0.5pt 0.5pt!important;text-align:center;vertical-align:middle;font:6.5pt/1.2 Helvetica,Arial,sans-serif;"
+        "font-size:6.5pt!important;line-height:9pt!important;overflow-wrap:anywhere;"
         "-pdf-keep-in-frame-mode:overflow;"
     )
     headers = format_html_join(
@@ -71,7 +57,7 @@ def render_recommendation_table(rows):
         zip(widths, rows[0]),
     )
     body = format_html_join(
-        "", '<tr style="height:6pt!important">{}</tr>',
+        "", '<tr style="height:auto!important">{}</tr>',
         (
             (format_html_join("", '<td width="{}pt" style="' + cell_style + '">{}</td>', zip(widths, row)),)
             for row in rows[1:]
@@ -80,7 +66,7 @@ def render_recommendation_table(rows):
     return format_html(
         '<table aria-label="Recommendation table" align="left" width="{}pt" '
         'style="width:{}pt!important;max-width:100%;table-layout:auto;border-collapse:collapse;'
-        'margin:0; border-spacing:0;float:none;white-space:normal"><thead><tr style="height:6pt!important">{}</tr></thead><tbody>{}</tbody></table>',
+        'margin:4pt 0;float:none;white-space:normal"><thead><tr style="height:auto!important">{}</tr></thead><tbody>{}</tbody></table>',
         sum(widths), sum(widths), headers, body,
     )
 

@@ -284,35 +284,6 @@ th, td {
     line-height: 0.2px;
 }
 
-.result-cell,
-.result-cell.mic {
-    font-size: 10px !important;
-    line-height: 1.15 !important;
-    padding: 1px 1px 0 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-}
-.result-cell strong,
-.result-cell span {
-    font-size: 10.7px !important;
-    font-weight: bold !important;
-}
-
-.enris-cell,
-.enris-cell.mic {
-    font-size: 10.3px !important;
-    font-weight: bold !important;
-    line-height: 1.06 !important;
-    font-weight: bold !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-
 /* Compact only pages with long recommendation blocks. */
 .compact-pdf-page .header-container {
     height: 42px;
@@ -420,77 +391,6 @@ th, td {
     line-height: 1.15 !important;
 }
 
-.compact-pdf-page .result-cell,
-.compact-pdf-page .result-cell.mic {
-    font-size: 8.8px !important;
-    line-height: 1.15 !important;
-    padding: 0 !important;
-    vertical-align: middle !important;
-}
-
-table.report-table td.result-cell,
-table.report-table td.result-cell.mic {
-    font-size: 9.6px !important;
-    line-height: 15px !important;
-    padding: 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-}
-
-table.report-table td.result-cell.enris-cell,
-table.report-table td.result-cell.mic.enris-cell {
-    font-size: 9.6px !important;
-    line-height: 15px !important;
-}
-
-table.report-table td.result-cell .result-value,
-table.report-table td.mic.enris-cell .result-value {
-    display: block;
-    width: 100%;
-    margin: 0;
-    padding: 0.8px 0 0 0;
-    text-align: center;
-    line-height: 1;
-    font-size: inherit;
-    font-weight: bold;
-}
-
-.compact-pdf-page table.report-table td.result-cell .result-value,
-.compact-pdf-page table.report-table td.mic.enris-cell .result-value {
-    padding-top: 0.8px;
-}
-
-table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.mic {
-    white-space: nowrap !important;
-}
-
-table.report-table td.result-cell.mic .result-value {
-    white-space: nowrap;
-    word-wrap: normal;
-}
-
-.compact-pdf-page table.report-table td.result-cell.mic .result-value {
-    padding-top: 0 !important;
-    white-space: nowrap !important;
-}
-
-.compact-pdf-page table.report-table td.result-cell,
-.compact-pdf-page table.report-table td.result-cell.mic {
-    font-size: 10.7px !important;
-    line-height: 14px !important;
-    padding: 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-}
-
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
-    font-size: 10px !important;
-    line-height: 14px !important;
-}
-
 
 
 table.report-table .recommendation-cell,
@@ -509,94 +409,32 @@ table.report-table th, table.report-table td { font-size: 11px; }
 table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 12px !important; line-height: 1.2 !important; }
 table.report-table .patient-last-name, table.report-table .patient-first-name { font-size: 12px !important; }
 table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header { font-size: 10.5px !important; }
-table.report-table td.result-cell, table.report-table td.result-cell.mic,
-table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell { font-size: 11px !important; line-height: 14px !important; }
 .recommendation-label, .compact-pdf-page .recommendation-label,
 .recommendation-text, .compact-pdf-page .recommendation-text { font-size: 11px !important; line-height: 1.25 !important; }
-
-
-/* Prioritize susceptibility interpretation readability. */
-table td.enris-cell,
-table td.enris-cell.mic,
-table.report-table td.result-cell.enris-cell,
-table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-table td.enris-cell .result-value,
-table td.enris-cell span,
-table td.enris-cell strong {
-    font-size: 13px !important;
-    font-weight: bold !important;
-    line-height: 15px !important;
-    vertical-align: middle !important;
-}
 
 
 /* Fit two isolate panels without sacrificing interpretation font size. */
 table.report-table tr, .compact-pdf-page table.report-table tr { height: 10px; }
 table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header { height: 10px !important; line-height: 10px !important; }
-table.report-table td.result-cell, table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic { line-height: 10px !important; padding: 0 !important; }
-table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell strong { font-size: 12px !important; line-height: 12px !important; padding: 0 !important; }
 table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 11px !important; line-height: 1.05 !important; }
 table.report-table .recommendation-cell { height: auto !important; padding: 1px !important; }
 .recommendation-text, .compact-pdf-page .recommendation-text { font-size: 10px !important; line-height: 1.12 !important; }
-
-table.report-table td.result-cell .result-value,
-.compact-pdf-page table.report-table td.result-cell .result-value,
-table.report-table td.result-cell.mic .result-value,
-.compact-pdf-page table.report-table td.result-cell.mic .result-value {
- line-height: 10px !important; padding: 0 !important;
-}
 table.report-table tr.recommendation-row, .compact-pdf-page table.report-table tr.recommendation-row {
  height: auto !important; line-height: 1.1 !important;
 }
-table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.enris-cell { line-height: 12px !important; }
 /* Recover vertical space without changing panel structure or enRIS font. */
 table.report-table th, table.report-table td,
 .compact-pdf-page table.report-table th, .compact-pdf-page table.report-table td {
  padding-top: 0 !important; padding-bottom: 0 !important;
 }
-table.report-table td.result-cell.enris-cell,
-table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell strong {
- font-size: 12px !important; line-height: 12px !important; padding: 0 !important;
-}
 .recommendation-text, .compact-pdf-page .recommendation-text,
 .recommendation-text-row td { margin: 0 !important; padding: 0 !important; }
-
-/* Uniform antibiotic grid: identical metrics for populated and empty cells. */
-table td.result-cell, table td.result-cell.mic, table td.result-cell.enris-cell, table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
- height: 11px !important; line-height: 11px !important; padding: 0.25px 0.5px !important; vertical-align: middle !important;
-}
-table td.result-cell span, table td.result-cell strong, table td.result-cell .result-value, table td.result-cell .abx-inner,
-.compact-pdf-page table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell.mic .result-value {
- line-height: 12px !important; margin: 0 !important; padding: 0 !important;
-}
 
 /* Normal recommendation typography; compact overrides follow. */
 .recommendation-text, .recommendation-text td, .recommendation-text th,
 .recommendation-text-row td, .recommendation-text-row td td, .recommendation-text-row td th,
 .recommendation-continuation, .compact-pdf-page .recommendation-text {
  font-size: 8.5px !important;
-}
-/* Normal enRIS typography; compact overrides follow. */
-table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
-table td.result-cell.enris-cell, table td.result-cell.mic.enris-cell,
-table td.result-cell.enris-cell span, table td.result-cell.enris-cell strong,
-table.report-table td.result-cell.enris-cell .result-value,
-table.report-table td.result-cell.mic.enris-cell .result-value,
-table td.result-cell.enris-cell .abx-inner {
- font-size: 11px !important; line-height: 11px !important; font-weight: bold !important;
 }
 /* Smaller recommendation body only on compact pages. */
 .compact-pdf-page .recommendation-text,
@@ -605,42 +443,39 @@ table td.result-cell.enris-cell .abx-inner {
 .compact-pdf-page .recommendation-continuation {
  font-size: 7px !important;
 }
-
-/* Compact grid metrics; normal layout remains unchanged. */
-.compact-pdf-page table.report-table td.result-cell,
-.compact-pdf-page table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
- height: 10px !important; line-height: 12px !important;
- padding: 0.10px !important; font-size: 11px !important; font-weight: bold !important;
-}
-.compact-pdf-page table.report-table td.result-cell span,
-.compact-pdf-page table.report-table td.result-cell strong,
-.compact-pdf-page table.report-table td.result-cell .result-value,
-.compact-pdf-page table.report-table td.result-cell.mic .result-value {
- font-size: 11px !important; line-height: 12px !important; font-weight: bold !important;
-}
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.enris-cell span,
-.compact-pdf-page table.report-table td.result-cell.enris-cell strong,
-.compact-pdf-page table.report-table td.result-cell.enris-cell .result-value,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell .result-value {
- font-size: 12px !important; line-height: 12px !important; font-weight: bold !important;
-}
 .compact-pdf-page table.report-table .abx-header {
  font-size: 10px !important; height: 10px !important; line-height: 10px !important;
  padding: 0.75px 0.10px 0.10px 0.10px !important;
 }
-/* Match DISK and MIC typography, including nested result blocks. */
-table.report-table td.result-cell, table.report-table td.result-cell.mic,
-table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
- font-size:11px !important; line-height:11px !important; font-weight:bold !important;
-}
 table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header {
  padding:1px 0.5px 0.5px 0.5px !important;
+}
+
+/* One typography definition for all antibiotic results. */
+table.report-table td.result-cell {
+ font-family: Helvetica;
+ font-size: 11px;
+ font-weight: bold;
+ line-height: 11px;
+ height: 11px;
+ padding: 0.25px 0.5px;
+ text-align: center;
+ vertical-align: middle;
+ white-space: nowrap;
+}
+.compact-pdf-page table.report-table td.result-cell {
+ height: 10px;
+ padding: 0.10px;
+}
+table.report-table td.result-cell .result-value {
+ font-family: Helvetica;
+ font-size: 11px;
+ font-weight: bold;
+ line-height: 11px;
+ margin: 0;
+ padding: 0;
+ text-align: center;
+ white-space: nowrap;
 }
 </style>
 
@@ -964,7 +799,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
             
                     {% for abx, data in row %}
                         <td class="result-cell">
-                            <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</div>
+                            <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</font></div>
                         </td>
                     {% endfor %}
 
@@ -996,7 +831,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
             <tr>
                                 {% for abx, data in row %}
                                     <td class="result-cell enris-cell">
-                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">&nbsp;</div>{% endif %}
+                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>{% else %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">&nbsp;</font></div>{% endif %}
                                     </td>
                                 {% endfor %}
 
@@ -1033,7 +868,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
 
                 {% for abx, data in row %}
                     <td class="result-cell mic">
-                        <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</div>
+                        <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</font></div>
                     </td>
                 {% endfor %}
 
@@ -1059,7 +894,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
 
                 {% for abx, data in row %}
                     <td class="result-cell mic enris-cell">
-                        <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>
+                        <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>
                     </td>
                 {% endfor %}
 
@@ -1164,7 +999,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
                             {% endif %}
                             {% for abx, data in row %}
                                 <td class="result-cell">
-                                    <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</div>
+                                    <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</font></div>
                                 </td>
                             {% endfor %}
 
@@ -1204,7 +1039,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
                             {% for abx, data in row %}
                                 <td class="result-cell enris-cell">
                                {% if data.disk.ab_Retest_Disk_enRIS %}
-                                    <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">&nbsp;</div>{% endif %}
+                                    <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>{% else %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">&nbsp;</font></div>{% endif %}
         
                                 </td>
                             {% endfor %}
@@ -1238,7 +1073,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
 
                                 {% for abx, data in row %}
                                     <td class="result-cell mic">
-                                        <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</div>
+                                        <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</font></div>
                                     </td>
                                 {% endfor %}
 
@@ -1276,7 +1111,7 @@ table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header
                         <tr>
                                 {% for abx, data in row %}
                                     <td class="result-cell mic enris-cell">
-                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">&nbsp;</div>{% endif %}
+                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>{% else %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">&nbsp;</font></div>{% endif %}
                                     </td>
                                 {% endfor %}
                                 {% with abx_count=row|length %}

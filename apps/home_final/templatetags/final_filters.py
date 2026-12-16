@@ -745,7 +745,11 @@ def _recommendation_items(value):
             # Start new recommendation without old numbering
             current_item = numbered_match.group(1).strip()
 
-        elif is_indented and current_item is not None:
+        elif current_item is not None and (
+            is_indented
+            or '\t' in line.strip()
+            or bool(re.search(r'\S {2,}\S', line.strip()))
+        ):
             # Indented line = continuation/sub-item of current recommendation
             current_item += '\n' + line
 

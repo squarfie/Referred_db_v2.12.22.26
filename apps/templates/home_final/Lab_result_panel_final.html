@@ -621,7 +621,8 @@ table td.enris-cell, table td.enris-cell.mic, table td.enris-cell span, table td
 
 {% endif %}
 
-<!-- <tr>
+<!-- {% if isolate.f_ars_reco %}
+<tr>
     <th colspan="30" style="text-align:left; border-bottom: 0;">Recommendation</th>
 </tr>
 <tr>
@@ -650,6 +651,7 @@ table td.enris-cell, table td.enris-cell.mic, table td.enris-cell span, table td
         {{ isolate.f_ars_reco|number_recommendations|safe }}
     </td>
 </tr>
+{% endif %}
 
 
 {% endwith %}

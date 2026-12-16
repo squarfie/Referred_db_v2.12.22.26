@@ -61,9 +61,9 @@ def render_recommendation_table(rows):
     widths = [round(width * scale) for width in widths]
     # xhtml2pdf uses explicit cell widths to size nested tables.
     cell_style = (
-        "border:0;"
-        "padding:0.5pt 0.5pt!important;text-align:center;vertical-align:middle;font:6.5pt/1.2 Helvetica,Arial,sans-serif;"
-        "font-size:6.5pt!important;line-height:9pt!important;overflow-wrap:anywhere;"
+        "border:0;height:6pt!important;"
+        "padding:0pt 0.5pt!important;text-align:center;vertical-align:middle;font:5.625pt/1 Helvetica,Arial,sans-serif;"
+        "font-size:5.625pt!important;line-height:6pt!important;overflow-wrap:anywhere;"
         "-pdf-keep-in-frame-mode:overflow;"
     )
     headers = format_html_join(
@@ -71,7 +71,7 @@ def render_recommendation_table(rows):
         zip(widths, rows[0]),
     )
     body = format_html_join(
-        "", '<tr style="height:auto!important">{}</tr>',
+        "", '<tr style="height:6pt!important">{}</tr>',
         (
             (format_html_join("", '<td width="{}pt" style="' + cell_style + '">{}</td>', zip(widths, row)),)
             for row in rows[1:]
@@ -80,7 +80,7 @@ def render_recommendation_table(rows):
     return format_html(
         '<table aria-label="Recommendation table" align="left" width="{}pt" '
         'style="width:{}pt!important;max-width:100%;table-layout:auto;border-collapse:collapse;'
-        'margin:4pt 0;float:none;white-space:normal"><thead><tr style="height:auto!important">{}</tr></thead><tbody>{}</tbody></table>',
+        'margin:0; border-spacing:0;float:none;white-space:normal"><thead><tr style="height:6pt!important">{}</tr></thead><tbody>{}</tbody></table>',
         sum(widths), sum(widths), headers, body,
     )
 

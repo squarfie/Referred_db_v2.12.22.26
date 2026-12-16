@@ -80,7 +80,7 @@ from openpyxl.styles import Font
 # Project Imports
 # ================================
 from apps.home.views import _apply_signature_defaults_to_batch, link_callback
-from apps.home.recommendation_tables import chunk_recommendation_report, pdf_has_long_recommendation as _pdf_has_long_recommendation
+from apps.home.recommendation_tables import chunk_recommendation_report, pdf_recommendation_item_count
 from apps.home.models import *
 from apps.home.forms import *
 from apps.home.permissions import (
@@ -2141,10 +2141,10 @@ def generate_final_batch_pdf_panel_old(request, id):
     # build pdf
     for page_isolates in isolate_pages:
         page_entries = []
-        compact_page = any(
-            _pdf_has_long_recommendation(getattr(isolate, "f_ars_reco", ""))
+        compact_page = sum(
+            pdf_recommendation_item_count(getattr(isolate, "f_ars_reco", ""))
             for isolate in page_isolates
-        )
+        ) > 2
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)

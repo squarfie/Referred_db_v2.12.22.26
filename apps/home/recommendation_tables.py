@@ -62,8 +62,8 @@ def render_recommendation_table(rows):
     # xhtml2pdf uses explicit cell widths to size nested tables.
     cell_style = (
         "border:0;height:6pt!important;"
-        "padding:0pt 0.5pt!important;text-align:center;vertical-align:middle;font:6pt/1 Helvetica,Arial,sans-serif;"
-        "font-size:6pt!important;line-height:6.5pt!important;overflow-wrap:anywhere;"
+        "padding:0pt 0.5pt!important;text-align:center;vertical-align:middle;font:5.625pt/1 Helvetica,Arial,sans-serif;"
+        "font-size:5.625pt!important;line-height:6pt!important;overflow-wrap:anywhere;"
         "-pdf-keep-in-frame-mode:overflow;"
     )
     headers = format_html_join(

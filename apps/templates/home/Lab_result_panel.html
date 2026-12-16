@@ -233,7 +233,7 @@ th, td {
     min-height: 0 !important;
     height: auto !important;
     line-height: 1.08 !important;
-    font-size: 7.5px !important;
+    font-size: 7px !important;
     white-space: normal !important;
     overflow-wrap: break-word;
     word-wrap: break-word;
@@ -362,7 +362,7 @@ th, td {
 }
 
 .compact-pdf-page .recommendation-text {
-    font-size: 7.5px !important;
+    font-size: 7px !important;
     padding: 0.2px 1px !important;
     margin: 0 !important;
     line-height: 1.15 !important;
@@ -383,7 +383,7 @@ table.report-table .recommendation-cell,
     line-height: 1.25 !important;
 }
 .recommendation-text, .compact-pdf-page .recommendation-text {
-    font-size: 7.5px !important;
+    font-size: 7px !important;
     line-height: 1.25 !important;
 }
 
@@ -399,7 +399,7 @@ table.report-table .patient-last-name, table.report-table .patient-first-name { 
 table.report-table tr, .compact-pdf-page table.report-table tr { height: 10px; }
 table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 11px !important; line-height: 1.05 !important; }
 table.report-table .recommendation-cell { height: auto !important; padding: 1px !important; }
-.recommendation-text, .compact-pdf-page .recommendation-text { font-size: 7.5px !important; line-height: 1.12 !important; }
+.recommendation-text, .compact-pdf-page .recommendation-text { font-size: 7px !important; line-height: 1.12 !important; }
 table.report-table tr.recommendation-row, .compact-pdf-page table.report-table tr.recommendation-row {
  height: auto !important; line-height: 1.1 !important;
 }
@@ -415,14 +415,14 @@ table.report-table th, table.report-table td,
 .recommendation-text, .recommendation-text td, .recommendation-text th,
 .recommendation-text-row td, .recommendation-text-row td td, .recommendation-text-row td th,
 .recommendation-continuation, .compact-pdf-page .recommendation-text {
- font-size: 7.5px !important;
+ font-size: 7px !important;
 }
 /* Smaller recommendation body only on compact pages. */
 .compact-pdf-page .recommendation-text,
 .compact-pdf-page .recommendation-text td,
 .compact-pdf-page .recommendation-text th,
 .compact-pdf-page .recommendation-continuation {
- font-size: 7.5px !important;
+ font-size: 7px !important;
 }
 
 /* One typography definition for all antibiotic results. */
@@ -484,8 +484,10 @@ table.report-table td.identification-section-heading strong,
 .compact-pdf-page .recommendation-text th, .compact-pdf-page .recommendation-continuation,
 table.report-table .recommendation-text-row td,
 table.report-table.compact-pdf-page .recommendation-text-row td {
- font-size: 7.5px !important;
+ font-size: 7px !important;
 }
+
+table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell .result-value, table.report-table td.abx-col .abx-inner, table.report-table.compact-pdf-page td.abx-col .abx-inner {font-size:9pt !important;line-height:9pt !important;font-weight:bold !important; padding:0 !important; margin:0 !important;}
 </style>
 
 </head>
@@ -808,7 +810,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
             
                     {% for abx, data in row %}
                         <td class="result-cell">
-                            <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</font></div>
+                            <div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</div>
                         </td>
                     {% endfor %}
 
@@ -840,7 +842,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
             <tr>
                                 {% for abx, data in row %}
                                     <td class="result-cell enris-cell">
-                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>{% else %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">&nbsp;</font></div>{% endif %}
+                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">&nbsp;</div>{% endif %}
                                     </td>
                                 {% endfor %}
 
@@ -877,7 +879,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
 
                 {% for abx, data in row %}
                     <td class="result-cell mic">
-                        <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</font></div>
+                        <div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</div>
                     </td>
                 {% endfor %}
 
@@ -903,7 +905,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
 
                 {% for abx, data in row %}
                     <td class="result-cell mic enris-cell">
-                        <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>
+                        <div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>
                     </td>
                 {% endfor %}
 
@@ -1008,7 +1010,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
                             {% endif %}
                             {% for abx, data in row %}
                                 <td class="result-cell">
-                                    <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</font></div>
+                                    <div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</div>
                                 </td>
                             {% endfor %}
 
@@ -1048,7 +1050,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
                             {% for abx, data in row %}
                                 <td class="result-cell enris-cell">
                                {% if data.disk.ab_Retest_Disk_enRIS %}
-                                    <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>{% else %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">&nbsp;</font></div>{% endif %}
+                                    <div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">&nbsp;</div>{% endif %}
         
                                 </td>
                             {% endfor %}
@@ -1082,7 +1084,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
 
                                 {% for abx, data in row %}
                                     <td class="result-cell mic">
-                                        <div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</font></div>
+                                        <div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</div>
                                     </td>
                                 {% endfor %}
 
@@ -1120,7 +1122,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
                         <tr>
                                 {% for abx, data in row %}
                                     <td class="result-cell mic enris-cell">
-                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</font></div>{% else %}<div class="result-value"><font face="Helvetica" style="font-size: 8.25pt; font-weight: bold;">&nbsp;</font></div>{% endif %}
+                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:9pt;line-height:9pt;font-weight:bold;">&nbsp;</div>{% endif %}
                                     </td>
                                 {% endfor %}
                                 {% with abx_count=row|length %}

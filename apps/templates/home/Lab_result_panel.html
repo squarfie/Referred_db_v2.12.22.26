@@ -632,6 +632,16 @@ table td.result-cell.enris-cell .abx-inner {
  font-size: 10px !important; height: 10px !important; line-height: 10px !important;
  padding: 0.75px 0.10px 0.10px 0.10px !important;
 }
+/* Match DISK and MIC typography, including nested result blocks. */
+table.report-table td.result-cell, table.report-table td.result-cell.mic,
+table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
+.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
+ font-size:11px !important; line-height:11px !important; font-weight:bold !important;
+}
+table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header {
+ padding:1px 0.5px 0.5px 0.5px !important;
+}
 </style>
 
 </head>
@@ -954,7 +964,7 @@ table td.result-cell.enris-cell .abx-inner {
             
                     {% for abx, data in row %}
                         <td class="result-cell">
-                            <div class="result-value">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</div>
+                            <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</div>
                         </td>
                     {% endfor %}
 
@@ -986,7 +996,7 @@ table td.result-cell.enris-cell .abx-inner {
             <tr>
                                 {% for abx, data in row %}
                                     <td class="result-cell enris-cell">
-                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value">&nbsp;</div>{% endif %}
+                                     {%if data.disk.ab_Disk_enRIS %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">&nbsp;</div>{% endif %}
                                     </td>
                                 {% endfor %}
 
@@ -1023,7 +1033,7 @@ table td.result-cell.enris-cell .abx-inner {
 
                 {% for abx, data in row %}
                     <td class="result-cell mic">
-                        <div class="result-value">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</div>
+                        <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</div>
                     </td>
                 {% endfor %}
 
@@ -1049,7 +1059,7 @@ table td.result-cell.enris-cell .abx-inner {
 
                 {% for abx, data in row %}
                     <td class="result-cell mic enris-cell">
-                        <div class="result-value">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>
+                        <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>
                     </td>
                 {% endfor %}
 
@@ -1154,7 +1164,7 @@ table td.result-cell.enris-cell .abx-inner {
                             {% endif %}
                             {% for abx, data in row %}
                                 <td class="result-cell">
-                                    <div class="result-value">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</div>
+                                    <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</div>
                                 </td>
                             {% endfor %}
 
@@ -1194,7 +1204,7 @@ table td.result-cell.enris-cell .abx-inner {
                             {% for abx, data in row %}
                                 <td class="result-cell enris-cell">
                                {% if data.disk.ab_Retest_Disk_enRIS %}
-                                    <div class="result-value">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value">&nbsp;</div>{% endif %}
+                                    <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.disk.ab_Retest_Disk_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">&nbsp;</div>{% endif %}
         
                                 </td>
                             {% endfor %}
@@ -1228,7 +1238,7 @@ table td.result-cell.enris-cell .abx-inner {
 
                                 {% for abx, data in row %}
                                     <td class="result-cell mic">
-                                        <div class="result-value">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</div>
+                                        <div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</div>
                                     </td>
                                 {% endfor %}
 
@@ -1266,7 +1276,7 @@ table td.result-cell.enris-cell .abx-inner {
                         <tr>
                                 {% for abx, data in row %}
                                     <td class="result-cell mic enris-cell">
-                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value">&nbsp;</div>{% endif %}
+                                   {% if data.mic.ab_Retest_MIC_enRIS %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">{{ data.mic.ab_Retest_MIC_enRIS|default_if_none:"&nbsp;"|safe }}</div>{% else %}<div class="result-value" style="font-size:11px !important; line-height:11px !important; font-weight:bold !important; margin:0; padding:0;">&nbsp;</div>{% endif %}
                                     </td>
                                 {% endfor %}
                                 {% with abx_count=row|length %}

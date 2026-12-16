@@ -6,550 +6,62 @@
     <meta charset="UTF-8">
 
 <style>
+
+/* Page frames: keep footer separate from report content. */
 {% for page in pages %}
 @page {% if not forloop.first %}report_page_{{ forloop.counter }}{% endif %} {
     size: legal landscape;
-    @frame report_content {
-        left: 14.2pt; top: 14.2pt; width: 979.6pt; height: 536pt;
-    }
-    @frame report_footer {
-        -pdf-frame-content: report-footer-{{ forloop.counter }};
-        left: 14.2pt; top: 556pt; width: 979.6pt; height: 46pt;
-    }
+    @frame report_content { left: 14.2pt; top: 14.2pt; width: 979.6pt; height: 536pt; }
+    @frame report_footer { -pdf-frame-content: report-footer-{{ forloop.counter }}; left: 14.2pt; top: 556pt; width: 979.6pt; height: 46pt; }
 }
-
 {% endfor %}
-html, body {
-    margin: 0;
-    padding: 0;
-    font-family: Calibri, Trebuchet MS, sans-serif;
-}
 
-/* Compact header. Do not force a tall header area. */
-.header-container {
-    margin: 0;
-    padding: 0;
-    height: 46px;
-    max-height: 46px;
-    overflow: hidden;
-}
-
-
-
-
-
-.header-container table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    margin: 0;
-    padding: 0;
-}
-
-.header-container th,
-.header-container td {
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    line-height: 1.15 !important;
-    vertical-align: top !important;
-}
-
-.header-container p {
-    margin: 0 !important;
-    padding: 0 !important;
-    line-height: 1.15 !important;
-}
-
-.header-container img {
-    height: 48px !important;
-    width: auto !important;
-    display: inline-block;
-    margin: 0 !important;
-    padding: 0 !important;
-    vertical-align: top;
-}
-
-
-
-
-
-.report-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    margin-top: 0;
-
-}
-
-.report-title-gap {
-    height: 4px;
-    line-height: 4px;
-    font-size: 4px;
-}
-
-
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
-
-table.report-table th,
-table.report-table td {
-    padding: 0.4px;
-    line-height: 1.12;
-    width: auto;
-}
-
-table.report-table tr {
-    height: 12px;
-    width: auto;
-}
-
-table.report-table tr.recommendation-row {
-    height: auto !important;
-}
-
-table.report-table .mic {
-    line-height: 1.12;
-}
-
-th, td {
-    border: 0.6px solid #000;
-    font-size: 10px;
-    text-align: center;
-    vertical-align: middle;
-    padding: 0.5px;
-    line-height: 1.12;
-}
-
-.gray-background {
-    background: gray;
-    font-weight: bold;
-    color: #f4ebeb;
-    font-size: 11px;
-}
-
-.mic {
-    background: #e8e3e3;
-    font-size: 8.6px;
-    font-weight: 600;
-}
-
-.abx-header {
-    font-weight: bold;
-    font-size: 9.5px;
-    vertical-align: middle !important;
-    text-align: center !important;
-    padding: 0 !important;
-    height: 15px !important;
-    line-height: 15px !important;
-}
-
-
-
-
-.page-break {
-    page-break-before: always;
-}
-
-.signature-gap td {
-    height: 1px !important;
-    line-height: 1px !important;
-}
-
-.signature-bottom-spacer td {
-    height: 8px !important;
-    line-height: 8px !important;
-    border: none !important;
-}
-
-.single-isolate-signature-spacer td {
-    height: 520px !important;
-    line-height: 520px !important;
-}
-
-.patient-info-box {
-    padding-left: 4px;
-    padding-top: 2px;
-    text-align: left;
-    line-height: 1.5;
-    font-size: 11px;
-}
-
-.patient-info-box strong {
-    font-size: 11px;
-}
-
-.lab-box {
-    padding: 2px 0;
-    text-align: center;
-    line-height: 1.12;
-}
-
-.lab-box strong,
-.lab-box span {
-    font-size: 10.5px !important;
-    line-height: 1.05 !important;
-    font-weight: bold !important;
-}
-
-/* ================= RECOMMENDATION ================= */
-
-.recommendation-row {
-    height: auto !important;
-}
-
-.recommendation-cell {
-    height: auto !important;
-    text-align: left !important;
-    vertical-align: top !important;
-    padding: 0 !important;
-    line-height: 1 !important;
-    white-space: normal !important;
-}
-
-.recommendation-label {
-    margin: 0 !important;
-    padding: 1.5px 0 0.5px 3px !important;
-    line-height: 1.08 !important;
-    font-size: 10.2px !important;
-    font-weight: bold !important;
-}
-
-.recommendation-text {
-    margin: 0 !important;
-    padding: 1.5px 2px 1.5px 3px !important;
-    text-indent: 0 !important;
-    min-height: 0 !important;
-    height: auto !important;
-    line-height: 1.08 !important;
-    font-size: 10px !important;
-    white-space: normal !important;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-}
-
-.recommendation-continuation {
-    font-family: "Courier New", monospace !important;
-}
-
-
-.patient-name-table,
-.patient-name-table tr,
-.patient-name-table td {
-    border: none !important;
-    padding-top: 0 !important;
-    margin-top: 0 !important;
-    line-height: 1.05 !important;
-    height: auto !important;
-    vertical-align: top !important;
-    text-align: left;
-    font-size: 12px;
-}
-
-.patient-seq {
-    font-size: 13px !important;
-    line-height: 1 !important;
-}
-
-.patient-last-name,
-.patient-first-name {
-    font-size: 11px !important;
-    line-height: 1.05 !important;
-}
-
-.spacer {
-    display: block;
-    height: 0.2px;
-    line-height: 0.2px;
-}
-
-.result-cell,
-.result-cell.mic {
-    font-size: 10px !important;
-    line-height: 1.15 !important;
-    padding: 1px 1px 0 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-}
-.result-cell strong,
-.result-cell span {
-    font-size: 10.7px !important;
-    font-weight: bold !important;
-}
-
-.enris-cell,
-.enris-cell.mic {
-    font-size: 10.3px !important;
-    font-weight: bold !important;
-    line-height: 1.06 !important;
-    font-weight: bold !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-
-/* Compact only pages with long recommendation blocks. */
-.compact-pdf-page .header-container {
-    height: 42px;
-    max-height: 42px;
-}
-
-.compact-pdf-page .header-container th,
-.compact-pdf-page .header-container td,
-.compact-pdf-page .header-container p {
-    line-height: 1.15 !important;
-}
-
-.compact-pdf-page .header-container img {
-    height: 44px !important;
-}
-
-.compact-pdf-page .report-title-gap {
-    height: 4px;
-    line-height: 4px;
-    font-size: 4px;
-}
-
-.compact-pdf-page .report-table,
-.compact-pdf-page .signature-row,
-.compact-pdf-page .recommendation-row {
-    
-}
-
-.compact-pdf-page table.report-table th,
-.compact-pdf-page table.report-table td {
-    padding: 0.2px 0.3px;
-    line-height: 1.12;
-}
-
-.compact-pdf-page table.report-table tr {
-    height: 12px;
-}
-
-.compact-pdf-page table.report-table .mic {
-    line-height: 1.12;
-}
-
-.compact-pdf-page th,
-.compact-pdf-page td {
-    padding: 0.2px 0.3px;
-    line-height: 1.12;
-}
-
-.compact-pdf-page .abx-header {
-    padding: 0 !important;
-    height: 14px !important;
-    line-height: 14px !important;
-    vertical-align: middle !important;
-}
-
-.compact-pdf-page .signature-gap td {
-    height: 1px !important;
-    line-height: 1px !important;
-}
-
-.compact-pdf-page .signature-bottom-spacer td {
-    height: 4px !important;
-    line-height: 4px !important;
-}
-
-.compact-pdf-page .single-isolate-signature-spacer td {
-    height: 400px !important;
-    line-height: 400px !important;
-}
-
-.compact-pdf-page .patient-info-box {
-    padding-top: 0.5px;
-    line-height: 1.18;
-}
-
-.compact-pdf-page .lab-box {
-    padding: 0.5px 0;
-    line-height: 1.02 !important;
-}
-
-.compact-pdf-page .lab-box strong,
-.compact-pdf-page .lab-box span {
-    font-size: 9.2px !important;
-    line-height: 1.02 !important;
-}
-
-.compact-pdf-page .recommendation-label {
-    font-size: 10px !important;
-    padding: 0.2px 1px 0 1px !important;
-    line-height: 1.15 !important;
-}
-
-.compact-pdf-page .recommendation-text {
-    font-size: 10px !important;
-    padding: 0.2px 1px !important;
-    margin: 0 !important;
-    line-height: 1.15 !important;
-}
-
-.compact-pdf-page .recommendation-row td,
-.compact-pdf-page .recommendation-cell {
-    padding: 0 1px !important;
-    line-height: 1.15 !important;
-}
-
-.compact-pdf-page .result-cell,
-.compact-pdf-page .result-cell.mic {
-    font-size: 8.8px !important;
-    line-height: 1.15 !important;
-    padding: 0 !important;
-    vertical-align: middle !important;
-}
-
-table.report-table td.result-cell,
-table.report-table td.result-cell.mic {
-    font-size: 9.5px !important;
-    line-height: 15px !important;
-    padding: 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-}
-
-table.report-table td.result-cell.enris-cell,
-table.report-table td.result-cell.mic.enris-cell {
-    font-size: 9.6px !important;
-    line-height: 15px !important;
-}
-
-table.report-table td.result-cell .result-value,
-table.report-table td.mic.enris-cell .result-value {
-    display: block;
-    width: 100%;
-    margin: 0;
-    padding: 1.4px 0 0 0;
-    text-align: center;
-    line-height: 1;
-    font-size: inherit;
-    font-weight: bold;
-}
-
-.compact-pdf-page table.report-table td.result-cell .result-value,
-.compact-pdf-page table.report-table td.mic.enris-cell .result-value {
-    padding-top: 1.1px;
-}
-
-table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.mic {
-    white-space: nowrap !important;
-}
-
-table.report-table td.result-cell.mic .result-value {
-    white-space: nowrap;
-    word-wrap: normal;
-}
-
-.compact-pdf-page table.report-table td.result-cell.mic .result-value {
-    padding-top: 0 !important;
-    white-space: nowrap !important;
-}
-
-.compact-pdf-page table.report-table td.result-cell,
-.compact-pdf-page table.report-table td.result-cell.mic {
-    font-size: 10.7px !important;
-    line-height: 14px !important;
-    padding: 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-}
-
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
-    font-size: 10px !important;
-    line-height: 14px !important;
-}
-
-
-table.report-table .recommendation-cell,
-.compact-pdf-page table.report-table .recommendation-cell {
-    height: auto !important;
-    padding: 2px !important;
-    line-height: 1.25 !important;
-}
-.recommendation-text, .compact-pdf-page .recommendation-text {
-    font-size: 10px !important;
-    line-height: 1.25 !important;
-}
-
-/* Prioritize susceptibility interpretation readability. */
-table td.enris-cell,
-table td.enris-cell.mic,
-table.report-table td.result-cell.enris-cell,
-table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-table td.enris-cell .result-value,
-table td.enris-cell span,
-table td.enris-cell strong {
-    font-size: 13px !important;
-    font-weight: bold !important;
-    line-height: 15px !important;
-    vertical-align: middle !important;
-}
-
-
-/* Fit two isolate panels without sacrificing interpretation font size. */
-table.report-table tr, .compact-pdf-page table.report-table tr { height: 10px; }
-table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header { height: 10px !important; line-height: 10px !important; }
-table.report-table td.result-cell, table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic { line-height: 10px !important; padding: 0 !important; }
-table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.enris-cell,
-.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell strong { font-size: 12px !important; line-height: 12px !important; padding: 0 !important; }
-table.report-table .patient-info-box, table.report-table .patient-info-box strong { font-size: 11px !important; line-height: 1.05 !important; }
-table.report-table .recommendation-cell { height: auto !important; padding: 1px !important; }
-.recommendation-text, .compact-pdf-page .recommendation-text { font-size: 10px !important; line-height: 1.12 !important; }
-
-table.report-table td.result-cell .result-value,
-.compact-pdf-page table.report-table td.result-cell .result-value,
-table.report-table td.result-cell.mic .result-value,
-.compact-pdf-page table.report-table td.result-cell.mic .result-value {
- line-height: 10px !important; padding: 0 !important;
-}
-table.report-table tr.recommendation-row, .compact-pdf-page table.report-table tr.recommendation-row {
- height: auto !important; line-height: 1.1 !important;
-}
-table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.enris-cell { line-height: 12px !important; }
-
-/* Paired report: keep row metrics consistent for the PDF renderer.
-   Edit these values to tune the printed antibiotic grid. */
-table.report-table td, table.report-table th,
-.compact-pdf-page table.report-table td, .compact-pdf-page table.report-table th {
-    padding: 0 !important;
-    line-height: 9px !important;
-}
-table.report-table tr, .compact-pdf-page table.report-table tr {
-    height: 9px !important;
-}
-table.report-table .abx-header, .compact-pdf-page table.report-table .abx-header {
-    height: 9px !important; line-height: 9px !important;
-}
-table.report-table td.result-cell, table.report-table td.result-cell.mic,
-table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
-.compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
-.compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
-table.report-table td.result-cell .result-value, table.report-table td.enris-cell .result-value {
-    line-height: 10px !important; padding: 0 !important;
-}
-table.report-table tr.recommendation-row, table.report-table td.recommendation-cell {
-    height: auto !important; line-height: 1.05 !important;
-}
-
+/* Base */
+html, body { margin: 0; padding: 0; font-family: Helvetica, Arial, sans-serif; font-size: 7pt; }
+table { width: 100%; border-collapse: collapse; margin: 0; padding: 0; }
+th, td { border: 0.45pt solid black; font-size: 7pt; line-height: 8pt; padding: 0; text-align: center; vertical-align: middle; }
+p { margin: 0; padding: 0; }
+.page-break { page-break-before: always; }
+
+/* Header */
+.header-container table, .header-container th, .header-container td { border: none; padding: 0; line-height: 7pt; }
+.header-container p { margin: 0; padding: 0; line-height: 7pt; }
+.header-container img { height: 32pt; width: auto; }
+.report-title-gap { height: 2pt; font-size: 2pt; line-height: 2pt; }
+
+/* Patient and identification */
+.patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 7.5pt; line-height: 8pt; }
+.patient-seq { font-weight: bold; }
+.patient-info-box { text-align: left; font-size: 7pt; line-height: 8pt; padding: 0 1pt; }
+.lab-box { text-align: center; font-size: 7pt; line-height: 8pt; }
+.gray, .gray-background { background: #e4dede; font-weight: bold; }
+
+/* Antibiotic grid: adjust these three sections independently. */
+.report-table { table-layout: fixed; }
+.report-table tr { height: 8pt; }
+.abx-header, th.abx-col { font-size: 6pt; font-weight: bold; height: 8pt; line-height: 7pt; padding: 0; }
+.result-cell, td.abx-col { font-size: 7pt; height: 8pt; line-height: 8pt; padding: 0; white-space: nowrap; }
+.result-value, .abx-inner { font-size: 7pt; font-weight: bold; line-height: 8pt; margin: 0; padding: 0; }
+.enris-cell, .enris-cell .result-value, .enris-cell span, .enris-cell strong { font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; white-space: nowrap; }
+.mic { background: #e8e3e3; }
+.abx-col { width: 25.2px; }
+
+/* Recommendation */
+.report-table tr.recommendation-row, .recommendation-text-row { height: auto; }
+.recommendation-cell, .recommendation-text-row td { text-align: left; vertical-align: top; font-size: 7pt; line-height: 8pt; padding: 0.5pt; height: auto; }
+.recommendation-label, .recommendation-label-row th { text-align: left; font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; }
+.recommendation-text { text-align: left; font-size: 7pt; line-height: 8pt; margin: 0; padding: 0; }
+.recommendation-continuation { font-family: Courier, monospace; }
+
+/* Compact pages: only vertical spacing changes. */
+.compact-pdf-page .report-table tr { height: 7pt; }
+.compact-pdf-page .abx-header, .compact-pdf-page .result-cell, .compact-pdf-page .result-value,
+.compact-pdf-page .enris-cell, .compact-pdf-page .abx-col, .compact-pdf-page .abx-inner { line-height: 7pt; height: 7pt; }
+.compact-pdf-page .report-table tr.recommendation-row { height: auto; }
+
+/* Footer */
+.signature-row td { font-size: 7pt; line-height: 8pt; padding: 0; }
+.print-footer table, .print-footer td, .print-footer th { border: none; font-size: 7pt; line-height: 8pt; padding: 0; }
 </style>
 
 </head>
@@ -1107,7 +619,7 @@ table.report-table tr.recommendation-row, table.report-table td.recommendation-c
 
 
                 <!-- ================= RECOMMENDATION ================= -->
-                {% if isolate.ars_reco %}
+                
 <tr class="recommendation-row">
                     <td colspan="42" class="recommendation-cell">
                         <div class="recommendation-label">
@@ -1119,7 +631,6 @@ table.report-table tr.recommendation-row, table.report-table td.recommendation-c
                         </div>
                     </td>
                 </tr>
-{% endif %}
 
 
 

@@ -2144,7 +2144,7 @@ def generate_final_batch_pdf_panel_old(request, id):
         compact_page = sum(
             pdf_recommendation_item_count(getattr(isolate, "f_ars_reco", ""))
             for isolate in page_isolates
-        ) > 2
+        ) >= 4
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)

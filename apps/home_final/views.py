@@ -80,7 +80,7 @@ from openpyxl.styles import Font
 # Project Imports
 # ================================
 from apps.home.views import _apply_signature_defaults_to_batch, link_callback
-from apps.home.recommendation_tables import chunk_recommendation_report, split_recommendation
+from apps.home.recommendation_tables import chunk_recommendation_report, pdf_has_long_recommendation as _pdf_has_long_recommendation
 from apps.home.models import *
 from apps.home.forms import *
 from apps.home.permissions import (
@@ -2060,30 +2060,6 @@ def _blank_no_organism_report_fields(isolate):
         isolate.f_ars_tz_tzl = ""
         isolate.f_ars_cn_cni = ""
         isolate.f_ars_ip_ipi = ""
-
-
-def _pdf_has_long_recommendation(value):
-    value, rows = split_recommendation(value)
-    if rows:
-        return True
-    text = str(value or "").strip()
-    if not text:
-        return False
-    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
-    parts = re.split(r"(?=\b\d+[\.\)]\s*)", text)
-    recommendation_items = [
-        re.sub(r"^\d+[\.\)]\s*", "", part.strip()).strip()
-        for part in parts
-        if part.strip()
-    ]
-    if len(recommendation_items) <= 1:
-        recommendation_items = [
-            part.strip()
-            for part in re.split(r"[\r\n]+", text)
-            if part.strip()
-        ]
-    return len(recommendation_items) > 2
-
 
 
 @transaction.atomic

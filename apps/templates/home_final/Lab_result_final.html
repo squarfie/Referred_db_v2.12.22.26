@@ -7,7 +7,7 @@
 <style>
 @page {
     size: legal landscape;
-    margin: 0.50cm;
+    margin: 0.50cm 0.50cm 0.35cm;
 }
 
 html, body {
@@ -415,13 +415,13 @@ td[colspan="4"] div {
 }
 
 .compact-pdf-page table.report-table tr {
-    height: 12px;
+    height: 11px;
 }
 
 .compact-pdf-page .abx-header {
     padding: 0 !important;
-    height: 12px !important;
-    line-height: 12px !important;
+    height: 11px !important;
+    line-height: 11px !important;
     vertical-align: middle !important;
 }
 
@@ -536,14 +536,14 @@ table.report-table td.result-cell.mic .result-value {
 }
 
 .compact-pdf-page table.report-table td.result-cell.mic .result-value {
-    padding-top: 0.4px !important;
+    padding-top: 0 !important;
     white-space: nowrap !important;
 }
 
 .compact-pdf-page table.report-table td.result-cell,
 .compact-pdf-page table.report-table td.result-cell.mic {
     font-size: 10.7px !important;
-    line-height: 12px !important;
+    line-height: 11px !important;
     padding: 0 !important;
     text-align: center !important;
     vertical-align: middle !important;
@@ -552,7 +552,7 @@ table.report-table td.result-cell.mic .result-value {
 .compact-pdf-page table.report-table td.result-cell.enris-cell,
 .compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
     font-size: 10px !important;
-    line-height: 12px !important;
+    line-height: 11px !important;
 }
 
 .patient-name-inline {
@@ -1225,20 +1225,16 @@ table.report-table td.patient-cell .lab-box span {
 {% endwith %}
 {% endfor %}
 
-{% if page|length == 1 %}
-<tr class="signature-row signature-bottom-spacer single-isolate-signature-spacer">
-    <td colspan="42">&nbsp;</td>
-</tr>
-{% else %}
-<tr class="signature-row signature-bottom-spacer">
-    <td colspan="42">&nbsp;</td>
-</tr>
-{% endif %}
-
-                <!-- ================= SIGNATURES ================= -->
-                <tr class="signature-row signature-gap">
-                    <td colspan="42" style="border:none;">&nbsp;</td>
-                </tr>
+<!-- Keep signatures, licenses and the report notice in a single PDF table row. -->
+</tbody>
+</table>
+<table width="100%" style="width: 100%;">
+<tbody>
+<tr style="height: auto !important;">
+  <td style="height: auto !important; border: none; padding: 1.5px 0 0; -pdf-keep-in-frame-mode: overflow;">
+    <table width="100%" style="width: 100%;">
+      <tbody>
+        {% include "includes/lab_report_signature_space.html" %}
 
                 <tr class="signature-row">
                     <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
@@ -1345,16 +1341,13 @@ table.report-table td.patient-cell .lab-box span {
                         {% endif %}
                     </td>
                 </tr>
-                <tr class="signature-label-gap">
-                    <td colspan="42" style="border:none; height:2px; line-height:2px; padding:0;"></td>
-                </tr>
-            <tr>
-                  <th colspan="42" style="font-size: 9px; border: 1px solid black; padding-top: 1px;"><strong>THIS CONFIFMATORY TEST RESULTS ARE FOR THE LABORATORY WHOSE NAME
-                    IS INDICATED AT THE TOP OF THIS PAGE. IF THESE RESULTS DO NOT BEAR THE NAME OF YOUR LABORATORY, KINDLY DISREGARD AND RETURN TO ARSRL
-                  </strong></th>
-            </tr>
 
 
+        {% include "includes/lab_report_footer.html" %}
+      </tbody>
+    </table>
+  </td>
+</tr>
 </tbody>
 </table>
 </div>

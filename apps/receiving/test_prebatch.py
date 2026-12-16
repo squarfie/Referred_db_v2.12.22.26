@@ -18,7 +18,7 @@ from apps.receiving.models import (
 from apps.receiving.services import endorse_receipt, recall_courier_endorsement, InvalidReceivingTransition
 from apps.receiving.prebatch import (
     endorse_accession_to_dmu, confirm_dmu_accession, create_dmu_batch,
-    confirm_dmu_receipt_and_create_batch, recall_accession_from_dmu,
+    recall_accession_from_dmu,
 )
 
 
@@ -194,14 +194,14 @@ class LaboratoryToDMUHandoffTests(TestCase):
         self.assertEqual(counts.status_code, 302)
         self.assertEqual(self.accession.organism_counts.count(), 0)
 
-    def test_dmu_confirmation_creates_batch_in_one_action(self):
+    def test_dmu_confirms_receipt_before_explicit_batch_creation(self):
         handoff = endorse_accession_to_dmu(accession_id=self.accession.pk, user=self.lab)
         with self.assertRaises(ValidationError):
             create_dmu_batch(handoff_id=handoff.pk, user=self.dmu)
         with self.assertRaises(PermissionDenied):
-            confirm_dmu_receipt_and_create_batch(handoff_id=handoff.pk, user=self.checker)
+            confirm_dmu_accession(handoff_id=handoff.pk, user=self.checker)
         with self.assertRaises(PermissionDenied):
-            confirm_dmu_receipt_and_create_batch(handoff_id=handoff.pk, user=self.lab)
+            confirm_dmu_accession(handoff_id=handoff.pk, user=self.lab)
         self.assertFalse(Batch_Table.objects.filter(bat_SiteCode="PBD").exists())
 
         self.client.force_login(self.dmu)
@@ -214,7 +214,14 @@ class LaboratoryToDMUHandoffTests(TestCase):
 
         confirmed = self.client.post(reverse("receiving_dmu_confirm", args=[handoff.pk]))
         self.assertEqual(confirmed.status_code, 302)
-        self.assertIn("tab=processing", confirmed["Location"])
+        self.assertIn("tab=received", confirmed["Location"])
+        handoff.refresh_from_db()
+        self.accession.refresh_from_db()
+        self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.CONFIRMED)
+        self.assertIsNone(self.accession.batch_id)
+        self.assertFalse(Batch_Table.objects.filter(bat_SiteCode="PBD").exists())
+        created = self.client.post(reverse("receiving_dmu_create_batch", args=[handoff.pk]))
+        self.assertIn("tab=processing", created["Location"])
         handoff.refresh_from_db()
         self.accession.refresh_from_db()
         self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.CREATED)
@@ -240,25 +247,18 @@ class LaboratoryToDMUHandoffTests(TestCase):
         self.assertEqual(Batch_Table.objects.filter(bat_SiteCode="PBD").count(), 1)
         self.assertEqual(handoff.events.count(), 3)
 
-    def test_atomic_confirmation_rolls_back_when_batch_creation_fails(self):
+    def test_failed_batch_creation_preserves_receipt_confirmation(self):
         handoff = endorse_accession_to_dmu(accession_id=self.accession.pk, user=self.lab)
-        with patch("apps.receiving.prebatch.create_referred_batch", side_effect=BatchCreationError("Batch creation failed")):
-            with self.assertRaises(BatchCreationError):
-                confirm_dmu_receipt_and_create_batch(handoff_id=handoff.pk, user=self.dmu)
-        handoff.refresh_from_db()
-        self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.PENDING)
-        self.assertIsNone(handoff.confirmed_by)
-        self.assertEqual(list(handoff.events.values_list("action", flat=True)), ["endorsed"])
-        self.assertFalse(Batch_Table.objects.filter(bat_SiteCode="PBD").exists())
-
+        confirm_dmu_accession(handoff_id=handoff.pk, user=self.dmu)
         self.client.force_login(self.dmu)
         with patch("apps.receiving.prebatch.create_referred_batch", side_effect=BatchCreationError("Batch creation failed")):
-            response = self.client.post(reverse("receiving_dmu_confirm", args=[handoff.pk]))
+            response = self.client.post(reverse("receiving_dmu_create_batch", args=[handoff.pk]))
         self.assertEqual(response.status_code, 302)
-        self.assertIn("tab=pending", response["Location"])
+        self.assertIn("tab=received", response["Location"])
         handoff.refresh_from_db()
-        self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.PENDING)
-        self.assertEqual(handoff.events.count(), 1)
+        self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.CONFIRMED)
+        self.assertEqual(list(handoff.events.values_list("action", flat=True)), ["endorsed", "confirmed"])
+        self.assertFalse(Batch_Table.objects.filter(bat_SiteCode="PBD").exists())
 
     def test_legacy_confirmed_handoff_can_still_create_batch(self):
         handoff = endorse_accession_to_dmu(accession_id=self.accession.pk, user=self.lab)
@@ -274,15 +274,16 @@ class LaboratoryToDMUHandoffTests(TestCase):
 
     def test_batch_creation_rechecks_lab_readiness_after_endorsement(self):
         handoff = endorse_accession_to_dmu(accession_id=self.accession.pk, user=self.lab)
+        confirm_dmu_accession(handoff_id=handoff.pk, user=self.dmu)
         self.isolate.status = LaboratoryIsolate.Status.REVIVED
         self.isolate.save(update_fields=["status"])
 
         with self.assertRaisesMessage(ValidationError, "Complete Bench A final processing"):
-            confirm_dmu_receipt_and_create_batch(handoff_id=handoff.pk, user=self.dmu)
+            create_dmu_batch(handoff_id=handoff.pk, user=self.dmu)
 
         handoff.refresh_from_db()
-        self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.PENDING)
-        self.assertEqual(list(handoff.events.values_list("action", flat=True)), ["endorsed"])
+        self.assertEqual(handoff.status, LaboratoryBatchHandoff.Status.CONFIRMED)
+        self.assertEqual(list(handoff.events.values_list("action", flat=True)), ["endorsed", "confirmed"])
         self.assertFalse(Batch_Table.objects.filter(bat_SiteCode="PBD").exists())
 
     def test_recalled_handoff_allows_organism_count_correction(self):
@@ -316,7 +317,8 @@ class LaboratoryToDMUHandoffTests(TestCase):
         self.assertFalse(editor.context["form"].fields["bat_Verifier"].disabled)
 
         handoff = endorse_accession_to_dmu(accession_id=self.accession.pk, user=self.lab)
-        confirm_dmu_receipt_and_create_batch(handoff_id=handoff.pk, user=self.dmu)
+        confirm_dmu_accession(handoff_id=handoff.pk, user=self.dmu)
+        create_dmu_batch(handoff_id=handoff.pk, user=self.dmu)
         self.accession.refresh_from_db()
         auto_editor = self.client.get(reverse("batch_edit_view", args=[self.accession.batch_id]))
         self.assertEqual(auto_editor.status_code, 200)
@@ -403,7 +405,8 @@ class LaboratoryToDMUHandoffTests(TestCase):
         self.assertContains(pending, 'data-label="Date / Activity"')
         self.assertNotContains(pending, 'class="receiving-unified-pagination"')
 
-        confirm_dmu_receipt_and_create_batch(handoff_id=handoff.pk, user=self.dmu)
+        confirm_dmu_accession(handoff_id=handoff.pk, user=self.dmu)
+        create_dmu_batch(handoff_id=handoff.pk, user=self.dmu)
         received = self.client.get(reverse("receiving_workflow_dashboard"), {"tab": "received", "year": "2026"})
         self.assertNotContains(received, reverse("receiving_dmu_create_batch", args=[handoff.pk]))
         self.assertNotContains(received, reverse("receiving_dmu_confirm", args=[handoff.pk]))

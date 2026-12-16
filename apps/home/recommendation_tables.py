@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.utils.html import format_html, format_html_join
 
@@ -28,6 +29,13 @@ def split_recommendation(value):
             ):
                 return text.removesuffix("\n\n"), rows
     return value, []
+
+
+def pdf_has_long_recommendation(value):
+    text, rows = split_recommendation(value)
+    text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
+    lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
+    return len(rows) + sum(bool(line.strip()) for line in lines) > 2
 
 
 def render_recommendation_table(rows):

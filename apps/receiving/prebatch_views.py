@@ -7,22 +7,21 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.home.services.batch_creation import BatchCreationError
-from .prebatch import confirm_dmu_receipt_and_create_batch, create_dmu_batch
+from .prebatch import confirm_dmu_accession, create_dmu_batch
 
 
 @login_required
 @require_POST
 def confirm_dmu_handoff(request, handoff_id):
     try:
-        result = confirm_dmu_receipt_and_create_batch(handoff_id=handoff_id, user=request.user)
+        confirm_dmu_accession(handoff_id=handoff_id, user=request.user)
     except PermissionDenied:
         raise
-    except (ValidationError, BatchCreationError) as exc:
-        detail = "; ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
-        messages.error(request, detail)
+    except ValidationError as exc:
+        messages.error(request, "; ".join(exc.messages))
         return redirect(reverse("receiving_workflow_dashboard") + "?tab=pending")
-    messages.success(request, f"Receipt confirmed. Raw Data batch {result.batch.bat_Batch_Code} created.")
-    return redirect(reverse("receiving_workflow_dashboard") + "?tab=processing")
+    messages.success(request, "Receipt confirmed. Use Create Batch when ready to generate the Raw Data batch.")
+    return redirect(reverse("receiving_workflow_dashboard") + "?tab=received")
 
 
 @login_required

@@ -180,6 +180,17 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
 }
 .recommendation-text, .compact-pdf-page .recommendation-text,
 .recommendation-text-row td { margin: 0 !important; padding: 0 !important; }
+
+/* Uniform antibiotic grid: identical metrics for populated and empty cells. */
+table td.abx-col, table td.abx-col.mic, table td.abx-col.enris-cell, table td.abx-col.mic.enris-cell,
+.compact-pdf-page table.report-table td.abx-col, .compact-pdf-page table.report-table td.abx-col.mic,
+.compact-pdf-page table.report-table td.abx-col.enris-cell, .compact-pdf-page table.report-table td.abx-col.mic.enris-cell {
+ height: 12px !important; line-height: 12px !important; padding: 0 !important; vertical-align: middle !important;
+}
+table td.abx-col span, table td.abx-col strong, table td.abx-col .result-value, table td.abx-col .abx-inner,
+.compact-pdf-page table.report-table td.abx-col .result-value, .compact-pdf-page table.report-table td.abx-col.mic .result-value {
+ line-height: 12px !important; margin: 0 !important; padding: 0 !important;
+}
 </style>
 </head>
 <body>

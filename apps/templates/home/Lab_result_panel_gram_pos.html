@@ -231,10 +231,11 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 <table class="report-table">
 <tbody>
 <tr>
-    <th colspan="4" style="border:none; font-size:11px;">ARSRL-RITM {% now "Y" %}</th>
-    <th colspan="38" style="border:none; font-size:12px;">
-        <strong>CONFIRMATORY TEST RESULT: {{ batch.bat_Site_Name|upper }}</strong>
+    <th colspan="4" style="border:none; font-size:11px; text-align:left;">ARSRL-RITM {% now "Y" %}</th>
+    <th colspan="34" style="border:none; font-size:12px; text-align:center; line-height:10pt;">
+        <strong>CONFIRMATORY TEST RESULT: {% firstof batch.bat_Site_Name|upper batch.bat_Site_NameGen|upper page.0.isolate.Site_Name|upper %}</strong>
     </th>
+    <th colspan="4" style="border:none;">&nbsp;</th>
 </tr>
 
 {% for isolate_data in page %}

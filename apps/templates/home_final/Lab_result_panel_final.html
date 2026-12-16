@@ -150,13 +150,7 @@ table.report-table.compact-pdf-page .recommendation-text-row td {
  font-size: 8px !important;
 }
 
-table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell .result-value, table.report-table td.abx-col .abx-inner, table.report-table.compact-pdf-page td.abx-col .abx-inner {font-size:9pt !important;line-height:10pt !important;font-weight:bold !important; padding:0 !important; margin:0 !important;}
-
-/* Give result glyphs sufficient physical height; avoid nested block shrink. */
-table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell,
-table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {font-size:9pt !important;line-height:10pt !important;height:10pt !important;padding:0 !important;vertical-align:middle;}
-.result-value, .abx-inner {font-size:9pt !important;line-height:10pt !important;font-weight:bold;}
-.recommendation-text, .recommendation-text-row td, .compact-pdf-page .recommendation-text {font-size:7.5px !important;line-height:1.05 !important;}
+table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell .result-value, table.report-table td.abx-col .abx-inner, table.report-table.compact-pdf-page td.abx-col .abx-inner {font-size:7.5pt !important;line-height:7.5pt !important;font-weight:bold !important; padding:0 !important; margin:0 !important;}
 </style>
 </head>
 <body>
@@ -320,7 +314,7 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
 <tr>
 <td style="font-size: 9px;" rowspan="2">DISK</td>
 {% for abx, data in row %}
-    <td class="abx-col" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">{% if data.disk.ab_Disk_value %} {{data.disk.ab_Disk_value}} {%else %} <span>&nbsp;</span>{% endif%}</span></td>
+    <td class="abx-col"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{% if data.disk.ab_Disk_value %} {{data.disk.ab_Disk_value}} {%else %} <span>&nbsp;</span>{% endif%}</div></td>
 {% endfor %}
 {% with abx_count=row|length %}
 {% for i in "x"|rjust:29 %}
@@ -332,7 +326,7 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
 </tr>
 <tr>
 {% for abx, data in row %}
-    <td class="abx-col enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">{% if data.disk.ab_Disk_enRIS %}{{ data.disk.ab_Disk_enRIS}}{% else%}<span>&nbsp;</span>{% endif %}</span></td>
+    <td class="abx-col enris-cell"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">{% if data.disk.ab_Disk_enRIS %}{{ data.disk.ab_Disk_enRIS}}{% else%}<span>&nbsp;</span>{% endif %}</div></td>
 {% endfor %}
 {% with abx_count=row|length %}
 {% for i in "x"|rjust:29 %}
@@ -346,7 +340,7 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
 <tr>
 <td style="font-size: 9px;" rowspan="2">MIC</td>
 {% for abx, data in row %}
-<td class="abx-col mic" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">
+<td class="abx-col mic"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">
     
     {{ data.mic.ab_MIC_operand|default:"" }} 
      
@@ -356,7 +350,7 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
     <span>&nbsp;</span>
     {% endif %}
     
-</span></td>
+</div></td>
 {% endfor %}
 {% with abx_count=row|length %}
 {% for i in "x"|rjust:29 %}
@@ -369,9 +363,9 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
 
 <tr>
 {% for abx, data in row %}
-    <td class="abx-col mic enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">
+    <td class="abx-col mic enris-cell"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">
       {% if data.mic.ab_MIC_enRIS %}  {{ data.mic.ab_MIC_enRIS}} {% else %} <span>&nbsp;</span> {% endif %}
-    </span></td>
+    </div></td>
 {% endfor %}
 {% with abx_count=row|length %}
 {% for i in "x"|rjust:29 %}
@@ -520,9 +514,9 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
     <tr>
     <td style="font-size: 8px;" rowspan="2">DISK</td>
     {% for abx, data in row %}
-        <td class="abx-col" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">
+        <td class="abx-col"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">
           {% if data.disk.ab_Retest_DiskValue%}  {{ data.disk.ab_Retest_DiskValue|default:"" }} {% else %} <span>&nbsp;</span> {% endif %}
-        </span></td>
+        </div></td>
     {% endfor %}
     {% with abx_count=row|length %}
     {% for i in "x"|rjust:29 %}
@@ -535,9 +529,9 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
     <tr>
 
     {% for abx, data in row %}
-        <td class="abx-col enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">
+        <td class="abx-col enris-cell"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">
            {% if data.disk.ab_Retest_Disk_enRIS%} {{ data.disk.ab_Retest_Disk_enRIS}} {% else %} <span>&nbsp;</span> {% endif %}
-        </span></td>
+        </div></td>
     {% endfor %}
     {% with abx_count=row|length %}
     {% for i in "x"|rjust:29 %}
@@ -551,7 +545,7 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
     <tr>
     <td style="font-size: 9px;" rowspan="2">MIC</td>
     {% for abx, data in row %}
-        <td class="abx-col mic" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">
+        <td class="abx-col mic"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">
             
             {{ data.mic.ab_Retest_MIC_operand|default:"" }} 
             {% if data.mic.ab_Retest_MICValue %}
@@ -560,7 +554,7 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
             <span>&nbsp;</span>
             {% endif %}
             
-        </span></td>
+        </div></td>
     {% endfor %}
     {% with abx_count=row|length %}
     {% for i in "x"|rjust:29 %}
@@ -572,9 +566,9 @@ table.report-table td.abx-col, table.report-table.compact-pdf-page td.abx-col {f
     </tr>
         <tr>
     {% for abx, data in row %}
-        <td class="abx-col mic enris-cell" style="font-size:9pt; line-height:10pt; height:10pt; padding:0; vertical-align:middle;"><span class="abx-inner" style="font-size:9pt; font-weight:bold;">
+        <td class="abx-col mic enris-cell"><div class="abx-inner" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">
          {% if data.mic.ab_Retest_MIC_enRIS %} {{ data.mic.ab_Retest_MIC_enRIS }} {% else %} <span>&nbsp;</span> {% endif %}
-        </span></td>
+        </div></td>
     {% endfor %}
     {% with abx_count=row|length %}
     {% for i in "x"|rjust:29 %}

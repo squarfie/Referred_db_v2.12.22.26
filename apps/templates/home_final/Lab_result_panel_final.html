@@ -17,7 +17,7 @@
 @page {% if not forloop.first %}report_page_{{ forloop.counter }}{% endif %} {
     size: legal landscape;
     @frame report_content {
-        left: 14.2pt; top: 14.2pt; width: 979.6pt; height: 536pt;
+        left: 14.2pt; top: 14.2pt; width: 979.6pt; height: 540pt;
     }
     @frame report_footer {
         -pdf-frame-content: report-footer-{{ forloop.counter }};
@@ -166,6 +166,20 @@ th, td { padding: 0.5px; line-height: 1.05; }
 table td.enris-cell, table td.enris-cell.mic, table td.enris-cell span, table td.enris-cell strong { font-size: 12px !important; line-height: 12px !important; padding: 0 !important; }
 .recommendation-text-row td { font-size: 10px !important; line-height: 1.12 !important; }
 
+/* Recover vertical space without changing panel structure or enRIS font. */
+table.report-table th, table.report-table td,
+.compact-pdf-page table.report-table th, .compact-pdf-page table.report-table td {
+ padding-top: 0 !important; padding-bottom: 0 !important;
+}
+table.report-table td.result-cell.enris-cell,
+table.report-table td.result-cell.mic.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.enris-cell,
+.compact-pdf-page table.report-table td.result-cell.mic.enris-cell,
+table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell strong {
+ font-size: 12px !important; line-height: 12px !important; padding: 0 !important;
+}
+.recommendation-text, .compact-pdf-page .recommendation-text,
+.recommendation-text-row td { margin: 0 !important; padding: 0 !important; }
 </style>
 </head>
 <body>

@@ -41,7 +41,7 @@ p { margin: 0; padding: 0; }
 /* Antibiotic grid: adjust these three sections independently. */
 .report-table { table-layout: fixed; }
 .report-table tr { height: 8pt; }
-.abx-header, th.abx-col { font-size: 6pt; font-weight: bold; height: 8pt; line-height: 7pt; padding: 1pt 0 0; }
+.abx-header, th.abx-col { font-size: 7pt; font-weight: bold; height: 9pt; line-height: 8pt; padding: 1pt 0 0; }
 .result-cell, td.abx-col { font-size: 7pt; height: 8pt; line-height: 8pt; padding: 0.75pt 0.5pt 0.25pt; white-space: nowrap; }
 .result-value, .abx-inner { font-size: 7pt; font-weight: bold; line-height: 8pt; margin: 0; padding: 0; }
 .enris-cell, .enris-cell .result-value, .enris-cell span, .enris-cell strong { font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; white-space: nowrap; }
@@ -59,7 +59,8 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 
 /* Compact pages: only vertical spacing changes. */
 .compact-pdf-page .report-table tr { height: 7pt; }
-.compact-pdf-page .abx-header, .compact-pdf-page .result-cell, .compact-pdf-page .result-value,
+.compact-pdf-page .abx-header { height: 9pt; line-height: 8pt; }
+.compact-pdf-page .result-cell, .compact-pdf-page .result-value,
 .compact-pdf-page .enris-cell, .compact-pdf-page .abx-col, .compact-pdf-page .abx-inner { line-height: 7pt; height: 7pt; }
 .compact-pdf-page .report-table tr.recommendation-row { height: auto; }
 

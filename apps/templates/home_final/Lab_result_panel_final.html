@@ -30,6 +30,7 @@ p { margin: 0; padding: 0; }
 .report-title-gap { height: 2pt; font-size: 2pt; line-height: 2pt; }
 
 /* Patient and identification */
+.organism-name { font-size: 7pt; line-height: 8pt; font-weight: bold; font-style: italic; white-space: normal; }
 .identification-pre { padding-top: 3pt; vertical-align: top; }
 .patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 7.5pt; line-height: 8pt; }
 .patient-seq { font-weight: bold; }
@@ -40,7 +41,7 @@ p { margin: 0; padding: 0; }
 /* Antibiotic grid: adjust these three sections independently. */
 .report-table { table-layout: fixed; }
 .report-table tr { height: 8pt; }
-.abx-header, th.abx-col { font-size: 6pt; font-weight: bold; height: 8pt; line-height: 7pt; padding: 0; }
+.abx-header, th.abx-col { font-size: 6pt; font-weight: bold; height: 8pt; line-height: 7pt; padding: 1pt 0 0; }
 .result-cell, td.abx-col { font-size: 7pt; height: 8pt; line-height: 8pt; padding: 0; white-space: nowrap; }
 .result-value, .abx-inner { font-size: 7pt; font-weight: bold; line-height: 8pt; margin: 0; padding: 0; }
 .enris-cell, .enris-cell .result-value, .enris-cell span, .enris-cell strong { font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; white-space: nowrap; }
@@ -185,7 +186,7 @@ p { margin: 0; padding: 0; }
 <tr>
     <td colspan="8" style="font-size: 10px;">
         Identification <br>{% if isolate.f_Site_OrgName %}
-            <strong><i>{{ isolate.f_Site_OrgName|scientific_name }}</i></strong>
+            <strong><i class="organism-name">{{ isolate.f_Site_OrgName|scientific_name }}</i></strong>
         {% else %}
             <strong><i>No Organism Identified</i></strong>
         {% endif %}
@@ -320,7 +321,7 @@ p { margin: 0; padding: 0; }
     <td colspan="8" style="font-size: 10px;">
         Identification <br>
         {% if isolate.f_Site_OrgName %}
-            <strong><i>{{ isolate.f_Site_OrgName|scientific_name }}</i></strong>
+            <strong><i class="organism-name">{{ isolate.f_Site_OrgName|scientific_name }}</i></strong>
         {% else %}
             <strong><i>No Organism Identified</i></strong>
         {% endif %}
@@ -375,7 +376,7 @@ p { margin: 0; padding: 0; }
         Identification 
         <br>
         {% if isolate.f_ars_OrgName %}
-            <strong><i>{{ isolate.f_ars_OrgName|scientific_name }}</i></strong>
+            <strong><i class="organism-name">{{ isolate.f_ars_OrgName|scientific_name }}</i></strong>
         {% else %}
             <strong><i>No Organism Identified</i></strong>
         {% endif %}

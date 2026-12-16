@@ -185,13 +185,19 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
 table td.abx-col, table td.abx-col.mic, table td.abx-col.enris-cell, table td.abx-col.mic.enris-cell,
 .compact-pdf-page table.report-table td.abx-col, .compact-pdf-page table.report-table td.abx-col.mic,
 .compact-pdf-page table.report-table td.abx-col.enris-cell, .compact-pdf-page table.report-table td.abx-col.mic.enris-cell {
- height: 12px !important; line-height: 12px !important; padding: 0.25px 0.5px !important; vertical-align: middle !important;
+ height: 11px !important; line-height: 11px !important; padding: 0.25px 0.5px !important; vertical-align: middle !important;
 }
 table td.abx-col span, table td.abx-col strong, table td.abx-col .result-value, table td.abx-col .abx-inner,
 .compact-pdf-page table.report-table td.abx-col .result-value, .compact-pdf-page table.report-table td.abx-col.mic .result-value {
  line-height: 12px !important; margin: 0 !important; padding: 0 !important;
 }
 
+/* Normal recommendation typography; compact overrides follow. */
+.recommendation-text, .recommendation-text td, .recommendation-text th,
+.recommendation-text-row td, .recommendation-text-row td td, .recommendation-text-row td th,
+.recommendation-continuation, .compact-pdf-page .recommendation-text {
+ font-size: 8.5px !important;
+}
 </style>
 </head>
 <body>

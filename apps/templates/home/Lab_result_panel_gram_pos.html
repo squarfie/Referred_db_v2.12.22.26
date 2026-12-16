@@ -544,13 +544,28 @@ table td.enris-cell .result-value, table td.enris-cell span, table td.enris-cell
 table td.result-cell, table td.result-cell.mic, table td.result-cell.enris-cell, table td.result-cell.mic.enris-cell,
 .compact-pdf-page table.report-table td.result-cell, .compact-pdf-page table.report-table td.result-cell.mic,
 .compact-pdf-page table.report-table td.result-cell.enris-cell, .compact-pdf-page table.report-table td.result-cell.mic.enris-cell {
- height: 12px !important; line-height: 12px !important; padding: 0.25px 0.5px !important; vertical-align: middle !important;
+ height: 11px !important; line-height: 11px !important; padding: 0.25px 0.5px !important; vertical-align: middle !important;
 }
 table td.result-cell span, table td.result-cell strong, table td.result-cell .result-value, table td.result-cell .abx-inner,
 .compact-pdf-page table.report-table td.result-cell .result-value, .compact-pdf-page table.report-table td.result-cell.mic .result-value {
  line-height: 12px !important; margin: 0 !important; padding: 0 !important;
 }
 
+/* Normal recommendation typography; compact overrides follow. */
+.recommendation-text, .recommendation-text td, .recommendation-text th,
+.recommendation-text-row td, .recommendation-text-row td td, .recommendation-text-row td th,
+.recommendation-continuation, .compact-pdf-page .recommendation-text {
+ font-size: 8.5px !important;
+}
+/* Normal enRIS typography; compact overrides follow. */
+table.report-table td.result-cell.enris-cell, table.report-table td.result-cell.mic.enris-cell,
+table td.result-cell.enris-cell, table td.result-cell.mic.enris-cell,
+table td.result-cell.enris-cell span, table td.result-cell.enris-cell strong,
+table.report-table td.result-cell.enris-cell .result-value,
+table.report-table td.result-cell.mic.enris-cell .result-value,
+table td.result-cell.enris-cell .abx-inner {
+ font-size: 11px !important; line-height: 11px !important; font-weight: bold !important;
+}
 /* Smaller recommendation body only on compact pages. */
 .compact-pdf-page .recommendation-text,
 .compact-pdf-page .recommendation-text td,

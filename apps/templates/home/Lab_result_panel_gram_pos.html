@@ -769,7 +769,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                     {% with abx_count=row|length %}
                         {% for i in "x"|rjust:32 %}
                             {% if forloop.counter > abx_count %}
-                                <td>&nbsp;</td>
+                                <td class="result-cell"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                             {% endif %}
                         {% endfor %}
                     {% endwith %}
@@ -786,7 +786,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                                 {% with abx_count=row|length %}
                                     {% for i in "x"|rjust:32 %}
                                         {% if forloop.counter > abx_count %}
-                                            <td>&nbsp;</td>
+                                            <td class="result-cell"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                                         {% endif %}
                                     {% endfor %}
                                 {% endwith %}
@@ -815,7 +815,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                 {% with abx_count=row|length %}
                     {% for i in "x"|rjust:32 %}
                         {% if forloop.counter > abx_count %}
-                            <td class="mic">&nbsp;</td>
+                            <td class="result-cell mic"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                         {% endif %}
                     {% endfor %}
                 {% endwith %}
@@ -833,7 +833,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                 {% with abx_count=row|length %}
                     {% for i in "x"|rjust:32 %}
                         {% if forloop.counter > abx_count %}
-                            <td class="result-cell mic">&nbsp;</td>
+                            <td class="result-cell mic"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                         {% endif %}
                     {% endfor %}
                 {% endwith %}
@@ -919,7 +919,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                             {% with abx_count=row|length %}
                                 {% for i in "x"|rjust:32 %}
                                     {% if forloop.counter > abx_count %}
-                                        <td>&nbsp;</td>
+                                        <td class="result-cell"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                                     {% endif %}
                                 {% endfor %}
                             {% endwith %}
@@ -950,7 +950,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                             {% with abx_count=row|length %}
                                 {% for i in "x"|rjust:32 %}
                                     {% if forloop.counter > abx_count %}
-                                        <td>&nbsp;</td>
+                                        <td class="result-cell"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                                     {% endif %}
                                 {% endfor %}
                             {% endwith %}
@@ -975,7 +975,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                                 {% with abx_count=row|length %}
                                     {% for i in "x"|rjust:32 %}
                                         {% if forloop.counter > abx_count %}
-                                            <td class="result-cell mic">&nbsp;</td>
+                                            <td class="result-cell mic"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                                         {% endif %}
                                     {% endfor %}
                                 {% endwith %}
@@ -1002,7 +1002,7 @@ table.report-table td.result-cell .result-value, .compact-pdf-page table.report-
                                 {% with abx_count=row|length %}
                                     {% for i in "x"|rjust:32 %}
                                         {% if forloop.counter > abx_count %}
-                                            <td class="result-cell mic">&nbsp;</td>
+                                            <td class="result-cell mic"><div class="result-value" style="font-size:7.5pt;line-height:7.5pt;font-weight:bold;">&nbsp;</div></td>
                                         {% endif %}
                                     {% endfor %}
                                 {% endwith %}

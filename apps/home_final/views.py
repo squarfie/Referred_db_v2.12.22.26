@@ -2145,6 +2145,7 @@ def generate_final_batch_pdf_panel_old(request, id):
             _pdf_has_long_recommendation(getattr(isolate, "f_ars_reco", ""))
             for isolate in page_isolates
         )
+        roomy_page = not any(str(getattr(isolate, "f_ars_reco", "") or "").strip() for isolate in page_isolates)
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)
@@ -2284,6 +2285,7 @@ def generate_final_batch_pdf_panel_old(request, id):
                 "site_detail_rowspan": (site_group_count * 5) - 1,
                 "ars_detail_rowspan": (ars_group_count * 5) - 1,
                 "compact_page": compact_page,
+                "roomy_page": roomy_page,
             })
 
         pages_data.append(page_entries)

@@ -1,6 +1,9 @@
 import json
 import re
 
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
 from django.utils.html import format_html, format_html_join
 
 
@@ -46,11 +49,20 @@ def pdf_recommendation_row_count(value):
     text, rows = split_recommendation(value)
     text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
     lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
-    # Estimate wrapped narrative lines; include the table header.
-    estimated_lines = sum(
-        max(1, (len(line.strip()) + 149) // 150)
-        for line in lines if line.strip()
-    )
+    # All three report templates use a 979.6pt frame and 7pt Helvetica.
+    # Reserve a small margin for cell padding and renderer differences.
+    width = 970
+    estimated_lines = 0
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        font = "Courier" if re.match(r"^(?:SAU|SHL|DNase|PB)\b", line) else "Helvetica"
+        wrapped = simpleSplit(line, font, 7, width)
+        estimated_lines += sum(
+            max(1, int(-(-stringWidth(part, font, 7) // width)))
+            for part in wrapped
+        )
     return estimated_lines + len(rows)
 
 

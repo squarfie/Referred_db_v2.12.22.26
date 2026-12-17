@@ -14,8 +14,13 @@ class RecommendationRowLayoutTests(SimpleTestCase):
             self.assertTrue(pdf_page_needs_compact(values))
 
     def test_wrapped_text_counts_multiple_rows(self):
-        self.assertEqual(pdf_recommendation_row_count("a" * 451), 4)
-        self.assertTrue(pdf_page_needs_compact(["a" * 451]))
+        self.assertEqual(pdf_recommendation_row_count("W" * 500), 4)
+        self.assertTrue(pdf_page_needs_compact(["W" * 500]))
+
+    def test_wide_report_does_not_overcount_short_lines(self):
+        line = "Please test and report the required antibiotics " * 4
+        self.assertEqual(pdf_recommendation_row_count(line), 1)
+        self.assertFalse(pdf_page_needs_compact(["\n".join([line] * 3)]))
 
     def test_table_header_counts_as_row(self):
         value = "Check results\n\n" + TABLE_MARKER + json.dumps([["Test"], ["A"], ["B"]])

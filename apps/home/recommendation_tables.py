@@ -31,6 +31,20 @@ def split_recommendation(value):
     return value, []
 
 
+def recommendation_item_count(value):
+    text, rows = split_recommendation(value)
+    text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
+    lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
+    return sum(bool(line.strip()) for line in lines) + max(0, len(rows) - 1)
+
+
+def pdf_page_needs_compact(values):
+    values = list(values)
+    return any(pdf_has_long_recommendation(value) for value in values) or (
+        len(values) == 2 and all(recommendation_item_count(value) > 2 for value in values)
+    )
+
+
 def pdf_has_long_recommendation(value):
     text, rows = split_recommendation(value)
     text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)

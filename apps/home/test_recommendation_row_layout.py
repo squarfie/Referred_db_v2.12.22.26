@@ -9,13 +9,14 @@ class RecommendationRowLayoutTests(SimpleTestCase):
     def test_three_rows_per_isolate_remain_normal(self):
         self.assertFalse(pdf_page_needs_compact(["a\nb\nc", "d\ne\nf"]))
 
-    def test_four_rows_in_either_isolate_trigger_compact(self):
+    def test_four_rows_in_either_isolate_remain_normal(self):
         for values in (["a\nb\nc\nd", ""], ["", "a\nb\nc\nd"]):
-            self.assertTrue(pdf_page_needs_compact(values))
+            self.assertFalse(pdf_page_needs_compact(values))
 
     def test_wrapped_text_counts_multiple_rows(self):
         self.assertEqual(pdf_recommendation_row_count("W" * 500), 4)
-        self.assertTrue(pdf_page_needs_compact(["W" * 500]))
+        self.assertFalse(pdf_page_needs_compact(["W" * 500]))
+        self.assertTrue(pdf_page_needs_compact(["W" * 500, "W" * 500]))
 
     def test_wide_report_does_not_overcount_short_lines(self):
         line = "Please test and report the required antibiotics " * 4
@@ -25,7 +26,8 @@ class RecommendationRowLayoutTests(SimpleTestCase):
     def test_table_header_counts_as_row(self):
         value = "Check results\n\n" + TABLE_MARKER + json.dumps([["Test"], ["A"], ["B"]])
         self.assertEqual(pdf_recommendation_row_count(value), 4)
-        self.assertTrue(pdf_page_needs_compact([value]))
+        self.assertFalse(pdf_page_needs_compact([value]))
+        self.assertTrue(pdf_page_needs_compact([value, value]))
 
     def test_three_table_rows_remain_normal(self):
         value = TABLE_MARKER + json.dumps([["Test"], ["A"], ["B"]])
@@ -33,3 +35,9 @@ class RecommendationRowLayoutTests(SimpleTestCase):
 
     def test_blank_recommendation(self):
         self.assertEqual(pdf_recommendation_row_count(""), 0)
+
+    def test_combined_six_rows_normal_seven_compact(self):
+        for first in range(7):
+            self.assertFalse(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (6 - first))]))
+        for first in range(8):
+            self.assertTrue(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (7 - first))]))

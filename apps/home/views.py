@@ -37,7 +37,7 @@ from apps.home_final.utils import (
 )
 from .models import *
 from apps.home_final.models import *
-from apps.home.recommendation_tables import chunk_recommendation_report, pdf_has_long_recommendation as _pdf_has_long_recommendation
+from apps.home.recommendation_tables import chunk_recommendation_report, pdf_has_long_recommendation as _pdf_has_long_recommendation, pdf_page_needs_compact
 from apps.wgs_app.models import *
 from .forms import *
 from apps.wgs_app.forms import *
@@ -5913,9 +5913,8 @@ def generate_batch_pdf_panel_old(request, id):
     # build pdf
     for page_isolates in isolate_pages:
         page_entries = []
-        compact_page = any(
-            _pdf_has_long_recommendation(getattr(isolate, "ars_reco", ""))
-            for isolate in page_isolates
+        compact_page = pdf_page_needs_compact(
+            getattr(isolate, "ars_reco", "") for isolate in page_isolates
         )
         roomy_page = not any(str(getattr(isolate, "ars_reco", "") or "").strip() for isolate in page_isolates)
 
@@ -6135,9 +6134,8 @@ def generate_batch_pdf_panel_gram_pos(request, id):
     # build pdf
     for page_isolates in isolate_pages:
         page_entries = []
-        compact_page = any(
-            _pdf_has_long_recommendation(getattr(isolate, "ars_reco", ""))
-            for isolate in page_isolates
+        compact_page = pdf_page_needs_compact(
+            getattr(isolate, "ars_reco", "") for isolate in page_isolates
         )
         roomy_page = not any(str(getattr(isolate, "ars_reco", "") or "").strip() for isolate in page_isolates)
 

@@ -5916,7 +5916,7 @@ def generate_batch_pdf_panel_old(request, id):
         compact_page = pdf_page_needs_compact(
             getattr(isolate, "ars_reco", "") for isolate in page_isolates
         )
-        roomy_page = not any(str(getattr(isolate, "ars_reco", "") or "").strip() for isolate in page_isolates)
+        roomy_page = not compact_page
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)
@@ -6137,7 +6137,7 @@ def generate_batch_pdf_panel_gram_pos(request, id):
         compact_page = pdf_page_needs_compact(
             getattr(isolate, "ars_reco", "") for isolate in page_isolates
         )
-        roomy_page = not any(str(getattr(isolate, "ars_reco", "") or "").strip() for isolate in page_isolates)
+        roomy_page = not compact_page
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)

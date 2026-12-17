@@ -58,11 +58,11 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 .recommendation-continuation { font-family: Courier, monospace; }
 
 /* Compact pages: only vertical spacing changes. */
-.compact-pdf-page .report-table tr { height: 7pt; }
+.compact-pdf-page.report-table tr { height: 7pt; }
 .compact-pdf-page .abx-header { height: 9pt; line-height: 8pt; }
 .compact-pdf-page .result-cell, .compact-pdf-page .result-value,
 .compact-pdf-page .enris-cell, .compact-pdf-page .abx-col, .compact-pdf-page .abx-inner { line-height: 7pt; height: 7pt; }
-.compact-pdf-page .report-table tr.recommendation-row { height: auto; }
+.compact-pdf-page.report-table tr.recommendation-row { height: auto; }
 
 /* Roomier pages: only when neither isolate has a recommendation. */
 .roomy-pdf-page.report-table tr { height: 10pt; }
@@ -144,7 +144,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
     </table>
 </div>
     
-<table class="report-table {% if page.0.roomy_page %}roomy-pdf-page{% endif %}">
+<table class="report-table {% if page.0.roomy_page %}roomy-pdf-page{% elif page.0.compact_page %}compact-pdf-page{% endif %}">
 <tbody>
 
 <tr>

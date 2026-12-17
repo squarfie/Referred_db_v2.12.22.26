@@ -41,7 +41,7 @@ def recommendation_item_count(value):
 def pdf_page_needs_compact(values):
     values = list(values)
     return any(pdf_has_long_recommendation(value) for value in values) or (
-        any(split_recommendation(value)[1] and recommendation_item_count(value) > 3 for value in values)
+        any(split_recommendation(value)[1] for value in values)
         or (len(values) == 2 and all(recommendation_item_count(value) > 3 for value in values))
     )
 

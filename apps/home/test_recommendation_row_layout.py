@@ -1,0 +1,30 @@
+import json
+from django.test import SimpleTestCase
+from apps.home.recommendation_tables import (
+    TABLE_MARKER, pdf_page_needs_compact, pdf_recommendation_row_count,
+)
+
+
+class RecommendationRowLayoutTests(SimpleTestCase):
+    def test_three_rows_per_isolate_remain_normal(self):
+        self.assertFalse(pdf_page_needs_compact(["a\nb\nc", "d\ne\nf"]))
+
+    def test_four_rows_in_either_isolate_trigger_compact(self):
+        for values in (["a\nb\nc\nd", ""], ["", "a\nb\nc\nd"]):
+            self.assertTrue(pdf_page_needs_compact(values))
+
+    def test_wrapped_text_counts_multiple_rows(self):
+        self.assertEqual(pdf_recommendation_row_count("a" * 451), 4)
+        self.assertTrue(pdf_page_needs_compact(["a" * 451]))
+
+    def test_table_header_counts_as_row(self):
+        value = "Check results\n\n" + TABLE_MARKER + json.dumps([["Test"], ["A"], ["B"]])
+        self.assertEqual(pdf_recommendation_row_count(value), 4)
+        self.assertTrue(pdf_page_needs_compact([value]))
+
+    def test_three_table_rows_remain_normal(self):
+        value = TABLE_MARKER + json.dumps([["Test"], ["A"], ["B"]])
+        self.assertFalse(pdf_page_needs_compact([value]))
+
+    def test_blank_recommendation(self):
+        self.assertEqual(pdf_recommendation_row_count(""), 0)

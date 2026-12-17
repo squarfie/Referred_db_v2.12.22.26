@@ -64,6 +64,15 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 .compact-pdf-page .enris-cell, .compact-pdf-page .abx-col, .compact-pdf-page .abx-inner { line-height: 7pt; height: 7pt; }
 .compact-pdf-page .report-table tr.recommendation-row { height: auto; }
 
+/* Roomier pages: only when neither isolate has a recommendation. */
+.roomy-pdf-page .report-table tr { height: 10pt; }
+.roomy-pdf-page .abx-header, .roomy-pdf-page th.abx-col { height: 10pt; line-height: 9pt; }
+.roomy-pdf-page .result-cell, .roomy-pdf-page td.abx-col { height: 10pt; font-size: 8pt; line-height: 9pt; }
+.roomy-pdf-page .result-value, .roomy-pdf-page .abx-inner,
+.roomy-pdf-page .enris-cell, .roomy-pdf-page .enris-cell .result-value,
+.roomy-pdf-page .enris-cell span, .roomy-pdf-page .enris-cell strong { font-size: 8pt; line-height: 9pt; }
+.roomy-pdf-page .report-table tr.recommendation-row { height: auto; }
+
 /* Footer */
 .signature-row td { font-size: 7pt; line-height: 8pt; padding: 0; }
 .print-footer table, .print-footer td, .print-footer th { border: none; font-size: 7pt; line-height: 8pt; padding: 0; }
@@ -187,7 +196,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 {% endfor %}
 
 {% for page in pages %}
-<div class="{% if page.0.compact_page %}compact-pdf-page{% endif %}">
+<div class="{% if page.0.roomy_page %}roomy-pdf-page{% elif page.0.compact_page %}compact-pdf-page{% endif %}">
 
 <!-- ================= PAGE HEADER ================= -->
     <div class="header-container">
@@ -232,7 +241,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 <tbody>
 <tr>
     <th colspan="4" style="border:none; font-size:11px; text-align:left;">ARSRL-RITM {% now "Y" %}</th>
-    <th colspan="34" style="border:none; font-size:12px; text-align:center; line-height:10pt;">
+    <th colspan="34" style="border:none; font-size:14px; text-align:center; line-height:12pt;">
         <strong>CONFIRMATORY TEST RESULT: {% firstof batch.bat_Site_Name|upper batch.bat_Site_NameGen|upper page.0.isolate.Site_Name|upper %}</strong>
     </th>
     <th colspan="4" style="border:none;">&nbsp;</th>

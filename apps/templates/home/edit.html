@@ -2417,10 +2417,25 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 
-<style>input.ris-invalid { border: 2px solid #b91c1c !important; }</style>
+<style>#ris-warning-dialog::backdrop { background: rgba(0,0,0,.45); } input.ris-invalid { border: 2px solid #b91c1c !important; }</style>
 <script>
 (function () {
     const selector = 'input[name^="disk_enris_"],input[name^="mic_enris_"],input[name^="retest_disk_enris_"],input[name^="retest_mic_enris_"]';
+    function notifyRIS(field) {
+        if (document.querySelector('#ris-warning-dialog')) return;
+        const dialog = document.createElement('dialog');
+        dialog.id = 'ris-warning-dialog';
+        dialog.setAttribute('aria-labelledby', 'ris-warning-title');
+        dialog.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(420px,90vw);border:0;border-radius:12px;padding:28px;text-align:center;box-shadow:0 12px 40px #0004;color:#243746;';
+        dialog.innerHTML = '<div style="font-size:32px;color:#b7791f" aria-hidden="true">&#9888;</div><h4 id="ris-warning-title">Invalid Interpretation</h4><p>Please enter a valid RIS interpretation.</p><p><strong>R, I, S, NS, SDD</strong></p><p>Blank interpretations are also allowed.</p><button type="button" class="btn btn-primary" autofocus>OK</button>';
+        document.body.appendChild(dialog);
+        dialog.addEventListener('close', function () {
+            dialog.remove();
+            if (field.isConnected) field.focus();
+        }, {once:true});
+        dialog.querySelector('button').addEventListener('click', function () { dialog.close(); });
+        dialog.showModal();
+    }
     function validate(field) {
         field.value = field.value.trim().toUpperCase();
         const valid = /^(R|I|S|NS|SDD)?$/.test(field.value);
@@ -2436,7 +2451,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!/^(R|I|S|N|NS|SD|SDD)?$/.test(field.value)) {
             field.value = '';
             validate(field);
-            alert('Invalid RIS. Enter R, I, S, NS, SDD or leave blank.');
+            notifyRIS(field);
             return;
         }
         validate(field);
@@ -2446,7 +2461,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (field.matches(selector) && !validate(field)) {
             field.value = '';
             validate(field);
-            alert('Incomplete RIS. Enter R, I, S, NS, SDD or leave blank.');
+            notifyRIS(field);
         }
     });
     document.addEventListener('submit', function (event) {
@@ -2455,8 +2470,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (invalid.length) {
             event.preventDefault();
             event.stopImmediatePropagation();
-            alert('Invalid RIS: ' + invalid[0].name + '. Enter R, I, S, NS, SDD or leave blank.');
-            invalid[0].focus();
+            notifyRIS(invalid[0]);
         }
     }, true);
 })();

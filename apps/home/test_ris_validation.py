@@ -37,3 +37,12 @@ class RISValidationTests(SimpleTestCase):
         self.assertIsNone(validate_ris_post(request))
         request = RequestFactory().post("/", {"disk_AMK": "0.25"})
         self.assertEqual(validate_ris_post(request).status_code, 400)
+
+    def test_mic_operands(self):
+        for prefix in ("mic_operand_", "retest_mic_operand_"):
+            for value in ("", "<", ">", "=", "<=", ">="):
+                request = RequestFactory().post("/", {prefix + "AMK": value})
+                self.assertIsNone(validate_ris_post(request))
+            for value in ("==", "O", "1", "+", "=>", "=<", "<<"):
+                request = RequestFactory().post("/", {prefix + "AMK": value})
+                self.assertEqual(validate_ris_post(request).status_code, 400)

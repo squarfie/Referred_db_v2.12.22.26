@@ -1985,13 +1985,20 @@ document.addEventListener("DOMContentLoaded", function() {
 <script>
 (function () {
     const selector = 'input[name^="disk_enris_"],input[name^="mic_enris_"],input[name^="retest_disk_enris_"],input[name^="retest_mic_enris_"]';
-    function notifyRIS(field) {
+    function notifyRIS(field, numeric = false) {
         if (document.querySelector('#ris-warning-dialog')) return;
         const dialog = document.createElement('dialog');
         dialog.id = 'ris-warning-dialog';
         dialog.setAttribute('aria-labelledby', 'ris-warning-title');
         dialog.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(420px,90vw);border:0;border-radius:12px;padding:28px;text-align:center;box-shadow:0 12px 40px #0004;color:#243746;';
         dialog.innerHTML = '<div style="font-size:32px;color:#b7791f" aria-hidden="true">&#9888;</div><h4 id="ris-warning-title">Invalid Interpretation</h4><p>Please enter a valid RIS interpretation.</p><p><strong>R, I, S, NS, SDD</strong></p><p>Blank interpretations are also allowed.</p><button type="button" class="btn btn-primary" autofocus>OK</button>';
+        if (numeric) {
+            dialog.querySelector('h4').textContent = 'Invalid Test Result';
+            const paragraphs = dialog.querySelectorAll('p');
+            paragraphs[0].textContent = 'Please enter a numeric test result.';
+            paragraphs[1].textContent = numeric === 'disk' ? 'Whole numbers only' : 'Whole or decimal numbers only';
+            paragraphs[2].textContent = 'Blank test results are also allowed.';
+        }
         document.body.appendChild(dialog);
         dialog.addEventListener('close', function () {
             dialog.remove();
@@ -2007,6 +2014,38 @@ document.addEventListener("DOMContentLoaded", function() {
         field.setAttribute('aria-invalid', String(!valid));
         return valid;
     }
+    function numericKind(field) {
+        const name = field.name || '';
+        if (/^(?:retest_)?disk_(?!enris_).+/.test(name)) return 'disk';
+        if (/^(?:retest_)?mic_(?!enris_|operand_).+/.test(name)) return 'mic';
+        return '';
+    }
+    function validNumeric(field, partial = false) {
+        const kind = numericKind(field);
+        if (!kind || !field.value.trim()) return true;
+        const value = field.value.trim();
+        return kind === 'disk' ? /^[0-9]+$/.test(value) :
+            (partial ? /^[0-9]*\.?[0-9]*$/ : /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/).test(value);
+    }
+    document.addEventListener('input', function (event) {
+        const field = event.target;
+        if (!field.matches('input') || validNumeric(field, true)) return;
+        field.value = '';
+        notifyRIS(field, numericKind(field));
+    }, true);
+    document.addEventListener('focusout', function (event) {
+        const field = event.target;
+        if (!field.matches('input') || validNumeric(field)) return;
+        field.value = '';
+        notifyRIS(field, numericKind(field));
+    }, true);
+    document.addEventListener('submit', function (event) {
+        const invalid = Array.from(event.target.querySelectorAll('input')).find(field => !validNumeric(field));
+        if (!invalid) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        notifyRIS(invalid, numericKind(invalid));
+    }, true);
     document.addEventListener('input', function (event) {
         const field = event.target;
         if (!field.matches(selector)) return;

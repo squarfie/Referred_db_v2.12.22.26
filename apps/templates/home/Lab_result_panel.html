@@ -399,7 +399,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
             
                     {% for abx, data in row %}
                         <td class="result-cell">
-                            <div class="result-value">{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</div>
+                            <div class="result-value">{% with printed_value=data.disk.ab_Disk_value|stringformat:"s" %}<span{% if printed_value|length >= 7 %} style="font-size:5.5pt;"{% elif printed_value|length >= 6 %} style="font-size:6pt;"{% elif printed_value|length >= 5 %} style="font-size:6.5pt;"{% endif %}>{{ data.disk.ab_Disk_value|default_if_none:"&nbsp;"|safe }}</span>{% endwith %}</div>
                         </td>
                     {% endfor %}
 
@@ -468,7 +468,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 
                 {% for abx, data in row %}
                     <td class="result-cell mic">
-                        <div class="result-value">{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</div>
+                        <div class="result-value">{% with number=data.mic.ab_MIC_value|mic_format|default_if_none:"" operand=data.mic.ab_MIC_operand|default_if_none:"" %}{% with printed_value=operand|add:number %}<span{% if printed_value|length >= 7 %} style="font-size:5.5pt;"{% elif printed_value|length >= 6 %} style="font-size:6pt;"{% elif printed_value|length >= 5 %} style="font-size:6.5pt;"{% endif %}>{{ data.mic.ab_MIC_operand }}{{ data.mic.ab_MIC_value|mic_format|default_if_none:"&nbsp;"|safe }}</span>{% endwith %}{% endwith %}</div>
                     </td>
                 {% endfor %}
 
@@ -599,7 +599,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                             {% endif %}
                             {% for abx, data in row %}
                                 <td class="result-cell">
-                                    <div class="result-value">{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</div>
+                                    <div class="result-value">{% with printed_value=data.disk.ab_Retest_DiskValue|stringformat:"s" %}<span{% if printed_value|length >= 7 %} style="font-size:5.5pt;"{% elif printed_value|length >= 6 %} style="font-size:6pt;"{% elif printed_value|length >= 5 %} style="font-size:6.5pt;"{% endif %}>{{ data.disk.ab_Retest_DiskValue|default_if_none:"&nbsp;"|safe }}</span>{% endwith %}</div>
                                 </td>
                             {% endfor %}
 
@@ -673,7 +673,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 
                                 {% for abx, data in row %}
                                     <td class="result-cell mic">
-                                        <div class="result-value">{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</div>
+                                        <div class="result-value">{% with number=data.mic.ab_Retest_MICValue|mic_format|default_if_none:"" operand=data.mic.ab_Retest_MIC_operand|default_if_none:"" %}{% with printed_value=operand|add:number %}<span{% if printed_value|length >= 7 %} style="font-size:5.5pt;"{% elif printed_value|length >= 6 %} style="font-size:6pt;"{% elif printed_value|length >= 5 %} style="font-size:6.5pt;"{% endif %}>{{ data.mic.ab_Retest_MIC_operand }}{{ data.mic.ab_Retest_MICValue|mic_format|default_if_none:"&nbsp;"|default:"&nbsp;"|safe }}</span>{% endwith %}{% endwith %}</div>
                                     </td>
                                 {% endfor %}
 

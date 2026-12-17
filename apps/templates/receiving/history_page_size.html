@@ -1,0 +1,8 @@
+<div class="history-field">
+  <label for="history-per-page">Rows per page</label>
+  <select class="form-control" id="history-per-page" name="per_page">
+    <option value="10"{% if history_page.paginator.per_page == 10 %} selected{% endif %}>10</option>
+    <option value="25"{% if history_page.paginator.per_page == 25 %} selected{% endif %}>25</option>
+    <option value="50"{% if history_page.paginator.per_page == 50 %} selected{% endif %}>50</option>
+  </select>
+</div>

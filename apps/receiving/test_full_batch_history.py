@@ -116,6 +116,42 @@ class LaboratoryBatchHistoryTests(TestCase):
     setUp = Fixture.setUp
     create_pending_accession = Fixture.create_pending_accession
 
+    def test_excel_export_filters_by_receipt_date_and_keeps_workbook_text_safe(self):
+        from io import BytesIO
+        from openpyxl import load_workbook
+
+        accession = self.create_pending_accession()
+        batch = Batch_Table.objects.create(bat_Batch_Code="EXPORT-001")
+        accession.batch = batch
+        accession.save(update_fields=["batch"])
+        BatchCustody.objects.create(batch=batch, current_role="DMU Encoder")
+        record_data_activity(
+            batch_id=batch.pk, user=self.lab_user, action="raw_saved",
+            details="=1+1",
+        )
+        self.client.force_login(self.lab_user)
+        url = reverse("receiving_tracking_history_index")
+        received = self.receipt.date_received
+        response = self.client.get(url, {
+            "received_from": received.isoformat(), "received_to": received.isoformat(),
+            "download": "xlsx",
+        })
+        self.assertEqual(response.status_code, 200)
+        sheet = load_workbook(BytesIO(response.content), read_only=True).active
+        rows = list(sheet.iter_rows(min_row=2))
+        self.assertTrue(rows)
+        self.assertTrue(all(row[0].value.date() == received for row in rows))
+        self.assertTrue(all(row[5].value == "EXPORT-001" for row in rows))
+        details = next(row[7] for row in rows if row[7].value == "=1+1")
+        self.assertEqual(details.data_type, "s")
+
+        later = (received + timedelta(days=1)).isoformat()
+        excluded = self.client.get(url, {
+            "received_from": later, "received_to": later, "download": "xlsx",
+        })
+        empty_sheet = load_workbook(BytesIO(excluded.content), read_only=True).active
+        self.assertEqual(empty_sheet.max_row, 1)
+
     def test_only_linked_range_milestones_appear_for_its_generated_batch(self):
         accession = self.create_pending_accession()
         batch = Batch_Table.objects.create(

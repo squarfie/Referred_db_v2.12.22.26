@@ -1,0 +1,14 @@
+<nav class="history-pagination" aria-label="History pagination">
+  <span>Showing {{ history_page.start_index }}&ndash;{{ history_page.end_index }} of {{ history_page.paginator.count }} matching {{ history_noun }}</span>
+  {% if history_page.paginator.num_pages > 1 %}
+    <div class="history-pagination-controls">
+      {% if history_page.has_previous %}
+        <a href="?{% if history_query %}{{ history_query }}&amp;{% endif %}page={{ history_page.previous_page_number }}"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</a>
+      {% endif %}
+      <span aria-current="page">Page {{ history_page.number }} of {{ history_page.paginator.num_pages }}</span>
+      {% if history_page.has_next %}
+        <a href="?{% if history_query %}{{ history_query }}&amp;{% endif %}page={{ history_page.next_page_number }}">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+      {% endif %}
+    </div>
+  {% endif %}
+</nav>

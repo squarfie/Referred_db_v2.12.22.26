@@ -1,7 +1,10 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 {% block title %}Complete Batch Tracking History{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261215-full-chronological-history-1">{% endblock stylesheets %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=30261215-full-chronological-history-1">
+<link rel="stylesheet" href="{% static 'assets/css/receiving-history.css' %}?v=3">
+{% endblock stylesheets %}
 {% block content %}
 <main class="receiving-page wf-page">
   <header class="receiving-hero">
@@ -10,7 +13,7 @@
       <div>
         <p class="receiving-eyebrow">Complete Batch Tracking History</p>
         <h1>{{ custody.batch.bat_Batch_Code }}</h1>
-        <p class="receiving-hero-subtitle">Full recorded history from courier receiving to laboratory processing, Raw and Final Data, verification, and release — earliest to latest.</p>
+        <p class="receiving-hero-subtitle">Full recorded history from courier receiving to laboratory processing, Raw and Final Data, verification, and release — latest to earliest.</p>
       </div>
     </div>
     <div class="receiving-hero-actions">
@@ -39,8 +42,8 @@
           {% endif %}
         </div>
         <div class="wf-custody-item">
-          <span class="wf-custody-label">Batch</span>
-          <span class="wf-custody-value wf-mono">{{ custody.batch.bat_Batch_Code }}</span>
+          <span class="wf-custody-label">Date received</span>
+          <span class="wf-custody-value">{{ receipt.date_received|date:"M j, Y"|default:"—" }}</span>
         </div>
       </section>
 
@@ -52,51 +55,57 @@
     </div>
 
     <section class="receiving-surface wf-activity" aria-labelledby="wf-activity-title">
-      <div class="wf-card-head">
-        <h2 id="wf-activity-title">Full activity and tracking history</h2>
-        <p>{{ total_events }} recorded event{{ total_events|pluralize }} across Receiving, Bench A, Main Laboratory, DMU, Raw/Final Data, custody, and verification. Ordered by the actual date and time recorded for each event. Earlier events are shown first.</p>
-        <p class="small text-muted">Historical events with no recorded user remain unattributed. Dates are never estimated from the current status.</p>
+      <div class="wf-card-head history-card-header">
+        <div>
+          <h2 id="wf-activity-title">Full activity and tracking history</h2>
+          <p>{{ total_events }} recorded event{{ total_events|pluralize }} · Latest activity first</p>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ history_export_url }}"><i class="fas fa-file-excel mr-1" aria-hidden="true"></i>Excel export by received date</a>
       </div>
-      <nav class="wf-source-filters" aria-label="Filter tracking history by process">
-        {% for option in source_filters %}
-          <a href="?source={{ option.value|urlencode }}" class="wf-source-filter{% if selected_source == option.value %} is-active{% endif %}"
-             {% if selected_source == option.value %}aria-current="page"{% endif %}>
-             {{ option.label }} <span>{{ option.count }}</span>
-          </a>
-        {% endfor %}
-      </nav>
-      <div class="wf-timeline" role="list" aria-label="Batch activity in chronological order">
-        {% for event in activity %}
-          {% ifchanged event.when|date:"Y-m-d" %}
-          <div class="wf-day-heading" role="heading" aria-level="3">
-            <i class="far fa-calendar-alt" aria-hidden="true"></i>
-            {{ event.when|date:"F j, Y" }}
-          </div>
-          {% endifchanged %}
-          <article class="wf-event {% if event.source == 'Custody' %}wf-event--custody{% elif event.source == 'Verification' %}wf-event--verification{% elif event.source == 'Raw Data' or event.source == 'Final Data' %}wf-event--data{% else %}wf-event--laboratory{% endif %}" role="listitem">
-            <span class="wf-event-dot" aria-hidden="true"></span>
-            <div class="wf-event-body">
-              <div class="wf-event-top">
-                <div class="wf-event-title">{{ event.label }}</div>
-                <span class="wf-event-category">
-                  {% if event.source == 'Custody' %}<i class="fas fa-exchange-alt" aria-hidden="true"></i>
-                  {% elif event.source == 'Verification' %}<i class="fas fa-clipboard-check" aria-hidden="true"></i>
-                  {% elif event.source == 'Raw Data' or event.source == 'Final Data' %}<i class="fas fa-edit" aria-hidden="true"></i>
-                  {% else %}<i class="fas fa-flask" aria-hidden="true"></i>{% endif %}
-                  {{ event.source }}
-                </span>
-              </div>
-              <div class="wf-event-meta">
-                <span><i class="far fa-clock" aria-hidden="true"></i> <time datetime="{{ event.when|date:'c' }}">{{ event.when|date:"g:i:s A" }}</time></span>
-                <span><i class="far fa-user" aria-hidden="true"></i> {% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}Not recorded{% endif %}</span>
-              </div>
-              {% if event.description %}<div class="wf-event-note">{{ event.description }}</div>{% endif %}
-            </div>
-          </article>
-        {% empty %}
-          <div class="receiving-empty"><i class="fas fa-history" aria-hidden="true"></i><p>No recorded events match this filter.</p></div>
-        {% endfor %}
+      <form method="get" class="history-toolbar history-toolbar--activity" aria-label="Filter tracking history by process">
+        {% for key, value in history_return_params %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+        <div class="history-field">
+        <label for="history-search">Search</label>
+        <input class="form-control" id="history-search" type="search" name="q" value="{{ q }}" placeholder="Batch, accession, user or activity">
+        </div>
+        <div class="history-field">
+        <label for="history-module">Module</label>
+        <select class="form-control" id="history-module" name="source">
+          {% for option in source_filters %}<option value="{{ option.value }}" {% if option.value == selected_source %}selected{% endif %}>{% if option.value == "all" %}All modules{% else %}{{ option.label }}{% endif %} ({{ option.count }})</option>{% endfor %}
+        </select>
+        </div>
+        <div class="history-field">
+        <label for="history-activity">Activity</label>
+        <select class="form-control" id="history-activity" name="activity">
+          <option value="">All activities</option>
+          {% for option in activity_options %}<option {% if option == selected_activity %}selected{% endif %}>{{ option }}</option>{% endfor %}
+        </select>
+        </div>
+        {% include "receiving/history_page_size.html" with history_page=event_page %}
+        <div class="history-filter-actions">
+        <button class="btn btn-sm btn-primary" type="submit">Filter</button>
+        {% if q or selected_source != "all" or selected_activity %}<a class="btn btn-sm btn-outline-primary" href="?{{ history_reset_query }}">Reset</a>{% endif %}
+        </div>
+      </form>
+      <div class="table-responsive history-table-scroll" tabindex="0" role="region" aria-label="Batch activity table">
+        <table class="table history-table">
+          <caption class="sr-only">Batch activity, latest to earliest</caption>
+          <thead><tr><th scope="col">Date / time</th><th scope="col">User</th><th scope="col">Module</th><th scope="col">Activity</th><th scope="col">Reference</th><th scope="col">Details</th></tr></thead>
+          <tbody>
+          {% for event in event_page %}
+            <tr>
+              <td><time class="history-timestamp" datetime="{{ event.when|date:'c' }}">{{ event.when|date:"M j, Y" }}<span>{{ event.when|date:"g:i:s A" }}</span></time></td>
+              <td>{% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}Not recorded{% endif %}</td>
+              <td><span class="history-module">{{ event.source }}</span></td><td><strong>{{ event.label }}</strong></td>
+              <td class="wf-mono">{{ reference|default:"—" }}</td><td>{{ event.description|default:"—"|linebreaksbr }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-muted">No recorded events match these filters.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
       </div>
+      {% include "receiving/history_pagination.html" with history_page=event_page history_noun="events" %}
     </section>
   </div>
 </main>

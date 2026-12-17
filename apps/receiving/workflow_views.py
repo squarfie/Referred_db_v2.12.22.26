@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django import forms
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import BooleanField, Case, Count, Exists, F, OuterRef, Q, Value, When
@@ -409,13 +410,24 @@ def workflow_dashboard(request):
     })
 
 
+HISTORY_PAGE_SIZES = ("10", "25", "50")
+
+
+def _history_page_size(request):
+    value = request.GET.get("per_page", "25")
+    return int(value) if value in HISTORY_PAGE_SIZES else 25
+
+
 @login_required
 @receiving_read_required
 def tracking_history_index(request):
     """Read-only directory across all batches, regardless of custody role."""
     query = (request.GET.get("q") or "").strip()[:120]
-    records = BatchCustody.objects.select_related("batch").order_by(
-        "-batch__bat_Date_of_Entry", "-batch_id"
+    receipt_date = "batch__laboratory_accession__laboratory_receiving__receipt__date_received"
+    records = BatchCustody.objects.select_related(
+        "batch__laboratory_accession__laboratory_receiving__receipt"
+    ).order_by(
+        F(receipt_date).desc(nulls_last=True), "-batch__bat_Date_of_Entry", "-batch_id"
     )
     if query:
         records = records.filter(
@@ -424,9 +436,25 @@ def tracking_history_index(request):
             | Q(batch__bat_SiteCode__icontains=query)
             | Q(batch__bat_RefNo__icontains=query)
         )
-    page_obj = Paginator(records, 25).get_page(request.GET.get("page"))
+    date_form = TrackingHistoryDateRange(request.GET or None)
+    if date_form.is_valid():
+        start, end = (date_form.cleaned_data[key] for key in ("received_from", "received_to"))
+        if start:
+            records = records.filter(**{f"{receipt_date}__gte": start})
+        if end:
+            records = records.filter(**{f"{receipt_date}__lte": end})
+        if request.GET.get("download") == "xlsx":
+            if start and end:
+                from .history_export import history_workbook
+                return history_workbook(records, start, end)
+            date_form.add_error(None, "Enter both dates to download an Excel history log.")
+    page_obj = Paginator(records, _history_page_size(request)).get_page(request.GET.get("page"))
+    query_params = request.GET.copy()
+    for key in ("page", "download"):
+        query_params.pop(key, None)
     return render(request, "receiving/tracking_history_index.html", {
-        "page_obj": page_obj, "q": query,
+        "page_obj": page_obj, "q": query, "date_form": date_form,
+        "history_query": query_params.urlencode(),
     })
 
 
@@ -466,14 +494,56 @@ def workflow_detail(request, batch_id):
     ]
     linked_accession = getattr(custody.batch, "laboratory_accession", None)
     receipt = linked_accession.laboratory_receiving.receipt if linked_accession else None
+    query = request.GET.get("q", "").strip()[:120]
+    selected_activity = request.GET.get("activity", "")
+    activity_options = sorted({event["label"] for event in activity})
+    if selected_activity not in activity_options:
+        selected_activity = ""
+    reference = custody.batch.bat_Batch_Code or custody.batch.bat_Batch_Name
+    activity = [
+        event for event in activity
+        if (not selected_activity or event["label"] == selected_activity)
+        and (not query or query.casefold() in " ".join((
+            reference or "", event["label"], event["source"], event["description"] or "",
+            (event["actor"].get_full_name() + " " + event["actor"].get_username()) if event["actor"] else "",
+            receipt.tracking_number if receipt else "",
+        )).casefold())
+    ]
+    page_obj = Paginator(list(reversed(activity)), _history_page_size(request)).get_page(request.GET.get("page"))
+    navigation = request.GET.copy()
+    navigation.pop("page", None)
     return render(request, "receiving/workflow_detail.html", {
         "custody": custody, "activity": activity,
         "source_filters": source_filters, "selected_source": source,
         "total_events": len(all_activity), "receipt": receipt,
+        "event_page": page_obj, "history_query": navigation.urlencode(),
+        "activity_options": activity_options, "selected_activity": selected_activity,
+        "q": query, "reference": reference,
+        "history_export_url": reverse("receiving_tracking_history_index"),
+        "history_reset_query": urlencode({
+            key: value for key, value in navigation.items()
+            if key not in {"q", "activity", "source"}
+        }),
+        "history_return_params": [
+            (key, value) for key, value in navigation.items()
+            if key not in {"q", "activity", "source", "per_page"}
+        ],
         "handoff_return_url": (
             handoff_queue_url(request.GET) if request.GET.get("section") == "handoffs" else ""
         ),
     })
+
+
+class TrackingHistoryDateRange(forms.Form):
+    received_from = forms.DateField(required=False, label="Received from", widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"))
+    received_to = forms.DateField(required=False, label="Received through", widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"))
+
+    def clean(self):
+        values = super().clean()
+        start, end = values.get("received_from"), values.get("received_to")
+        if start and end and start > end:
+            self.add_error("received_to", "Enter a date on or after the start date.")
+        return values
 
 
 

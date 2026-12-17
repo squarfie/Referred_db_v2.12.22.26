@@ -1993,7 +1993,25 @@ document.addEventListener("DOMContentLoaded", function() {
         return valid;
     }
     document.addEventListener('input', function (event) {
-        if (event.target.matches(selector)) validate(event.target);
+        const field = event.target;
+        if (!field.matches(selector)) return;
+        field.value = field.value.trim().toUpperCase();
+        // Permit prefixes while typing NS or SDD, but never on leaving the field.
+        if (!/^(R|I|S|N|NS|SD|SDD)?$/.test(field.value)) {
+            field.value = '';
+            validate(field);
+            alert('Invalid RIS. Enter R, I, S, NS, SDD or leave blank.');
+            return;
+        }
+        validate(field);
+    });
+    document.addEventListener('focusout', function (event) {
+        const field = event.target;
+        if (field.matches(selector) && !validate(field)) {
+            field.value = '';
+            validate(field);
+            alert('Incomplete RIS. Enter R, I, S, NS, SDD or leave blank.');
+        }
     });
     document.addEventListener('submit', function (event) {
         const fields = Array.from(event.target.querySelectorAll(selector));

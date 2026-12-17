@@ -1458,6 +1458,10 @@ def _handle_saved_final_comment_action(request, isolate):
 @role_required(ROLE_ADMIN, ROLE_CHECKER)
 @transaction.atomic
 def edit_final_data(request, id):
+    from apps.home.ris_validation import validate_ris_post
+    invalid_ris = validate_ris_post(request)
+    if invalid_ris is not None:
+        return invalid_ris
 
     isolate = get_object_or_404(Final_Data, pk=id)
     if isolate.f_Batch_id and not can_manage_batch(request.user, isolate.f_Batch_id):

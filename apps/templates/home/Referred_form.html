@@ -1981,4 +1981,30 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
 
+<style>input.ris-invalid { border: 2px solid #b91c1c !important; }</style>
+<script>
+(function () {
+    const selector = 'input[name^="disk_enris_"],input[name^="mic_enris_"],input[name^="retest_disk_enris_"],input[name^="retest_mic_enris_"]';
+    function validate(field) {
+        field.value = field.value.trim().toUpperCase();
+        const valid = /^(R|I|S|NS|SDD)?$/.test(field.value);
+        field.classList.toggle('ris-invalid', !valid);
+        field.setAttribute('aria-invalid', String(!valid));
+        return valid;
+    }
+    document.addEventListener('input', function (event) {
+        if (event.target.matches(selector)) validate(event.target);
+    });
+    document.addEventListener('submit', function (event) {
+        const fields = Array.from(event.target.querySelectorAll(selector));
+        const invalid = fields.filter(field => !validate(field));
+        if (invalid.length) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            alert('Invalid RIS: ' + invalid[0].name + '. Enter R, I, S, NS, SDD or leave blank.');
+            invalid[0].focus();
+        }
+    }, true);
+})();
+</script>
 {% endblock javascripts %}

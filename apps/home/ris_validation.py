@@ -1,3 +1,5 @@
+import re
+
 from django.http import HttpResponseBadRequest
 from django.utils.html import format_html
 
@@ -11,6 +13,19 @@ def validate_ris_post(request):
     data = request.POST.copy()
     for key, values in data.lists():
         if not key.startswith(RIS_PREFIXES):
+            name = key.removeprefix("retest_")
+            pattern = None
+            if name.startswith("disk_"):
+                pattern = r"[0-9]+"
+            elif name.startswith("mic_") and not name.startswith("mic_operand_"):
+                pattern = r"(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+            if pattern is not None:
+                normalized = [value.strip() for value in values]
+                if any(value and not re.fullmatch(pattern, value) for value in normalized):
+                    return HttpResponseBadRequest(format_html(
+                        "Invalid numeric test result in {}. Enter a number or leave blank.", key
+                    ))
+                data.setlist(key, normalized)
             continue
         normalized = [value.strip().upper() for value in values]
         if any(value not in VALID_RIS for value in normalized):

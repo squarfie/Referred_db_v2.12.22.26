@@ -5917,6 +5917,7 @@ def generate_batch_pdf_panel_old(request, id):
             _pdf_has_long_recommendation(getattr(isolate, "ars_reco", ""))
             for isolate in page_isolates
         )
+        roomy_page = not any(str(getattr(isolate, "ars_reco", "") or "").strip() for isolate in page_isolates)
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)
@@ -6049,6 +6050,7 @@ def generate_batch_pdf_panel_old(request, id):
                 "site_uses_plus_layout": site_uses_plus_layout,
                 "ars_uses_plus_layout": ars_uses_plus_layout,
                 "compact_page": compact_page,
+                "roomy_page": roomy_page,
             })
 
         pages_data.append(page_entries)
@@ -6137,6 +6139,7 @@ def generate_batch_pdf_panel_gram_pos(request, id):
             _pdf_has_long_recommendation(getattr(isolate, "ars_reco", ""))
             for isolate in page_isolates
         )
+        roomy_page = not any(str(getattr(isolate, "ars_reco", "") or "").strip() for isolate in page_isolates)
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)
@@ -6263,6 +6266,7 @@ def generate_batch_pdf_panel_gram_pos(request, id):
                 "grouped_rows": grouped_rows,
                 "grouped_ars_rows": grouped_ars_rows,
                 "compact_page": compact_page,
+                "roomy_page": roomy_page,
             })
 
         pages_data.append(page_entries)

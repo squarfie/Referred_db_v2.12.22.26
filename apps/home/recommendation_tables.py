@@ -42,7 +42,7 @@ def recommendation_item_count(value):
 
 
 def pdf_page_needs_compact(values):
-    return sum(pdf_recommendation_row_count(value) for value in values) > 6
+    return sum(pdf_recommendation_row_count(value) for value in values) > 4
 
 
 def pdf_recommendation_row_count(value):
@@ -67,7 +67,7 @@ def pdf_recommendation_row_count(value):
 
 
 def pdf_has_long_recommendation(value):
-    return pdf_recommendation_row_count(value) > 6
+    return pdf_recommendation_row_count(value) > 4
 
 
 def render_recommendation_table(rows):

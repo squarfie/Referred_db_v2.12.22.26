@@ -2144,7 +2144,7 @@ def generate_final_batch_pdf_panel_old(request, id):
         compact_page = pdf_page_needs_compact(
             getattr(isolate, "f_ars_reco", "") for isolate in page_isolates
         )
-        roomy_page = not any(str(getattr(isolate, "f_ars_reco", "") or "").strip() for isolate in page_isolates)
+        roomy_page = not compact_page
 
         for isolate in page_isolates:
             _blank_no_organism_report_fields(isolate)

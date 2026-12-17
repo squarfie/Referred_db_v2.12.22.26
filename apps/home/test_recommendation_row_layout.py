@@ -36,8 +36,8 @@ class RecommendationRowLayoutTests(SimpleTestCase):
     def test_blank_recommendation(self):
         self.assertEqual(pdf_recommendation_row_count(""), 0)
 
-    def test_combined_four_rows_normal_five_compact(self):
-        for first in range(5):
-            self.assertFalse(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (4 - first))]))
+    def test_combined_five_rows_normal_six_compact(self):
         for first in range(6):
-            self.assertTrue(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (5 - first))]))
+            self.assertFalse(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (5 - first))]))
+        for first in range(7):
+            self.assertTrue(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (6 - first))]))

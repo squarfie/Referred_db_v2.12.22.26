@@ -2810,6 +2810,10 @@ def ajax_filter_antibiotics(request):
 @login_required(login_url="login")
 @transaction.atomic
 def raw_data(request, id):
+    from apps.home.ris_validation import validate_ris_post
+    invalid_ris = validate_ris_post(request)
+    if invalid_ris is not None:
+        return invalid_ris
 
    # Fetch the isolate
     isolates = get_object_or_404(Referred_Data, pk=id)
@@ -4393,6 +4397,10 @@ def _flag_final_copy_after_raw_edit(isolate, editor, changed_fields, *, previous
 @role_required(ROLE_ADMIN, ROLE_CHECKER, ROLE_ENCODER)
 @transaction.atomic
 def edit_data(request, id):
+    from apps.home.ris_validation import validate_ris_post
+    invalid_ris = validate_ris_post(request)
+    if invalid_ris is not None:
+        return invalid_ris
 
     # fetch the isolate
     isolates = get_object_or_404(Referred_Data, pk=id)

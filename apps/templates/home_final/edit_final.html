@@ -2708,7 +2708,7 @@ window.resetOrganismSection = function (retest = false) {
             dialog.querySelector('h4').textContent = 'Invalid MIC Operand';
             const paragraphs = dialog.querySelectorAll('p');
             paragraphs[0].textContent = 'Please enter a valid MIC operand.';
-            paragraphs[1].textContent = '<, >, =, <=, >=';
+            paragraphs[1].textContent = '<, >, <=, >=';
             paragraphs[2].textContent = 'Blank operands are also allowed.';
         } else if (numeric) {
             dialog.querySelector('h4').textContent = 'Invalid Test Result';
@@ -2743,7 +2743,7 @@ window.resetOrganismSection = function (retest = false) {
         const kind = numericKind(field);
         if (!kind || !field.value.trim()) return true;
         const value = field.value.trim();
-        if (kind === 'operand') return /^(?:[<>]=?|=)$/.test(value);
+        if (kind === 'operand') return /^[<>]=?$/.test(value);
         return kind === 'disk' ? /^[0-9]+$/.test(value) :
             (partial ? /^[0-9]*\.?[0-9]*$/ : /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/).test(value);
     }

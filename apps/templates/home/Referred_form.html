@@ -1992,7 +1992,13 @@ document.addEventListener("DOMContentLoaded", function() {
         dialog.setAttribute('aria-labelledby', 'ris-warning-title');
         dialog.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(420px,90vw);border:0;border-radius:12px;padding:28px;text-align:center;box-shadow:0 12px 40px #0004;color:#243746;';
         dialog.innerHTML = '<div style="font-size:32px;color:#b7791f" aria-hidden="true">&#9888;</div><h4 id="ris-warning-title">Invalid Interpretation</h4><p>Please enter a valid RIS interpretation.</p><p><strong>R, I, S, NS, SDD</strong></p><p>Blank interpretations are also allowed.</p><button type="button" class="btn btn-primary" autofocus>OK</button>';
-        if (numeric) {
+        if (numeric === 'operand') {
+            dialog.querySelector('h4').textContent = 'Invalid MIC Operand';
+            const paragraphs = dialog.querySelectorAll('p');
+            paragraphs[0].textContent = 'Please enter a valid MIC operand.';
+            paragraphs[1].textContent = '<, >, =, <=, >=';
+            paragraphs[2].textContent = 'Blank operands are also allowed.';
+        } else if (numeric) {
             dialog.querySelector('h4').textContent = 'Invalid Test Result';
             const paragraphs = dialog.querySelectorAll('p');
             paragraphs[0].textContent = 'Please enter a numeric test result.';
@@ -2016,6 +2022,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     function numericKind(field) {
         const name = field.name || '';
+        if (/^(?:retest_)?mic_operand_.+/.test(name)) return 'operand';
         if (/^(?:retest_)?disk_(?!enris_).+/.test(name)) return 'disk';
         if (/^(?:retest_)?mic_(?!enris_|operand_).+/.test(name)) return 'mic';
         return '';
@@ -2024,6 +2031,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const kind = numericKind(field);
         if (!kind || !field.value.trim()) return true;
         const value = field.value.trim();
+        if (kind === 'operand') return /^(?:[<>]=?|=)$/.test(value);
         return kind === 'disk' ? /^[0-9]+$/.test(value) :
             (partial ? /^[0-9]*\.?[0-9]*$/ : /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/).test(value);
     }

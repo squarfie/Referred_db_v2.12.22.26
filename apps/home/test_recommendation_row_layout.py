@@ -6,8 +6,8 @@ from apps.home.recommendation_tables import (
 
 
 class RecommendationRowLayoutTests(SimpleTestCase):
-    def test_three_rows_per_isolate_remain_normal(self):
-        self.assertFalse(pdf_page_needs_compact(["a\nb\nc", "d\ne\nf"]))
+    def test_three_rows_per_isolate_trigger_compact(self):
+        self.assertTrue(pdf_page_needs_compact(["a\nb\nc", "d\ne\nf"]))
 
     def test_four_rows_in_either_isolate_remain_normal(self):
         for values in (["a\nb\nc\nd", ""], ["", "a\nb\nc\nd"]):
@@ -36,8 +36,8 @@ class RecommendationRowLayoutTests(SimpleTestCase):
     def test_blank_recommendation(self):
         self.assertEqual(pdf_recommendation_row_count(""), 0)
 
-    def test_combined_six_rows_normal_seven_compact(self):
-        for first in range(7):
-            self.assertFalse(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (6 - first))]))
-        for first in range(8):
-            self.assertTrue(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (7 - first))]))
+    def test_combined_four_rows_normal_five_compact(self):
+        for first in range(5):
+            self.assertFalse(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (4 - first))]))
+        for first in range(6):
+            self.assertTrue(pdf_page_needs_compact(["\n".join(["a"] * first), "\n".join(["b"] * (5 - first))]))

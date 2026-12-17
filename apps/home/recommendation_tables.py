@@ -39,24 +39,23 @@ def recommendation_item_count(value):
 
 
 def pdf_page_needs_compact(values):
-    values = list(values)
-    return any(pdf_has_long_recommendation(value) for value in values) or (
-        any(split_recommendation(value)[1] for value in values)
-        or (len(values) == 2 and all(recommendation_item_count(value) > 3 for value in values))
-    )
+    return any(pdf_recommendation_row_count(value) > 3 for value in values)
 
 
-def pdf_has_long_recommendation(value):
+def pdf_recommendation_row_count(value):
     text, rows = split_recommendation(value)
     text = re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
     lines = re.split(r"[\r\n]+|(?=\b\d+[.)]\s+)", text)
-    # Estimate wrapped lines rather than treating every short recommendation
-    # as a reason to compress the entire page.
+    # Estimate wrapped narrative lines; include the table header.
     estimated_lines = sum(
         max(1, (len(line.strip()) + 149) // 150)
         for line in lines if line.strip()
     )
-    return estimated_lines + len(rows) > 8
+    return estimated_lines + len(rows)
+
+
+def pdf_has_long_recommendation(value):
+    return pdf_recommendation_row_count(value) > 3
 
 
 def render_recommendation_table(rows):

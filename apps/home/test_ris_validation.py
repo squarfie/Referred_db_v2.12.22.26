@@ -22,3 +22,18 @@ class RISValidationTests(SimpleTestCase):
     def test_duplicate_invalid_value_rejected(self):
         request = RequestFactory().post("/", {"mic_enris_AMK": ["O", "S"]})
         self.assertEqual(validate_ris_post(request).status_code, 400)
+
+    def test_numeric_results(self):
+        for prefix in ("disk_", "mic_", "retest_disk_", "retest_mic_"):
+            for value in ("", "0", "25"):
+                request = RequestFactory().post("/", {prefix + "AMK": value})
+                self.assertIsNone(validate_ris_post(request))
+            for value in ("O", "NaN", "1e3", "-1", "1.2.3"):
+                request = RequestFactory().post("/", {prefix + "AMK": value})
+                self.assertEqual(validate_ris_post(request).status_code, 400)
+
+    def test_mic_decimal_and_separate_operand(self):
+        request = RequestFactory().post("/", {"mic_AMK": "0.25", "mic_operand_AMK": "<="})
+        self.assertIsNone(validate_ris_post(request))
+        request = RequestFactory().post("/", {"disk_AMK": "0.25"})
+        self.assertEqual(validate_ris_post(request).status_code, 400)

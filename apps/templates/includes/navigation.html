@@ -153,33 +153,35 @@
       </ul>
       <ul class="navbar-nav align-items-center  ml-auto ml-md-0 ">
         <li class="nav-item dropdown">
-          <a class="nav-link pr-0" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <div class="media align-items-center">
-              <span class="avatar avatar-sm rounded-circle">
-                <img alt="Image placeholder" src="/static/assets/img/theme/Bacteria2.gif">
-              </span>
-              <div class="media-body  ml-2  d-none d-lg-block">
-                <span class="mb-0 text-sm  font-weight-bold">
-                  {{ request.user.username }}
+          <details class="account-menu">
+            <summary class="nav-link pr-0" aria-label="Account menu" style="list-style: none; cursor: pointer;">
+              <div class="media align-items-center">
+                <span class="avatar avatar-sm rounded-circle">
+                  <img alt="Image placeholder" src="/static/assets/img/theme/Bacteria2.gif">
                 </span>
+                <div class="media-body  ml-2  d-none d-lg-block">
+                  <span class="mb-0 text-sm  font-weight-bold">
+                    {{ request.user.username }}
+                  </span>
+                </div>
               </div>
+            </summary>
+            <div class="dropdown-menu dropdown-menu-right show">
+              <div class="dropdown-header noti-title">
+                <h6 class="text-overflow m-0">Welcome ! &nbsp; {{request.user.username}} </h6>
+              </div>
+              <br>
+              <a class="dropdown-item" href="{% url 'register' %}">
+                <i class="ni ni-circle-08 text-primary"></i>
+                <span>Register</span>
+              </a>
+               <div class="dropdown-divider"></div>
+              <a href="{% url 'logout' %}" class="dropdown-item">
+                <i class="ni ni-curved-next text-primary"></i>
+                <span>Logout</span>
+              </a>
             </div>
-          </a>
-          <div class="dropdown-menu  dropdown-menu-right ">
-            <div class="dropdown-header noti-title">
-              <h6 class="text-overflow m-0">Welcome ! &nbsp; {{request.user.username}} </h6>
-            </div>
-            <br>
-            <a class="dropdown-item" href="{% url 'register' %}">
-              <i class="ni ni-circle-08 text-primary"></i>
-              <span>Register</span>
-            </a>
-             <div class="dropdown-divider"></div>
-            <a href="{% url 'logout' %}" class="dropdown-item">
-              <i class="ni ni-curved-next text-primary"></i>
-              <span>Logout</span>
-            </a>
-          </div>
+          </details>
         </li>
       </ul>
     </div>
@@ -187,6 +189,21 @@
 </nav>
 
 <script>
+  const accountMenu = document.querySelector('.arsp-navbar-top .account-menu');
+  if (accountMenu) {
+    document.addEventListener('click', function(event) {
+      if (accountMenu.open && !accountMenu.contains(event.target)) {
+        accountMenu.open = false;
+      }
+    });
+    accountMenu.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && accountMenu.open) {
+        accountMenu.open = false;
+        accountMenu.querySelector('summary').focus();
+      }
+    });
+  }
+
   setTimeout(function() {
     let alerts = document.querySelectorAll(".global-message-alert");
     alerts.forEach(function(alert) {

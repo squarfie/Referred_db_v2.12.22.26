@@ -468,6 +468,33 @@ def get_clinic_code(request):
 @role_required(ROLE_ADMIN, ROLE_CHECKER)
 def settings_page(request):
     active_tab = request.GET.get("tab", "")
+    edit_referral_id = request.GET.get("edit_referral")
+    edit_referral = None
+    referral_form = ref_criteriaForm(prefix="referral")
+    if active_tab == "ref_criteria":
+        if edit_referral_id:
+            edit_referral = get_object_or_404(Referral_Criteria, pk=edit_referral_id)
+        referral_form = ref_criteriaForm(
+            request.POST if request.method == "POST" else None,
+            instance=edit_referral,
+            prefix="referral",
+        )
+        if request.method == "POST" and referral_form.is_valid():
+            with transaction.atomic():
+                referral_form.save()
+            messages.success(request, "Referral criterion saved.")
+            return redirect(reverse("settings_page") + "?tab=ref_criteria")
+    referral_query = request.GET.get("referral_q", "").strip()[:120]
+    referral_records = Referral_Criteria.objects.select_related("organism").order_by(
+        "Ref_Org_Code", "category", "Ref_Crit_Code", "pk"
+    )
+    if referral_query:
+        referral_records = referral_records.filter(
+            Q(Ref_Org_Code__icontains=referral_query) | Q(Ref_Org_Name__icontains=referral_query)
+            | Q(Ref_Crit_Code__icontains=referral_query) | Q(report_label__icontains=referral_query)
+            | Q(project__icontains=referral_query)
+        )
+    referral_page = Paginator(referral_records, 25).get_page(request.GET.get("referral_page"))
     edit_tat_config_id = request.GET.get("edit_tat_config") or request.GET.get("edit")
     edit_concordance_rule_id = request.GET.get("edit_concordance_rule")
     edit_non_working_id = request.GET.get("edit_non_working")
@@ -597,7 +624,10 @@ def settings_page(request):
         "phenotype_post_upload": Pheno_post_upForm(),
         "reco_desc_form": Recco_item_Form(),
         "reco_desc_upload": Reco_item_upForm(),
-        "ref_criteria_form": ref_criteriaForm(),
+        "ref_criteria_form": referral_form,
+        "edit_referral": edit_referral,
+        "referral_page": referral_page,
+        "referral_query": referral_query,
         "tat_config_form": tat_config_form,
         "tat_overall_form": TATOverallSettingForm(instance=tat_overall_setting),
         "edit_tat_config": edit_tat_config,

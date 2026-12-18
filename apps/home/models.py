@@ -1224,18 +1224,51 @@ class NonWorkingDay(models.Model):
         return f"{self.date} - {self.description}"
 
 class Referral_Criteria(models.Model):
+    CATEGORIES = [
+        ("structured", "Structured survey"), ("emerging", "Emerging resistance"),
+        ("serotyping", "Serotyping and sequencing"), ("project", "Project / special surveillance"),
+        ("other", "Other referral criteria"),
+    ]
+    MATCH_TYPES = [
+        ("all", "Refer all"), ("pan", "Pan susceptible"), ("amr", "With AMR"),
+        ("ast", "Antibiotic result"), ("phenotype", "Phenotype"), ("manual", "Other / manual classification"),
+    ]
     Ref_Crit_Code = models.CharField(max_length=100, blank=True, null=True)
     Ref_Crit_Description = models.TextField(blank=True, null=True)
     Ref_Org_Code = models.CharField(max_length=100, blank=True, null=True)
     Ref_Org_Name = models.CharField(max_length=255, blank=True, null=True)
     Ref_days = models.IntegerField(blank=True, null=True)
     Ref_age = models.IntegerField(blank=True, null=True)
+    age_unit = models.CharField(max_length=6, choices=[("days", "Days"), ("months", "Months"), ("years", "Years")], default="years")
+    organism = models.ForeignKey(Organism_List, on_delete=models.PROTECT, null=True, blank=True)
+    category = models.CharField(max_length=20, choices=CATEGORIES, default="other")
+    report_label = models.CharField(max_length=100, blank=True)
+    project = models.CharField(max_length=100, blank=True)
+    match_type = models.CharField(max_length=20, choices=MATCH_TYPES, default="manual")
+    specimens = models.ManyToManyField(SpecimenTypeModel, blank=True)
+    specimen_requirements = models.TextField(blank=True)
+    phenotype_pre = models.ManyToManyField(Phenotype_Pre, blank=True)
+    phenotype_post = models.ManyToManyField(Phenotype_Post, blank=True)
+    antibiotics = models.ManyToManyField(Antibiotic_List, blank=True)
+    interpretation = models.CharField(max_length=10, blank=True, choices=[
+        ("R", "Resistant"), ("I_R", "Intermediate or resistant"), ("NS", "Non-susceptible"),
+        ("S", "Susceptible"), ("SDD_R", "SDD or resistant"),
+    ])
+    antibiotic_match = models.CharField(max_length=3, choices=[("any", "Any selected antibiotic"), ("all", "All selected antibiotics")], default="any")
+    mic_above = models.DecimalField(max_digits=9, decimal_places=3, null=True, blank=True)
+    annual_quota = models.PositiveIntegerField(null=True, blank=True)
+    effective_from = models.DateField(null=True, blank=True)
+    effective_to = models.DateField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
 
     class Meta:
         db_table = "Referral_Criteria"
+        constraints = [
+            models.UniqueConstraint(fields=["organism", "Ref_Crit_Code"], name="unique_referral_criterion_organism"),
+        ]
     
     def __str__(self):
-        return f"{self.Ref_Crit_Code}" or ""
+        return self.Ref_Crit_Code or self.report_label or ""
 
 class Upload_Referral_Criteria(models.Model):
     File_uploadRefCrit = models.FileField(upload_to='uploads/referral_criteria/', null=True, blank=True)

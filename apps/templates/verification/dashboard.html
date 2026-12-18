@@ -19,7 +19,7 @@
   .board-title-wrap { min-width: 220px; }
   .board-title { color: #174f82; font-weight: 900; font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
   .board-subtitle { color: #718096; display: block; font-size: .72rem; font-weight: 700; margin-top: .18rem; }
-  .board-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; }
+  .verification-board .board-filter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; flex: 0 1 46rem; width: 100%; max-width: 46rem; min-width: 0; margin: 0; }
   .verification-control-field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
   .verification-control-field label { margin: 0; color: #24466f; font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
   .verification-field-search { flex: 1 1 300px; min-width: 260px; }
@@ -74,6 +74,7 @@
   .pagination .page-item.disabled .page-link { color: #c5cdd8; background: #f8f9fc; border-color: #e3e6f0; transform: none; }
   .pagination .page-item.active .page-link { background: #1e5a96; border-color: #1e5a96; color: white; }
   @media (max-width: 980px) { .verification-shell { padding: .85rem; } .case-table { min-width: 920px; } .case-actions { justify-content: flex-start; } .board-filter { width: 100%; justify-content: flex-start; } .verification-control-field { flex: 1 1 100%; } }
+  @media (max-width: 575px) { .verification-board .board-filter { grid-template-columns: minmax(0, 1fr); } }
 </style>
 {% endblock stylesheets %}
 
@@ -85,17 +86,16 @@
       <div class="board-title-wrap">
         <h2 class="board-title"><i class="fas fa-clipboard-check"></i>{{ active_tab_label }}</h2>
         <span class="board-subtitle">Verification workflow for verifier, lab manager, and head review.</span>
-        <a class="btn btn-sm btn-outline-info mt-2" href="{% url 'receiving_workflow_dashboard' %}?tab=received"><i class="fas fa-paper-plane mr-1"></i>Endorse</a>
       </div>
       <form method="get" class="board-filter">
         <input type="hidden" name="tab" value="{{ active_tab }}">
         <div class="verification-control-field verification-field-search">
-          <label>Search</label>
-          <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Batch, site, accession">
+          <label for="verification-search">Search</label>
+          <input type="text" id="verification-search" name="q" value="{{ query }}" class="form-control" placeholder="Batch, site, accession">
         </div>
         <div class="verification-control-field verification-field-status">
-          <label>Status</label>
-          <select name="status" class="form-control">
+          <label for="verification-status">Status</label>
+          <select id="verification-status" name="status" class="form-control">
             <option value="">All statuses</option>
             {% for value, label in status_choices %}
               <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
@@ -103,7 +103,6 @@
           </select>
         </div>
         <div class="verification-control-field verification-field-buttons">
-          <label>&nbsp;</label>
           <div class="d-flex" style="gap:.45rem;">
             <button type="submit" class="btn btn-primary"><i class="fas fa-search mr-1"></i>Filter</button>
             <a href="{% url 'verification_dashboard' %}" class="btn btn-secondary"><i class="fas fa-sync-alt mr-1"></i>Reset</a>

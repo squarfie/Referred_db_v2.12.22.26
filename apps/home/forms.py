@@ -1646,19 +1646,94 @@ class NonWorkingDayForm(RequiredAttrsModelForm):
         }
 
 
-class ref_criteriaForm(RequiredAttrsModelForm):
+class ref_criteriaForm(forms.ModelForm):
     class Meta:
         model = Referral_Criteria
-        fields = '__all__'
+        fields = [
+            "organism", "Ref_Crit_Code", "report_label", "category", "project",
+            "match_type", "annual_quota", "effective_from", "effective_to",
+            "specimens", "specimen_requirements", "Ref_days", "Ref_age", "age_unit",
+            "phenotype_pre", "phenotype_post", "antibiotics", "interpretation",
+            "antibiotic_match", "mic_above", "Ref_Crit_Description", "is_active",
+        ]
+        labels = {
+            "Ref_Crit_Code": "Criterion code", "report_label": "Summary row label",
+            "Ref_Crit_Description": "Guideline / notes", "Ref_days": "Maximum specimen age (days)",
+            "Ref_age": "Maximum patient age", "mic_above": "MIC greater than (µg/mL)",
+            "is_active": "Available for tagging", "annual_quota": "First N isolates per site per year",
+        }
+        help_texts = {
+            "specimen_requirements": "Growth, colony count, source and other restrictions.",
+            "annual_quota": "Leave blank for unlimited referrals.",
+            "specimens": "Leave empty for any specimen type. Hold Ctrl to select multiple.",
+            "antibiotics": "Select catalog test codes. Hold Ctrl to select multiple.",
+        }
         widgets = {
-            'Criteria': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter referral criteria'}),
+            "effective_from": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "effective_to": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "Ref_Crit_Description": forms.Textarea(attrs={"rows": 3}),
+            "specimen_requirements": forms.Textarea(attrs={"rows": 2}),
         }
 
-    def clean_Criteria(self):
-        value = (self.cleaned_data.get("Criteria") or "").strip()
-        if duplicate_exists(Referral_Criteria, "Criteria", value, self.instance):
-            raise forms.ValidationError("Referral criteria already exists.")
-        return value
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if name != "is_active":
+                field.widget.attrs["class"] = "form-control"
+        for name in ("organism", "Ref_Crit_Code", "report_label"):
+            self.fields[name].required = True
+        self.fields["organism"].queryset = Organism_List.objects.order_by("Whonet_Org_Code")
+        self.fields["organism"].label_from_instance = lambda obj: f"{obj.Whonet_Org_Code.upper()} — {obj.Organism}"
+        self.fields["specimens"].queryset = SpecimenTypeModel.objects.order_by("Specimen_name")
+        self.fields["specimens"].label_from_instance = lambda obj: f"{obj.Specimen_code} — {obj.Specimen_name}"
+        self.fields["antibiotics"].queryset = Antibiotic_List.objects.order_by("Antibiotic", "Whonet_Abx")
+        self.fields["antibiotics"].label_from_instance = lambda obj: f"{obj.Whonet_Abx} — {obj.Antibiotic}"
+        self.fields["phenotype_pre"].queryset = Phenotype_Pre.objects.order_by("Pre_Phenotypes")
+        self.fields["phenotype_post"].queryset = Phenotype_Post.objects.order_by("Post_Phenotypes")
+        for name in ("specimens", "antibiotics", "phenotype_pre", "phenotype_post"):
+            self.fields[name].widget.attrs["size"] = 5
+        if self.instance.pk and not self.instance.organism_id and self.instance.Ref_Org_Code:
+            self.initial["organism"] = Organism_List.objects.filter(
+                Whonet_Org_Code__iexact=self.instance.Ref_Org_Code
+            ).first()
+
+    def clean(self):
+        cleaned = super().clean()
+        organism = cleaned.get("organism")
+        code = (cleaned.get("Ref_Crit_Code") or "").strip().upper()
+        cleaned["Ref_Crit_Code"] = code
+        if organism and code and Referral_Criteria.objects.filter(
+            Q(organism=organism) | Q(organism__isnull=True, Ref_Org_Code__iexact=organism.Whonet_Org_Code),
+            Ref_Crit_Code__iexact=code,
+        ).exclude(pk=self.instance.pk).exists():
+            self.add_error("Ref_Crit_Code", "This criterion code already exists for this organism.")
+        start, end = cleaned.get("effective_from"), cleaned.get("effective_to")
+        if start and end and end < start:
+            self.add_error("effective_to", "End date must follow the start date.")
+        for name in ("Ref_days", "Ref_age", "mic_above"):
+            if cleaned.get(name) is not None and cleaned[name] < 0:
+                self.add_error(name, "Enter zero or a positive value.")
+        if cleaned.get("annual_quota") == 0:
+            self.add_error("annual_quota", "Enter a positive quota or leave it blank.")
+        if cleaned.get("match_type") == "ast":
+            if not cleaned.get("antibiotics"):
+                self.add_error("antibiotics", "Select at least one antibiotic.")
+            if not cleaned.get("interpretation") and cleaned.get("mic_above") is None:
+                self.add_error("interpretation", "Select an interpretation or enter a MIC threshold.")
+        if cleaned.get("match_type") == "phenotype" and not (cleaned.get("phenotype_pre") or cleaned.get("phenotype_post")):
+            self.add_error("phenotype_pre", "Select a pre- or post-identification phenotype.")
+        if cleaned.get("category") == "project" and not cleaned.get("project"):
+            self.add_error("project", "Enter the project name.")
+        return cleaned
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.Ref_Org_Code = instance.organism.Whonet_Org_Code
+        instance.Ref_Org_Name = instance.organism.Organism
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
 
 class ref_organismForm(RequiredAttrsModelForm):
     class Meta:

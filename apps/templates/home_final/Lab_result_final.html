@@ -1237,11 +1237,11 @@ table.report-table td.patient-cell .lab-box span {
         {% include "includes/lab_report_signature_space.html" %}
 
                 <tr class="signature-row">
-                    <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                    <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                         <strong>Date:</strong>
                     </td>
 
-                    <td colspan="5" style="border-left:0; border-right:0; border-top:0;">
+                    <td colspan="5" style="border-left:0; border-right:0; border-top:0; font-size:10px; white-space:nowrap;">
                         {% if batch.bat_Date_Accomplished %}
                             {{ batch.bat_Date_Accomplished|date:"d-M-Y" }}
                         {% elif isolate.f_Date_Accomplished_ARSP %}
@@ -1249,29 +1249,29 @@ table.report-table td.patient-cell .lab-box span {
                         {% endif %}
                     </td>
 
-                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                         <strong>Encoded by:</strong>
                     </td>
 
-                    <td colspan="5" style="border-left:0; border-right:0; border-top:0; font-size:11px; text-align:center;">
+                    <td colspan="5" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center;">
                         {% clean_firstof batch.bat_Encoder isolate.f_arsp_Encoder as encoder_name %}
                         {{ encoder_name|with_staff_credentials|professional_caps }}
                     </td>
 
-                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                         <strong>Checked by:</strong>
                     </td>
 
-                    <td colspan="6" style="border-left:0; border-right:0; border-top:0; font-size:11px; text-align:center;">
+                    <td colspan="6" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center;">
                         {% clean_firstof batch.bat_Checker isolate.f_arsp_Checker as checker_name %}
                         {{ checker_name|with_staff_credentials|professional_caps }}
                     </td>
 
-                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                         <strong>Verified by:</strong>
                     </td>
 
-                    <td colspan="10" style="border-left:0; border-right:0; border-top:0; font-size:11px; text-align:center;">
+                    <td colspan="10" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center;">
                         {% clean_firstof batch.bat_Verifier isolate.f_arsp_Verifier as verifier_name %}
                         {% clean_firstof batch.bat_LabManager isolate.f_arsp_LabManager as lab_manager_name %}
                         {% if verifier_name and lab_manager_name %}
@@ -1283,11 +1283,11 @@ table.report-table td.patient-cell .lab-box span {
                         {% endif %}
                     </td>
 
-                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                    <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                         <strong>Noted by:</strong>
                     </td>
 
-                    <td colspan="7" style="border-left:0; border-right:0; border-top:0; font-size:11px; text-align:center;">
+                    <td colspan="7" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center;">
                         {% clean_firstof batch.bat_Head isolate.f_arsp_Head as head_name %}
                         {{ head_name|with_staff_credentials|professional_caps }}
                     </td>
@@ -1296,7 +1296,9 @@ table.report-table td.patient-cell .lab-box span {
                         <td colspan="2" style="border:none;"></td>
                         <td colspan="4" style="border:none;"></td>
 
-                    <td colspan="8" style="border:none; font-size:8.5px;">
+                    <td colspan="2" style="border:none;"></td>
+
+                    <td colspan="5" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                         {% clean_firstof batch.bat_Enc_Lic isolate.f_arsp_Enc_Lic encoder_name|staff_license as enc_lic %}
                         {% if enc_lic %}
                            License No.: {{ enc_lic|default:"&nbsp;" }}
@@ -1305,7 +1307,8 @@ table.report-table td.patient-cell .lab-box span {
                         {% endif %}
                     </td>
 
-                    <td colspan="8" style="border:none; font-size:8.5px;">
+                    <td colspan="2" style="border:none;"></td>
+                    <td colspan="6" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                         {% clean_firstof isolate.f_arsp_Chec_Lic batch.bat_Chec_Lic checker_name|staff_license as chec_lic %}
                             {% if chec_lic %}
                                License No.: {{ chec_lic|default:"&nbsp;" }}
@@ -1316,7 +1319,8 @@ table.report-table td.patient-cell .lab-box span {
                     </td>
 
 
-                    <td colspan="11" style="border:none; font-size:8.5px;">
+                    <td colspan="2" style="border:none;"></td>
+                    <td colspan="10" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                         {% clean_firstof isolate.f_arsp_Ver_Lic batch.bat_Ver_Lic verifier_name|staff_license as ver_lic %}
                         {% clean_firstof isolate.f_arsp_Lab_Lic batch.bat_Lab_Lic lab_manager_name|staff_license as lab_lic %}
 
@@ -1331,8 +1335,8 @@ table.report-table td.patient-cell .lab-box span {
                         {% endif %}
                     </td>
 
-                    <td colspan="2" style="border:none; font-size:8.5px;"></td>
-                    <td colspan="7" style="border:none; font-size:8.5px;">
+                    <td colspan="2" style="border:none; font-size:9px;"></td>
+                    <td colspan="7" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                         {% clean_firstof batch.bat_Head_Lic isolate.f_arsp_Head_Lic head_name|staff_license as head_lic %}
                         {% if head_lic %}
                            License No.: {{ head_lic|default:"&nbsp;" }}
@@ -1340,7 +1344,7 @@ table.report-table td.patient-cell .lab-box span {
                            &nbsp;
                         {% endif %}
                     </td>
-                </tr>
+</tr>
 
 
         {% include "includes/lab_report_footer.html" %}

@@ -19,7 +19,7 @@
 /* Base */
 html, body { margin: 0; padding: 0; font-family: Helvetica, Arial, sans-serif; font-size: 7pt; }
 table { width: 100%; border-collapse: collapse; margin: 0; padding: 0; }
-th, td { border: 0.45pt solid black; font-size: 7pt; line-height: 8pt; padding: 0; text-align: center; vertical-align: middle; }
+th, td { border: 0.45pt solid black; font-size: 10px; line-height: 8pt; padding: 0; text-align: center; vertical-align: middle; }
 p { margin: 0; padding: 0; }
 .page-break { page-break-before: always; }
 
@@ -30,21 +30,25 @@ p { margin: 0; padding: 0; }
 .report-title-gap { height: 2pt; font-size: 2pt; line-height: 2pt; }
 
 /* Patient and identification */
-.organism-name { font-size: 7pt; line-height: 8pt; font-weight: bold; font-style: italic; white-space: normal; }
+.organism-name { font-size: 11px; line-height: 8pt; font-weight: bold; font-style: italic; white-space: normal; }
 .identification-pre { padding-top: 3pt; vertical-align: top; }
-.patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 7.5pt; line-height: 8pt; }
+.patient-name-table, .patient-name-table td { border: none; text-align: left; vertical-align: top; font-size: 12px; line-height: 8pt; }
 .patient-seq { font-weight: bold; }
-.patient-info-box { text-align: left; font-size: 7pt; line-height: 8pt; padding: 0 1pt; }
-.lab-box { text-align: center; font-size: 7pt; line-height: 8pt; }
+.patient-info-box { text-align: left; font-size: 11px; line-height: 1.5; padding: 2px 1pt 0 4px; }
+.patient-info-box strong { font-size: 10px; }
+.compact-pdf-page .patient-info-box { padding-top: 0.5px; line-height: 1.18; }
+.compact-pdf-page .patient-info-box strong { line-height: 1.18; }
+.lab-box { text-align: center; font-size: 11px; line-height: 8pt; }
+.compact-pdf-page .lab-box { font-size: 9.4px; }
 .gray, .gray-background { background: #e4dede; font-weight: bold; }
 
 /* Antibiotic grid: adjust these three sections independently. */
 .report-table { table-layout: fixed; }
 .report-table tr { height: 8pt; }
-.abx-header, th.abx-col { font-size: 7pt; font-weight: bold; height: 9pt; line-height: 8pt; padding: 1pt 0 0; }
-.result-cell, td.abx-col { font-size: 7pt; height: 8pt; line-height: 8pt; padding: 0.75pt 0.5pt 0.25pt; white-space: nowrap; }
-.result-value, .abx-inner { font-size: 7pt; font-weight: bold; line-height: 8pt; margin: 0; padding: 0; }
-.enris-cell, .enris-cell .result-value, .enris-cell span, .enris-cell strong { font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; white-space: nowrap; }
+.abx-header, th.abx-col { font-size: 9.5px; font-weight: bold; height: 9pt; line-height: 8pt; padding: 1pt 0 0; }
+.result-cell, td.abx-col { font-size: 9.6px; height: 8pt; line-height: 8pt; padding: 0.75pt 0.5pt 0.25pt; white-space: nowrap; }
+.result-value, .abx-inner { font-size: 9.6px; font-weight: bold; line-height: 8pt; margin: 0; padding: 0; }
+.enris-cell, .enris-cell .result-value, .enris-cell span, .enris-cell strong { font-size: 9.6px; font-weight: bold; line-height: 8pt; padding: 0; white-space: nowrap; }
 .mic { background: #e8e3e3; }
 .abx-col { width: 25.2px; }
 
@@ -52,29 +56,34 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
 
 /* Recommendation */
 .report-table tr.recommendation-row, .recommendation-text-row { height: auto; }
-.recommendation-cell, .recommendation-text-row td { text-align: left; vertical-align: top; font-size: 7pt; line-height: 8pt; padding: 0.5pt; height: auto; }
-.recommendation-label, .recommendation-label-row th { text-align: left; font-size: 7pt; font-weight: bold; line-height: 8pt; padding: 0; }
-.recommendation-text { text-align: left; font-size: 7pt; line-height: 8pt; margin: 0; padding: 0; }
+.recommendation-cell, .recommendation-text-row td { text-align: left; vertical-align: top; font-size: 10px; line-height: 8pt; padding: 0.5pt; height: auto; }
+.recommendation-label, .recommendation-label-row th { text-align: left; font-size: 10.2px; font-weight: bold; line-height: 8pt; padding: 0; }
+.recommendation-text { text-align: left; font-size: 10px; line-height: 8pt; margin: 0; padding: 0; }
 .recommendation-continuation { font-family: Courier, monospace; }
 
-/* Compact pages: only vertical spacing changes. */
-.compact-pdf-page .report-table tr { height: 7pt; }
+/* Compact typography follows the Final report. */
+.compact-pdf-page .result-cell, .compact-pdf-page .result-value,
+.compact-pdf-page .abx-inner { font-size: 10.7px; }
+.compact-pdf-page td.enris-cell, .compact-pdf-page .enris-cell .result-value,
+.compact-pdf-page .enris-cell span, .compact-pdf-page .enris-cell strong { font-size: 10px; }
+.compact-pdf-page .recommendation-text, .compact-pdf-page .recommendation-label { font-size: 8.7px; }
+.compact-pdf-page .report-table tr { height: 7.75pt; }
 .compact-pdf-page .abx-header { height: 9pt; line-height: 8pt; }
 .compact-pdf-page .result-cell, .compact-pdf-page .result-value,
-.compact-pdf-page .enris-cell, .compact-pdf-page .abx-col, .compact-pdf-page .abx-inner { line-height: 7pt; height: 7pt; }
+.compact-pdf-page .enris-cell, .compact-pdf-page .abx-col, .compact-pdf-page .abx-inner { line-height: 7.75pt; height: 7.75pt; }
 .compact-pdf-page .report-table tr.recommendation-row { height: auto; }
 
 /* Roomier pages: only when neither isolate has a recommendation. */
 .roomy-pdf-page .report-table tr { height: 10pt; }
 .roomy-pdf-page .abx-header, .roomy-pdf-page th.abx-col { height: 10pt; line-height: 9pt; }
-.roomy-pdf-page .result-cell, .roomy-pdf-page td.abx-col { height: 10pt; font-size: 8pt; line-height: 9pt; }
+.roomy-pdf-page .result-cell, .roomy-pdf-page td.abx-col { height: 10pt; line-height: 9pt; }
 .roomy-pdf-page .result-value, .roomy-pdf-page .abx-inner,
 .roomy-pdf-page .enris-cell, .roomy-pdf-page .enris-cell .result-value,
-.roomy-pdf-page .enris-cell span, .roomy-pdf-page .enris-cell strong { font-size: 8pt; line-height: 9pt; }
+.roomy-pdf-page .enris-cell span, .roomy-pdf-page .enris-cell strong { line-height: 9pt; }
 .roomy-pdf-page .report-table tr.recommendation-row { height: auto; }
 
 /* Footer */
-.signature-row td { font-size: 7pt; line-height: 8pt; padding: 0; }
+.signature-row td { font-size: 7.5pt; line-height: 8pt; padding: 0; }
 .print-footer table, .print-footer td, .print-footer th { border: none; font-size: 7pt; line-height: 8pt; padding: 0; }
 </style>
 
@@ -89,7 +98,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
         
 
                     <tr class="signature-row" >
-                        <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                        <td colspan="1" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                             <strong>Date:</strong>
                         </td>
 
@@ -101,29 +110,29 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                             {% endif %}
                         </td>
 
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                             <strong>Encoded by:</strong>
                         </td>
 
-                        <td colspan="5" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
+                        <td colspan="5" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center; ">
                             {% clean_firstof batch.bat_Encoder isolate.arsp_Encoder as encoder_name %}
                             {{ encoder_name|with_staff_credentials|professional_caps }}
                         </td>
 
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                             <strong>Checked by:</strong>
                         </td>
 
-                        <td colspan="6" style="border-left:0; border-right:0; border-top:0; text-align:center;">
+                        <td colspan="6" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center;">
                             {% clean_firstof batch.bat_Checker isolate.arsp_Checker as checker_name %}
                             {{ checker_name|with_staff_credentials|professional_caps }}
                         </td>
 
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                             <strong>Verified by:</strong>
                         </td>
 
-                        <td colspan="10" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
+                        <td colspan="10" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center; ">
                             {% clean_firstof batch.bat_Verifier isolate.arsp_Verifier as verifier_name %}
                             {% clean_firstof batch.bat_LabManager isolate.arsp_LabManager as lab_manager_name %}
                             {% if verifier_name and lab_manager_name %}
@@ -135,11 +144,11 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                             {% endif %}
                         </td>
 
-                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0;">
+                        <td colspan="2" style="border-left:0; border-bottom:0; border-right:0; border-top:0; font-size:9px; white-space:nowrap;">
                             <strong>Noted by:</strong>
                         </td>
 
-                        <td colspan="7" style="border-left:0; border-right:0; border-top:0; text-align:center; ">
+                        <td colspan="7" style="border-left:0; border-right:0; border-top:0; font-size:10.5px; text-align:center; ">
                             {% clean_firstof batch.bat_Head isolate.arsp_Head as head_name %}
                             {{ head_name|with_staff_credentials|professional_caps }}
                         </td>
@@ -149,7 +158,10 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                         <td colspan="4" style="border:none;"></td>
 
                   
-                        <td colspan="7" style="border:none; font-size:9.5px;">
+                        <td colspan="2" style="border:none;"></td>
+
+
+                        <td colspan="5" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                            {% clean_firstof batch.bat_Enc_Lic isolate.arsp_Enc_Lic encoder_name|staff_license as enc_lic %}
                            {% if enc_lic %}
                                License No.: {{ enc_lic|default:"&nbsp;" }}
@@ -159,7 +171,8 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                         </td>
 
     
-                        <td colspan="8" style="border:none; font-size:9.5px;">
+                        <td colspan="2" style="border:none;"></td>
+                        <td colspan="6" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                             {% clean_firstof isolate.arsp_Chec_Lic batch.bat_Chec_Lic checker_name|staff_license as chec_lic %}
                             {% if chec_lic %}
                                License No.: {{ chec_lic|default:"&nbsp;" }}
@@ -169,7 +182,8 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                         </td>
 
 
-                        <td colspan="12" style="border:none; font-size:9.5px;">
+                        <td colspan="2" style="border:none;"></td>
+                        <td colspan="10" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                             {% clean_firstof isolate.arsp_Ver_Lic batch.bat_Ver_Lic verifier_name|staff_license as ver_lic %}
                             {% clean_firstof isolate.arsp_Lab_Lic batch.bat_Lab_Lic lab_manager_name|staff_license as lab_lic %}
 
@@ -185,7 +199,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                         </td>
 
                         <td colspan="2" style="border:none;"></td>
-                        <td colspan="7" style="border:none; font-size:9.5px;">
+                        <td colspan="7" style="border:none; font-size:9px; padding-top:2px !important; line-height:10px !important; text-align:center; vertical-align:top;">
                             {% clean_firstof batch.bat_Head_Lic isolate.arsp_Head_Lic head_name|staff_license as head_lic %}
                             {% if head_lic %}
                            License No.: {{ head_lic|default:"&nbsp;" }}
@@ -193,7 +207,7 @@ td.enris-cell { padding: 0.75pt 0.5pt 0.25pt; }
                            &nbsp;
                             {% endif %}
                         </td>
-                    </tr>
+</tr>
 
 
         {% include "includes/lab_report_footer.html" %}

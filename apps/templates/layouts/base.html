@@ -68,7 +68,9 @@
 
       {% include "includes/navigation.html" %}
 
-      {% block content %}{% endblock content %}
+      <div class="arsp-page-content" style="isolation: isolate;">
+        {% block content %}{% endblock content %}
+      </div>
 
   </div>
 

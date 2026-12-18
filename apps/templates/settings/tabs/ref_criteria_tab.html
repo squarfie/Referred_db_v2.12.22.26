@@ -327,7 +327,6 @@
     </div>
   </div>
 </details>
-
 <div class="card shadow-sm mt-4" id="configured-referral-criteria">
   <div class="card-header">
     <h5 class="mb-1">Configured referral criteria</h5>
@@ -352,19 +351,37 @@
             <td>{{ criterion.annual_quota|default_if_none:"Unlimited" }}</td>
             <td>{% if criterion.available_for_referral %}<span class="badge badge-info">Referable</span>{% endif %} {% if criterion.available_for_confirmatory %}<span class="badge badge-primary">Confirmatory</span>{% endif %}</td>
             <td>{% if criterion.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-secondary">Disabled</span>{% endif %}</td>
-            <td style="width: 50%; white-space: nowrap;">
-              <div class="d-flex align-items-center flex-wrap" style="gap:.35rem;">
-                <a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;edit_referral={{ criterion.pk }}"><i class="fas fa-edit mr-1"></i></a>
-                {% if criterion.has_tags %}
-                  <span title="This criterion has saved isolate tags. Disable it instead."><button type="button" class="btn btn-sm btn-outline-danger" disabled><i class="fas fa-trash mr-1"></i></button></span>
-                {% else %}
-                  <form method="post" action="{% url 'delete_referral_setting' 'criterion' criterion.pk %}" class="m-0" onsubmit="return confirm('Delete this referral criterion?');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i></button>
-                  </form>
-                {% endif %}
-              </div>
-            </td>
+              <td class="text-center align-middle" style="width: 1%; white-space: nowrap;">
+                <div class="d-inline-flex align-items-center justify-content-center flex-nowrap"
+                    style="gap: .35rem;">
+                  <a class="btn btn-sm btn-outline-primary"
+                    href="?tab=ref_criteria&amp;edit_referral={{ criterion.pk }}"
+                    title="Edit criterion">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  {% if criterion.has_tags %}
+                    <span title="This criterion has saved isolate tags. Disable it instead.">
+                      <button type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              disabled>
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </span>
+                  {% else %}
+                    <form method="post"
+                          action="{% url 'delete_referral_setting' 'criterion' criterion.pk %}"
+                          class="m-0"
+                          onsubmit="return confirm('Delete this referral criterion?');">
+                      {% csrf_token %}
+                      <button type="submit"
+                              class="btn btn-sm btn-outline-danger"
+                              title="Delete criterion">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
           </tr>
           {% empty %}<tr><td colspan="8" class="text-center text-muted">No referral criteria found.</td></tr>{% endfor %}
         </tbody>

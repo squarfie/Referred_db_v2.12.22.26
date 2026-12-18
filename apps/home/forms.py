@@ -1779,13 +1779,8 @@ class ReferralCategoryForm(ReferralOptionForm):
 class ReferralMatchTypeForm(ReferralOptionForm):
     class Meta:
         model = ReferralMatchType
-        fields = ["code", "label", "behavior", "is_active"]
-        labels = {"behavior": "Matching behavior", "is_active": "Available in dropdown"}
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance.pk and Referral_Criteria.objects.filter(match_type=self.instance).exists():
-            self.fields["behavior"].disabled = True
+        fields = ["code", "label", "is_active"]
+        labels = {"label": "Match type", "is_active": "Available in dropdown"}
 
 class ref_organismForm(RequiredAttrsModelForm):
     class Meta:

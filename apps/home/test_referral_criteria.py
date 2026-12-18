@@ -59,9 +59,9 @@ class ReferralCriteriaTests(TestCase):
         category_form = ReferralCategoryForm({"code": "survey-custom", "label": "Custom survey", "is_active": True})
         self.assertTrue(category_form.is_valid(), category_form.errors)
         category = category_form.save()
-        match_form = ReferralMatchTypeForm({"code": "custom-ast", "label": "Carbapenem resistance", "behavior": "ast", "is_active": True})
-        self.assertTrue(match_form.is_valid(), match_form.errors)
-        match_type = match_form.save()
+        match_type = ReferralMatchType.objects.create(
+            code="custom-ast", label="Carbapenem resistance", behavior="ast"
+        )
         data = {**self.data, "category": category.code, "match_type": match_type.code}
         invalid = ref_criteriaForm({**data, "antibiotics": []})
         self.assertFalse(invalid.is_valid())
@@ -104,10 +104,12 @@ class ReferralCriteriaTests(TestCase):
         self.assertTrue(ReferralCategory.objects.get(code="special-project").requires_project)
         response = self.client.post(settings_url + "&referral_options=match_type", {
             "match-option-code": "custom-pan", "match-option-label": "Custom pan susceptible",
-            "match-option-behavior": "pan", "match-option-is_active": "on",
+            "match-option-is_active": "on",
         })
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(ReferralMatchType.objects.get(code="custom-pan").behavior, "pan")
+        self.assertEqual(ReferralMatchType.objects.get(code="custom-pan").behavior, "manual")
+        self.assertNotIn("behavior", ReferralMatchTypeForm().fields)
+        self.assertEqual(ReferralMatchTypeForm().fields["label"].label, "Match type")
 
     def test_delete_unused_referral_settings_and_protect_used_options(self):
         admin = User.objects.create_user("referral-delete-admin")

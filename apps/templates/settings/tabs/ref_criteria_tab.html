@@ -277,20 +277,15 @@
       {% csrf_token %}
       {{ referral_match_type_form.non_field_errors }}
       <div class="row align-items-end">
-        <div class="col-md-3 mb-3">
+        <div class="col-md-6 mb-3">
           {{ referral_match_type_form.code.label_tag }}{{ referral_match_type_form.code }}
           {% for error in referral_match_type_form.code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
-        <div class="col-md-5 mb-3">
+        <div class="col-md-6 mb-3">
           {{ referral_match_type_form.label.label_tag }}{{ referral_match_type_form.label }}
           {% for error in referral_match_type_form.label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
-        <div class="col-md-4 mb-3">
-          {{ referral_match_type_form.behavior.label_tag }}{{ referral_match_type_form.behavior }}
-          {% for error in referral_match_type_form.behavior.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
       </div>
-      <p class="small text-muted">The matching behavior determines which criterion fields are required. Once used by a criterion, the behavior is fixed.</p>
       <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.75rem;">
         <label>{{ referral_match_type_form.is_active }} Available in dropdown</label>
         <div>
@@ -301,14 +296,14 @@
     </form>
     <div class="table-responsive">
       <table class="table table-striped">
-        <thead><tr><th>Code</th><th>Match type</th><th>Matching behavior</th><th>Status</th><th>Action</th></tr></thead>
+        <thead><tr><th>Code</th><th>Match type</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
           {% for option in referral_match_types %}
           <tr>
-            <td>{{ option.code }}</td><td>{{ option.label }}</td><td>{{ option.get_behavior_display }}</td>
+            <td>{{ option.code }}</td><td>{{ option.label }}</td>
             <td>{% if option.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-secondary">Disabled</span>{% endif %}</td>
             <td>
-              <div class="d-flex align-items-center flex-wrap" style="gap:.35rem;">
+              <div class="d-inline-flex align-items-center flex-nowrap" style="gap:.35rem;">
                 <a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;referral_options=match_type&amp;edit_referral_option={{ option.pk }}#referral-dropdown-options"><i class="fas fa-edit mr-1"></i>Edit</a>
                 {% if option.is_used or option.code == "manual" %}
                   <span title="This match type is in use or is the default. Disable it instead."><button type="button" class="btn btn-sm btn-outline-danger" disabled><i class="fas fa-trash mr-1"></i>Delete</button></span>
@@ -321,7 +316,7 @@
               </div>
             </td>
           </tr>
-          {% empty %}<tr><td colspan="5" class="text-muted">No match types configured.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="4" class="text-muted">No match types configured.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>

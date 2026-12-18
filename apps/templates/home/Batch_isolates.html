@@ -589,13 +589,17 @@
           <i class="fa fa-tag"></i> {{ batch.bat_Batch_Name }}
         </span>
       {% endif %}
+      {% if can_create_batch %}
       <a class="btn btn-sm btn-neutral" href="{% url 'batch_create_view' %}">
         <i class="fa fa-plus mr-1"></i> New Batch
       </a>
+      {% endif %}
+      {% if user_access.nav_can_view_raw %}
       <a class="btn btn-sm btn-success" href="{% url 'show_data' %}">
         <i class="fa fa-table mr-1"></i> View Records
       </a>
-      {% if batch %}
+      {% endif %}
+      {% if batch and can_manage_batch_records %}
         {% if verification_deletion_blocked %}
         <span title="{{ verification_deletion_block_reason }}" style="display:inline-flex;">
           <button type="button" class="btn btn-sm btn-delete-disabled" disabled>
@@ -639,11 +643,11 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Actions</th>
+              {% if can_add_batch_data or can_manage_batch_records %}<th>Actions</th>{% endif %}
               <th>Identification</th>
               <th style="text-align:center;"><i class="fa fa-calendar mr-1"></i>Date Encoded</th>
               <th>ARSP Staff</th>
-              <th style="text-align:center;"><i class="fa fa-pencil-alt"></i></th>
+              {% if can_manage_batch_records %}<th style="text-align:center;"><i class="fa fa-pencil-alt"></i></th>{% endif %}
             </tr>
           </thead>
           <tbody>
@@ -655,12 +659,14 @@
               </td>
 
               <!-- Actions -->
+              {% if can_add_batch_data or can_manage_batch_records %}
               <td class="action-col">
-                {% if not isolate.antibiotic_entries.exists %}
+                {% if can_add_batch_data and not isolate.antibiotic_entries.exists %}
                 <a href="{% url 'raw_data' isolate.id %}" class="action-btn action-btn-add">
                   <i class="fa fa-pencil-alt"></i> Add Data
                 </a>
                 {% endif %}
+                {% if can_manage_batch_records %}
                 {% if verification_deletion_blocked %}
                 <span title="{{ verification_deletion_block_reason }}" style="display:block;">
                   <button type="button" class="action-btn action-btn-delete disabled" disabled>
@@ -674,7 +680,9 @@
                     <i class="fa fa-trash"></i> Delete
                   </a>
                 {% endif %}
+                {% endif %}
               </td>
+              {% endif %}
 
               <!-- Identification -->
               <td class="id-cell">
@@ -728,16 +736,18 @@
               </td>
 
               <!-- Edit Author -->
+              {% if can_manage_batch_records %}
               <td style="text-align:center;">
                 <a href="{% url 'batch_edit_view' isolate.Batch_id.id %}"
                    class="btn-edit-author" title="Edit Batch">
                   <i class="fa fa-pencil-alt"></i>
                 </a>
               </td>
+              {% endif %}
             </tr>
             {% empty %}
             <tr>
-              <td colspan="6">
+              <td colspan="{% if can_manage_batch_records %}6{% elif can_add_batch_data %}5{% else %}4{% endif %}">
                 <div class="empty-state">
                   <i class="fa fa-inbox d-block"></i>
                   <p class="mb-0 font-weight-600">No records found in this batch.</p>
@@ -796,6 +806,7 @@
 
 
 <!-- ── Delete Confirmation Modal ── -->
+{% if can_manage_batch_records %}
 <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
     <div class="modal-content" style="border-radius:12px; overflow:hidden; border:none;">
@@ -825,6 +836,7 @@
     </div>
   </div>
 </div>
+{% endif %}
 
 {% endblock content %}
 

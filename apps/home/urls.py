@@ -19,6 +19,7 @@ urlpatterns = [
     path('upload/', include('apps.wgs_app.urls')),
     path('final/', include('apps.home_final.urls')),
     path("settings/", views.settings_page, name="settings_page"),
+    path("settings/referral-criteria/delete/<str:kind>/<int:pk>/", views.delete_referral_setting, name="delete_referral_setting"),
     path("settings/organism-inventory-columns/", inventory_column_settings, name="inventory_column_settings"),
     path("settings/organism-inventory-columns/<int:column_id>/", inventory_column_settings, name="inventory_column_edit"),
     path("settings/organism-inventory-columns/<int:column_id>/delete/", inventory_column_delete, name="inventory_column_delete"),

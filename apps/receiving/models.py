@@ -722,6 +722,26 @@ class LaboratoryIsolate(models.Model):
         return self.accession_number
 
 
+class LaboratoryReferralTag(models.Model):
+    class Stage(models.TextChoices):
+        REFERRAL = "referral", "Referable (Bench A)"
+        CONFIRMATORY = "confirmatory", "Confirmatory (Main Lab)"
+
+    isolate = models.ForeignKey(LaboratoryIsolate, on_delete=models.CASCADE, related_name="referral_tags")
+    stage = models.CharField(max_length=20, choices=Stage.choices)
+    criterion = models.ForeignKey("home.Referral_Criteria", on_delete=models.PROTECT)
+    organism_code = models.CharField(max_length=20)
+    criterion_code = models.CharField(max_length=100)
+    report_label = models.CharField(max_length=100)
+    tagged_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    tagged_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("isolate", "stage"), name="unique_isolate_referral_tag_stage"),
+        ]
+
+
 class LaboratoryIdentification(models.Model):
     """An instrument or manually transcribed ID result, including retests."""
     class Source(models.TextChoices):

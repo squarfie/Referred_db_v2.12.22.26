@@ -1,3 +1,47 @@
+<style>
+  #ref_criteria_tab .referral-tagging-settings {
+    padding: 1rem;
+    border: 1px solid #cfe3f1;
+    border-radius: .5rem;
+    background: #f3f9fb;
+  }
+  #ref_criteria_tab .referral-tagging-settings legend {
+    width: auto;
+    padding: 0 .4rem;
+    color: #123e5a;
+    font-size: .9rem;
+    font-weight: 700;
+  }
+  #ref_criteria_tab .referral-tagging-option {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .8rem;
+    margin: 0;
+    height: 100%;
+    border: 1px solid #d5e5ee;
+    border-radius: .45rem;
+    background: #fff;
+    cursor: pointer;
+    color: #173f63;
+  }
+  #ref_criteria_tab .referral-tagging-option input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin: .12rem 0 0;
+    accent-color: #167e91;
+  }
+  #ref_criteria_tab .referral-tagging-option:focus-within,
+  #ref_criteria_tab .referral-tagging-option:has(input:checked) {
+    border-color: #77c8d2;
+    background: #eaf7fa;
+  }
+  #ref_criteria_tab .referral-tagging-option strong,
+  #ref_criteria_tab .referral-tagging-option small {
+    display: block;
+  }
+</style>
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
     <div>
@@ -12,45 +56,156 @@
       {% if ref_criteria_form.errors %}<div class="alert alert-danger">Please correct the highlighted fields. {{ ref_criteria_form.non_field_errors }}</div>{% endif %}
       <h6 class="text-info font-weight-bold mb-3">Organism and reporting</h6>
       <div class="row">
-        {% for field in ref_criteria_form.visible_fields|slice:":9" %}
-        <div class="{% if field.name == 'organism' %}col-12{% else %}col-md-6 col-xl-4{% endif %} mb-3">
-          {{ field.label_tag }}
-          {% if field.name == 'organism' %}<input type="search" class="form-control mb-2" id="referral-organism-search" placeholder="Search organism name or WHONET code" aria-label="Search organisms">{% endif %}
-          {{ field }}
-          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
-          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        <div class="col-12 mb-3">
+          {{ ref_criteria_form.organism.label_tag }}
+          <input type="search" class="form-control mb-2" id="referral-organism-search" placeholder="Search organism name or WHONET code" aria-label="Search organisms">
+          {{ ref_criteria_form.organism }}
+          {% for error in ref_criteria_form.organism.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
-        {% endfor %}
+        <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.Ref_Crit_Code.label_tag }}
+          {{ ref_criteria_form.Ref_Crit_Code }}
+          {% for error in ref_criteria_form.Ref_Crit_Code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.report_label.label_tag }}
+          {{ ref_criteria_form.report_label }}
+          {% for error in ref_criteria_form.report_label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            {{ ref_criteria_form.category.label_tag }}
+            <a href="#referral-dropdown-options" class="small text-info font-weight-bold referral-option-link">Manage categories</a>
+          </div>
+          {{ ref_criteria_form.category }}
+          {% for error in ref_criteria_form.category.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.project.label_tag }}
+          {{ ref_criteria_form.project }}
+          {% for error in ref_criteria_form.project.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            {{ ref_criteria_form.match_type.label_tag }}
+            <a href="#referral-dropdown-options" class="small text-info font-weight-bold referral-option-link">Manage match types</a>
+          </div>
+          {{ ref_criteria_form.match_type }}
+          {% for error in ref_criteria_form.match_type.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.annual_quota.label_tag }}
+          {{ ref_criteria_form.annual_quota }}
+          <small class="form-text text-muted">{{ ref_criteria_form.annual_quota.help_text }}</small>
+          {% for error in ref_criteria_form.annual_quota.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.effective_from.label_tag }}
+          {{ ref_criteria_form.effective_from }}
+          {% for error in ref_criteria_form.effective_from.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.effective_to.label_tag }}
+          {{ ref_criteria_form.effective_to }}
+          {% for error in ref_criteria_form.effective_to.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
       </div>
       <hr class="my-3">
       <h6 class="text-info font-weight-bold mb-3">Specimen and age eligibility</h6>
       <div class="row">
-        {% for field in ref_criteria_form.visible_fields|slice:"9:14" %}
         <div class="col-md-6 mb-3">
-          {{ field.label_tag }}{{ field }}
-          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
-          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          {{ ref_criteria_form.specimens.label_tag }}
+          {{ ref_criteria_form.specimens }}
+          <small class="form-text text-muted">{{ ref_criteria_form.specimens.help_text }}</small>
+          {% for error in ref_criteria_form.specimens.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
-        {% endfor %}
+        <div class="col-md-6 mb-3">
+          {{ ref_criteria_form.specimen_requirements.label_tag }}
+          {{ ref_criteria_form.specimen_requirements }}
+          <small class="form-text text-muted">{{ ref_criteria_form.specimen_requirements.help_text }}</small>
+          {% for error in ref_criteria_form.specimen_requirements.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ ref_criteria_form.Ref_days.label_tag }}
+          {{ ref_criteria_form.Ref_days }}
+          {% for error in ref_criteria_form.Ref_days.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ ref_criteria_form.Ref_age.label_tag }}
+          {{ ref_criteria_form.Ref_age }}
+          {% for error in ref_criteria_form.Ref_age.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ ref_criteria_form.age_unit.label_tag }}
+          {{ ref_criteria_form.age_unit }}
+          {% for error in ref_criteria_form.age_unit.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
       </div>
       <hr class="my-3">
       <h6 class="text-info font-weight-bold mb-3">Phenotype and antimicrobial criteria</h6>
       <p class="small text-muted">For different antibiotic interpretations, create separate criteria using the same summary row label.</p>
       <div class="row">
-        {% for field in ref_criteria_form.visible_fields|slice:"14:20" %}
-        <div class="col-md-6 {% if forloop.counter > 3 %}col-xl-4{% endif %} mb-3">
-          {{ field.label_tag }}{{ field }}
-          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
-          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        <div class="col-md-6 mb-3">
+          {{ ref_criteria_form.phenotype_pre.label_tag }}
+          {{ ref_criteria_form.phenotype_pre }}
+          {% for error in ref_criteria_form.phenotype_pre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
-        {% endfor %}
+        <div class="col-md-6 mb-3">
+          {{ ref_criteria_form.phenotype_post.label_tag }}
+          {{ ref_criteria_form.phenotype_post }}
+          {% for error in ref_criteria_form.phenotype_post.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12 mb-3">
+          {{ ref_criteria_form.antibiotics.label_tag }}
+          {{ ref_criteria_form.antibiotics }}
+          <small class="form-text text-muted">{{ ref_criteria_form.antibiotics.help_text }}</small>
+          {% for error in ref_criteria_form.antibiotics.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ ref_criteria_form.interpretation.label_tag }}
+          {{ ref_criteria_form.interpretation }}
+          {% for error in ref_criteria_form.interpretation.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ ref_criteria_form.antibiotic_match.label_tag }}
+          {{ ref_criteria_form.antibiotic_match }}
+          {% for error in ref_criteria_form.antibiotic_match.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ ref_criteria_form.mic_above.label_tag }}
+          {{ ref_criteria_form.mic_above }}
+          {% for error in ref_criteria_form.mic_above.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
       </div>
       <div class="form-group">
         {{ ref_criteria_form.Ref_Crit_Description.label_tag }}{{ ref_criteria_form.Ref_Crit_Description }}
         {% for error in ref_criteria_form.Ref_Crit_Description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
       </div>
-      <div class="d-flex align-items-center justify-content-between flex-wrap pt-3 border-top">
-        <label class="mb-2">{{ ref_criteria_form.is_active }} Available for tagging</label>
+      <fieldset class="referral-tagging-settings mb-3">
+        <legend><i class="fas fa-tag mr-1" aria-hidden="true"></i>Tagging availability</legend>
+        <div class="row">
+          <div class="col-md-4 mb-2">
+            <label class="referral-tagging-option">
+              {{ ref_criteria_form.is_active }}
+              <span><strong>Available for tagging</strong><small class="text-muted">Enable this criterion for selected stages.</small></span>
+            </label>
+          </div>
+          <div class="col-md-4 mb-2">
+            <label class="referral-tagging-option">
+              {{ ref_criteria_form.available_for_referral }}
+              <span><strong>Referable</strong><small class="text-muted">Bench A · Site-reported result</small></span>
+            </label>
+          </div>
+          <div class="col-md-4 mb-2">
+            <label class="referral-tagging-option">
+              {{ ref_criteria_form.available_for_confirmatory }}
+              <span><strong>Confirmatory</strong><small class="text-muted">Main Laboratory · Confirmed result</small></span>
+            </label>
+          </div>
+        </div>
+        {% for error in ref_criteria_form.available_for_referral.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </fieldset>
+      <div class="d-flex justify-content-end pt-3 border-top flex-wrap">
         <div>
           {% if edit_referral %}<a href="?tab=ref_criteria" class="btn btn-outline-secondary">Cancel</a>{% endif %}
           <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i>Save criterion</button>
@@ -60,7 +215,120 @@
   </div>
 </div>
 
-<div class="card shadow-sm mt-4">
+<details class="card shadow-sm mt-4" id="referral-dropdown-options" {% if referral_option_kind %}open{% endif %}>
+  <summary class="card-header" style="cursor:pointer;">
+    <h5 class="d-inline mb-0"><i class="fas fa-sliders-h mr-2" aria-hidden="true"></i>Manage dropdown items</h5>
+  </summary>
+  <div class="card-body">
+    <h6 class="text-info font-weight-bold">Categories</h6>
+    <form method="post" action="?tab=ref_criteria&amp;referral_options=category{% if referral_option_kind == 'category' and referral_option_edit_id %}&amp;edit_referral_option={{ referral_option_edit_id }}{% endif %}#referral-dropdown-options">
+      {% csrf_token %}
+      {{ referral_category_form.non_field_errors }}
+      <div class="row align-items-end">
+        <div class="col-md-4 mb-3">
+          {{ referral_category_form.code.label_tag }}{{ referral_category_form.code }}
+          {% for error in referral_category_form.code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-8 mb-3">
+          {{ referral_category_form.label.label_tag }}{{ referral_category_form.label }}
+          {% for error in referral_category_form.label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.75rem;">
+        <div>
+          <label class="mr-3">{{ referral_category_form.requires_project }} Require project name</label>
+          <label>{{ referral_category_form.is_active }} Available in dropdown</label>
+        </div>
+        <div>
+          {% if referral_option_kind == 'category' and referral_option_edit_id %}<a class="btn btn-sm btn-outline-secondary" href="?tab=ref_criteria&amp;referral_options=category#referral-dropdown-options">Cancel</a>{% endif %}
+          <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save mr-1"></i>Save category</button>
+        </div>
+      </div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th>Code</th><th>Category</th><th>Project required</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for option in referral_categories %}
+          <tr>
+            <td>{{ option.code }}</td><td>{{ option.label }}</td><td>{{ option.requires_project|yesno:"Yes,No" }}</td>
+            <td>{% if option.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-secondary">Disabled</span>{% endif %}</td>
+            <td>
+              <div class="d-flex align-items-center flex-wrap" style="gap:.35rem;">
+                <a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;referral_options=category&amp;edit_referral_option={{ option.pk }}#referral-dropdown-options"><i class="fas fa-edit mr-1"></i>Edit</a>
+                {% if option.is_used or option.code == "other" %}
+                  <span title="This category is in use or is the default. Disable it instead."><button type="button" class="btn btn-sm btn-outline-danger" disabled><i class="fas fa-trash mr-1"></i>Delete</button></span>
+                {% else %}
+                  <form method="post" action="{% url 'delete_referral_setting' 'category' option.pk %}" class="m-0" onsubmit="return confirm('Delete this category?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i>Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-muted">No categories configured.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <hr>
+    <h6 class="text-info font-weight-bold">Match types</h6>
+    <form method="post" action="?tab=ref_criteria&amp;referral_options=match_type{% if referral_option_kind == 'match_type' and referral_option_edit_id %}&amp;edit_referral_option={{ referral_option_edit_id }}{% endif %}#referral-dropdown-options">
+      {% csrf_token %}
+      {{ referral_match_type_form.non_field_errors }}
+      <div class="row align-items-end">
+        <div class="col-md-3 mb-3">
+          {{ referral_match_type_form.code.label_tag }}{{ referral_match_type_form.code }}
+          {% for error in referral_match_type_form.code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-5 mb-3">
+          {{ referral_match_type_form.label.label_tag }}{{ referral_match_type_form.label }}
+          {% for error in referral_match_type_form.label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4 mb-3">
+          {{ referral_match_type_form.behavior.label_tag }}{{ referral_match_type_form.behavior }}
+          {% for error in referral_match_type_form.behavior.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+      <p class="small text-muted">The matching behavior determines which criterion fields are required. Once used by a criterion, the behavior is fixed.</p>
+      <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap:.75rem;">
+        <label>{{ referral_match_type_form.is_active }} Available in dropdown</label>
+        <div>
+          {% if referral_option_kind == 'match_type' and referral_option_edit_id %}<a class="btn btn-sm btn-outline-secondary" href="?tab=ref_criteria&amp;referral_options=match_type#referral-dropdown-options">Cancel</a>{% endif %}
+          <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save mr-1"></i>Save match type</button>
+        </div>
+      </div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th>Code</th><th>Match type</th><th>Matching behavior</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for option in referral_match_types %}
+          <tr>
+            <td>{{ option.code }}</td><td>{{ option.label }}</td><td>{{ option.get_behavior_display }}</td>
+            <td>{% if option.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-secondary">Disabled</span>{% endif %}</td>
+            <td>
+              <div class="d-flex align-items-center flex-wrap" style="gap:.35rem;">
+                <a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;referral_options=match_type&amp;edit_referral_option={{ option.pk }}#referral-dropdown-options"><i class="fas fa-edit mr-1"></i>Edit</a>
+                {% if option.is_used or option.code == "manual" %}
+                  <span title="This match type is in use or is the default. Disable it instead."><button type="button" class="btn btn-sm btn-outline-danger" disabled><i class="fas fa-trash mr-1"></i>Delete</button></span>
+                {% else %}
+                  <form method="post" action="{% url 'delete_referral_setting' 'match_type' option.pk %}" class="m-0" onsubmit="return confirm('Delete this match type?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i>Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-muted">No match types configured.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</details>
+
+<div class="card shadow-sm mt-4" id="configured-referral-criteria">
   <div class="card-header">
     <h5 class="mb-1">Configured referral criteria</h5>
     <small class="text-muted">Use the Available for tagging option to retire a criterion.</small>
@@ -73,7 +341,7 @@
     </form>
     <div class="table-responsive">
       <table class="table table-striped mb-0">
-        <thead><tr><th>Organism</th><th>Criterion</th><th>Category</th><th>Summary label</th><th>Annual quota</th><th>Status</th><th>Action</th></tr></thead>
+        <thead><tr><th>Organism</th><th>Criterion</th><th>Category</th><th>Summary label</th><th>Annual quota</th><th>Tagging stages</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
           {% for criterion in referral_page %}
           <tr>
@@ -82,10 +350,23 @@
             <td>{{ criterion.get_category_display }}{% if criterion.project %}<br><small>{{ criterion.project }}</small>{% endif %}</td>
             <td>{{ criterion.report_label|default:"—" }}</td>
             <td>{{ criterion.annual_quota|default_if_none:"Unlimited" }}</td>
+            <td>{% if criterion.available_for_referral %}<span class="badge badge-info">Referable</span>{% endif %} {% if criterion.available_for_confirmatory %}<span class="badge badge-primary">Confirmatory</span>{% endif %}</td>
             <td>{% if criterion.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-secondary">Disabled</span>{% endif %}</td>
-            <td><a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;edit_referral={{ criterion.pk }}"><i class="fas fa-edit mr-1"></i>Edit</a></td>
+            <td style="width: 50%; white-space: nowrap;">
+              <div class="d-flex align-items-center flex-wrap" style="gap:.35rem;">
+                <a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;edit_referral={{ criterion.pk }}"><i class="fas fa-edit mr-1"></i></a>
+                {% if criterion.has_tags %}
+                  <span title="This criterion has saved isolate tags. Disable it instead."><button type="button" class="btn btn-sm btn-outline-danger" disabled><i class="fas fa-trash mr-1"></i></button></span>
+                {% else %}
+                  <form method="post" action="{% url 'delete_referral_setting' 'criterion' criterion.pk %}" class="m-0" onsubmit="return confirm('Delete this referral criterion?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i></button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
           </tr>
-          {% empty %}<tr><td colspan="7" class="text-center text-muted">No referral criteria found.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="8" class="text-center text-muted">No referral criteria found.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
@@ -100,6 +381,11 @@
   </div>
 </div>
 <script>
+  document.querySelectorAll('.referral-option-link').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('referral-dropdown-options').open = true;
+    });
+  });
   // Filter organism select options based on search input
   (() => {
     const search = document.getElementById('referral-organism-search');

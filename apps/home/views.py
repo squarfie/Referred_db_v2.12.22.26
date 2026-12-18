@@ -467,25 +467,55 @@ def get_clinic_code(request):
 @login_required
 @role_required(ROLE_ADMIN, ROLE_CHECKER)
 def settings_page(request):
+    from apps.receiving.models import LaboratoryReferralTag
+    from django.db.models import Exists
+
     active_tab = request.GET.get("tab", "")
+    option_kind = request.GET.get("referral_options", "")
+    option_edit_id = request.GET.get("edit_referral_option")
+    option_forms = {
+        "category": (ReferralCategory, ReferralCategoryForm),
+        "match_type": (ReferralMatchType, ReferralMatchTypeForm),
+    }
+    category_form = ReferralCategoryForm(prefix="category-option")
+    match_type_form = ReferralMatchTypeForm(prefix="match-option")
+    if active_tab == "ref_criteria" and option_kind in option_forms:
+        model, form_class = option_forms[option_kind]
+        option_instance = get_object_or_404(model, pk=option_edit_id) if option_edit_id else None
+        option_form = form_class(
+            request.POST if request.method == "POST" else None,
+            instance=option_instance,
+            prefix="category-option" if option_kind == "category" else "match-option",
+        )
+        if request.method == "POST" and option_form.is_valid():
+            option_form.save()
+            messages.success(request, "Dropdown item saved.")
+            return redirect(reverse("settings_page") + f"?tab=ref_criteria&referral_options={option_kind}#referral-dropdown-options")
+        if option_kind == "category":
+            category_form = option_form
+        else:
+            match_type_form = option_form
     edit_referral_id = request.GET.get("edit_referral")
     edit_referral = None
     referral_form = ref_criteriaForm(prefix="referral")
     if active_tab == "ref_criteria":
         if edit_referral_id:
             edit_referral = get_object_or_404(Referral_Criteria, pk=edit_referral_id)
+        save_criterion = request.method == "POST" and option_kind not in option_forms
         referral_form = ref_criteriaForm(
-            request.POST if request.method == "POST" else None,
+            request.POST if save_criterion else None,
             instance=edit_referral,
             prefix="referral",
         )
-        if request.method == "POST" and referral_form.is_valid():
+        if save_criterion and referral_form.is_valid():
             with transaction.atomic():
                 referral_form.save()
             messages.success(request, "Referral criterion saved.")
             return redirect(reverse("settings_page") + "?tab=ref_criteria")
     referral_query = request.GET.get("referral_q", "").strip()[:120]
-    referral_records = Referral_Criteria.objects.select_related("organism").order_by(
+    referral_records = Referral_Criteria.objects.select_related("organism", "category", "match_type").annotate(
+        has_tags=Exists(LaboratoryReferralTag.objects.filter(criterion_id=OuterRef("pk")))
+    ).order_by(
         "Ref_Org_Code", "category", "Ref_Crit_Code", "pk"
     )
     if referral_query:
@@ -628,6 +658,16 @@ def settings_page(request):
         "edit_referral": edit_referral,
         "referral_page": referral_page,
         "referral_query": referral_query,
+        "referral_option_kind": option_kind,
+        "referral_option_edit_id": option_edit_id,
+        "referral_category_form": category_form,
+        "referral_match_type_form": match_type_form,
+        "referral_categories": ReferralCategory.objects.annotate(
+            is_used=Exists(Referral_Criteria.objects.filter(category_id=OuterRef("code")))
+        ),
+        "referral_match_types": ReferralMatchType.objects.annotate(
+            is_used=Exists(Referral_Criteria.objects.filter(match_type_id=OuterRef("code")))
+        ),
         "tat_config_form": tat_config_form,
         "tat_overall_form": TATOverallSettingForm(instance=tat_overall_setting),
         "edit_tat_config": edit_tat_config,
@@ -660,6 +700,40 @@ def settings_page(request):
     }
 
     return render(request, "home/Settings.html", context)
+
+
+@login_required
+@role_required(ROLE_ADMIN, ROLE_CHECKER)
+@require_POST
+def delete_referral_setting(request, kind, pk):
+    from django.db.models.deletion import ProtectedError
+    from django.http import Http404
+
+    models_by_kind = {
+        "category": ReferralCategory,
+        "match_type": ReferralMatchType,
+        "criterion": Referral_Criteria,
+    }
+    model = models_by_kind.get(kind)
+    if model is None:
+        raise Http404
+    item = get_object_or_404(model, pk=pk)
+    destination = reverse("settings_page") + "?tab=ref_criteria"
+    if kind != "criterion":
+        destination += f"&referral_options={kind}#referral-dropdown-options"
+    else:
+        destination += "#configured-referral-criteria"
+    if (kind, getattr(item, "code", None)) in {("category", "other"), ("match_type", "manual")}:
+        messages.error(request, "This default dropdown item cannot be deleted. You can disable it instead.")
+        return redirect(destination)
+    try:
+        with transaction.atomic():
+            item.delete()
+    except ProtectedError:
+        messages.error(request, "This item is already in use. Disable it instead to preserve saved records.")
+    else:
+        messages.success(request, "Referral setting deleted.")
+    return redirect(destination)
 
 
 @login_required
@@ -2057,6 +2131,9 @@ def show_batches(request):
         "page_obj": page_obj,
         "batch_code": batch_code,
         "batch": batch,
+        "can_create_batch": role_flags(request.user)["can_create"],
+        "can_add_batch_data": can_edit_raw_batch(request.user, batch),
+        "can_manage_batch_records": can_manage_batch(request.user, batch),
         "verification_deletion_blocked": verification_deletion_blocked,
         "verification_deletion_block_reason": verification_deletion_block_reason,
     })
@@ -2838,6 +2915,7 @@ def ajax_filter_antibiotics(request):
 # aligns with new edit data view
 
 @login_required(login_url="login")
+@role_required(ROLE_ADMIN, ROLE_CHECKER, ROLE_ENCODER)
 @transaction.atomic
 def raw_data(request, id):
     from apps.home.ris_validation import validate_ris_post

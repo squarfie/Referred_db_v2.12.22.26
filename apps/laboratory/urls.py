@@ -1,8 +1,10 @@
 from django.urls import path
 from . import views, receiving_views, scan_views, inventory_views, main_lab_views
 from . import identification_views
+from .referral_tags import save_referral_tag
 
 urlpatterns = [
+    path("laboratory-worklist/<int:isolate_id>/referral-tag/<str:stage>/", save_referral_tag, name="laboratory_referral_tag_save"),
     path("biobank-inventory/<int:isolate_id>/storage/", identification_views.laboratory_storage_detail, name="laboratory_storage_detail"),
     path("laboratory-worklist/<int:isolate_id>/retrieve/", identification_views.laboratory_retrieve_for_testing, name="laboratory_retrieve_for_testing"),
     path("laboratory-worklist/<int:isolate_id>/proceed-lyophilization/", identification_views.laboratory_proceed_lyophilization, name="laboratory_proceed_lyophilization"),

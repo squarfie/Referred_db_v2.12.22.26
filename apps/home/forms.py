@@ -1655,6 +1655,7 @@ class ref_criteriaForm(forms.ModelForm):
             "specimens", "specimen_requirements", "Ref_days", "Ref_age", "age_unit",
             "phenotype_pre", "phenotype_post", "antibiotics", "interpretation",
             "antibiotic_match", "mic_above", "Ref_Crit_Description", "is_active",
+            "available_for_referral", "available_for_confirmatory",
         ]
         labels = {
             "Ref_Crit_Code": "Criterion code", "report_label": "Summary row label",
@@ -1678,10 +1679,18 @@ class ref_criteriaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
-            if name != "is_active":
+            if name not in ("is_active", "available_for_referral", "available_for_confirmatory"):
                 field.widget.attrs["class"] = "form-control"
         for name in ("organism", "Ref_Crit_Code", "report_label"):
             self.fields[name].required = True
+        self.fields["category"].queryset = ReferralCategory.objects.filter(
+            Q(is_active=True) | Q(code=self.instance.category_id if self.instance.pk else None)
+        )
+        self.fields["match_type"].queryset = ReferralMatchType.objects.filter(
+            Q(is_active=True) | Q(code=self.instance.match_type_id if self.instance.pk else None)
+        )
+        for name in ("category", "match_type"):
+            self.fields[name].label_from_instance = lambda obj: obj.label if obj.is_active else f"{obj.label} (disabled)"
         self.fields["organism"].queryset = Organism_List.objects.order_by("Whonet_Org_Code")
         self.fields["organism"].label_from_instance = lambda obj: f"{obj.Whonet_Org_Code.upper()} — {obj.Organism}"
         self.fields["specimens"].queryset = SpecimenTypeModel.objects.order_by("Specimen_name")
@@ -1699,6 +1708,8 @@ class ref_criteriaForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get("is_active") and not (cleaned.get("available_for_referral") or cleaned.get("available_for_confirmatory")):
+            self.add_error("available_for_referral", "Select at least one tagging stage or disable the criterion.")
         organism = cleaned.get("organism")
         code = (cleaned.get("Ref_Crit_Code") or "").strip().upper()
         cleaned["Ref_Crit_Code"] = code
@@ -1715,14 +1726,17 @@ class ref_criteriaForm(forms.ModelForm):
                 self.add_error(name, "Enter zero or a positive value.")
         if cleaned.get("annual_quota") == 0:
             self.add_error("annual_quota", "Enter a positive quota or leave it blank.")
-        if cleaned.get("match_type") == "ast":
+        match_type = cleaned.get("match_type")
+        behavior = match_type.behavior if match_type else None
+        if behavior == "ast":
             if not cleaned.get("antibiotics"):
                 self.add_error("antibiotics", "Select at least one antibiotic.")
             if not cleaned.get("interpretation") and cleaned.get("mic_above") is None:
                 self.add_error("interpretation", "Select an interpretation or enter a MIC threshold.")
-        if cleaned.get("match_type") == "phenotype" and not (cleaned.get("phenotype_pre") or cleaned.get("phenotype_post")):
+        if behavior == "phenotype" and not (cleaned.get("phenotype_pre") or cleaned.get("phenotype_post")):
             self.add_error("phenotype_pre", "Select a pre- or post-identification phenotype.")
-        if cleaned.get("category") == "project" and not cleaned.get("project"):
+        category = cleaned.get("category")
+        if category and category.requires_project and not cleaned.get("project"):
             self.add_error("project", "Enter the project name.")
         return cleaned
 
@@ -1734,6 +1748,44 @@ class ref_criteriaForm(forms.ModelForm):
             instance.save()
             self.save_m2m()
         return instance
+
+
+class ReferralOptionForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if not isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs["class"] = "form-control"
+        if self.instance.pk:
+            self.fields["code"].disabled = True
+
+    def clean_code(self):
+        return self.cleaned_data["code"].lower()
+
+    def clean_label(self):
+        label = self.cleaned_data["label"].strip()
+        if self._meta.model.objects.filter(label__iexact=label).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("An option with this label already exists.")
+        return label
+
+
+class ReferralCategoryForm(ReferralOptionForm):
+    class Meta:
+        model = ReferralCategory
+        fields = ["code", "label", "requires_project", "is_active"]
+        labels = {"requires_project": "Require project name", "is_active": "Available in dropdown"}
+
+
+class ReferralMatchTypeForm(ReferralOptionForm):
+    class Meta:
+        model = ReferralMatchType
+        fields = ["code", "label", "behavior", "is_active"]
+        labels = {"behavior": "Matching behavior", "is_active": "Available in dropdown"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and Referral_Criteria.objects.filter(match_type=self.instance).exists():
+            self.fields["behavior"].disabled = True
 
 class ref_organismForm(RequiredAttrsModelForm):
     class Meta:

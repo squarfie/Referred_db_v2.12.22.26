@@ -26,6 +26,7 @@ from .isolate_progress import isolate_worksheet_steps
 from .disposition import isolate_disposition_summary
 from .identification_workflow import record_identification, finalize_banking, final_banking_filter, is_final_banked
 from .navigation import return_url, detail_url
+from .referral_tags import referral_tag_context
 from .forms import StickerDateRangeForm
 from apps.receiving.qr import build_isolate_scan_url, render_qr_png
 from .workflow import (WorkflowError, transition_batch, transition_isolate_revival,
@@ -509,6 +510,7 @@ def laboratory_isolate_detail(request, isolate_id):
         | Q(remarks__startswith="Main Lab endorsement recalled")
     ).select_related("performed_by").order_by("-occurred_at", "-pk")[:20]
     return render(request, "laboratory/lab_isolate_detail.html", {
+        **referral_tag_context(isolate, "referral", can_review_id_results(request.user)),
         "isolate": isolate, "biobank": biobank, "next_action": next_action(isolate, request.user),
         "isolate_progress": isolate_worksheet_steps(isolate),
         "disposition": isolate_disposition_summary(isolate),

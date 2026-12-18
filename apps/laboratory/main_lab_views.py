@@ -10,6 +10,7 @@ from .navigation import return_url
 from .main_lab_progress import main_lab_progress
 from .models import LaboratoryAccession, LaboratoryIsolate
 from .permissions import main_lab_required, can_access_main_lab
+from .referral_tags import referral_tag_context
 
 
 MAIN_LAB_STAGES = (
@@ -149,6 +150,7 @@ def main_lab_isolate_detail(request, isolate_id):
         if position + 1 < len(sibling_ids) else None
     )
     return render(request, "laboratory/main_lab_isolate.html", {
+        **referral_tag_context(isolate, "confirmatory", can_access_main_lab(request.user)),
         "isolate": isolate, "return_to": origin,
         "previous_isolate_url": previous_isolate_url,
         "next_isolate_url": next_isolate_url,

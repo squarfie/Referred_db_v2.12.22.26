@@ -1223,16 +1223,37 @@ class NonWorkingDay(models.Model):
     def __str__(self):
         return f"{self.date} - {self.description}"
 
-class Referral_Criteria(models.Model):
-    CATEGORIES = [
-        ("structured", "Structured survey"), ("emerging", "Emerging resistance"),
-        ("serotyping", "Serotyping and sequencing"), ("project", "Project / special surveillance"),
-        ("other", "Other referral criteria"),
-    ]
-    MATCH_TYPES = [
+class ReferralCategory(models.Model):
+    code = models.SlugField(max_length=20, unique=True)
+    label = models.CharField(max_length=100)
+    requires_project = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("label", "code")
+
+    def __str__(self):
+        return self.label
+
+
+class ReferralMatchType(models.Model):
+    BEHAVIORS = [
         ("all", "Refer all"), ("pan", "Pan susceptible"), ("amr", "With AMR"),
         ("ast", "Antibiotic result"), ("phenotype", "Phenotype"), ("manual", "Other / manual classification"),
     ]
+    code = models.SlugField(max_length=20, unique=True)
+    label = models.CharField(max_length=100)
+    behavior = models.CharField(max_length=20, choices=BEHAVIORS, default="manual")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("label", "code")
+
+    def __str__(self):
+        return self.label
+
+
+class Referral_Criteria(models.Model):
     Ref_Crit_Code = models.CharField(max_length=100, blank=True, null=True)
     Ref_Crit_Description = models.TextField(blank=True, null=True)
     Ref_Org_Code = models.CharField(max_length=100, blank=True, null=True)
@@ -1241,10 +1262,12 @@ class Referral_Criteria(models.Model):
     Ref_age = models.IntegerField(blank=True, null=True)
     age_unit = models.CharField(max_length=6, choices=[("days", "Days"), ("months", "Months"), ("years", "Years")], default="years")
     organism = models.ForeignKey(Organism_List, on_delete=models.PROTECT, null=True, blank=True)
-    category = models.CharField(max_length=20, choices=CATEGORIES, default="other")
+    category = models.ForeignKey(ReferralCategory, to_field="code", db_column="category",
+                                 on_delete=models.PROTECT, default="other")
     report_label = models.CharField(max_length=100, blank=True)
     project = models.CharField(max_length=100, blank=True)
-    match_type = models.CharField(max_length=20, choices=MATCH_TYPES, default="manual")
+    match_type = models.ForeignKey(ReferralMatchType, to_field="code", db_column="match_type",
+                                   on_delete=models.PROTECT, default="manual")
     specimens = models.ManyToManyField(SpecimenTypeModel, blank=True)
     specimen_requirements = models.TextField(blank=True)
     phenotype_pre = models.ManyToManyField(Phenotype_Pre, blank=True)
@@ -1260,6 +1283,8 @@ class Referral_Criteria(models.Model):
     effective_from = models.DateField(null=True, blank=True)
     effective_to = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    available_for_referral = models.BooleanField(default=True)
+    available_for_confirmatory = models.BooleanField(default=True)
 
     class Meta:
         db_table = "Referral_Criteria"
@@ -1269,6 +1294,12 @@ class Referral_Criteria(models.Model):
     
     def __str__(self):
         return self.Ref_Crit_Code or self.report_label or ""
+
+    def get_category_display(self):
+        return self.category.label
+
+    def get_match_type_display(self):
+        return self.match_type.label
 
 class Upload_Referral_Criteria(models.Model):
     File_uploadRefCrit = models.FileField(upload_to='uploads/referral_criteria/', null=True, blank=True)

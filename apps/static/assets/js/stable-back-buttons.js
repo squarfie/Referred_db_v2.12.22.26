@@ -2,32 +2,38 @@
   "use strict";
 
   var backButtonSelector = [
-    'a[data-stable-back-button]',
-    'button[data-stable-back-button]',
-    'input[data-stable-back-button]',
-    '[role="button"][data-stable-back-button]',
-    '.btn[data-stable-back-button]',
-    'a[data-back-target]',
-    'button[data-back-target]',
-    'input[data-back-target]',
-    '[role="button"][data-back-target]',
-    '.btn-back',
-    '.back-btn',
-    '[aria-label*="Back"]',
-    '[aria-label*="back"]',
-    '[title*="Back"]',
-    '[title*="back"]',
-    'a[onclick*="history.back"]',
-    'button[onclick*="history.back"]',
-    'input[onclick*="history.back"]',
-    '[role="button"][onclick*="history.back"]',
-    'a[onclick*="window.history.back"]',
-    'button[onclick*="window.history.back"]',
-    'input[onclick*="window.history.back"]',
-    '[role="button"][onclick*="window.history.back"]',
-    'a[href^="javascript:history.back"]',
-    'a[href^="javascript:window.history.back"]'
+    'a', 'button', 'input[type="button"]', 'input[data-stable-back-button]',
+    'input[data-back-target]', '[role="button"]', '.btn'
   ].join(",");
+
+  function localPage(value) {
+    if (!value || value.charAt(0) === "#") return null;
+    try {
+      var url = new URL(value, window.location.href);
+      if (url.origin !== window.location.origin || url.href === window.location.href) return null;
+      if (/^\/(login|logout|register)(\/|$)/i.test(url.pathname)) return null;
+      return url.href;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Keep the referring page with this history entry, including after reloads.
+  function rememberPreviousPage() {
+    var state = window.history.state;
+    if (state && state.arspPreviousPage !== undefined) {
+      return localPage(state.arspPreviousPage);
+    }
+    var previous = localPage(document.referrer);
+    try {
+      window.history.replaceState(Object.assign({}, state, { arspPreviousPage: previous }), "");
+    } catch (error) {
+      // The referrer still provides a fallback when history state is unavailable.
+    }
+    return previous;
+  }
+
+  var previousPage = rememberPreviousPage();
 
   function startsWithAny(path, prefixes) {
     return prefixes.some(function (prefix) {
@@ -217,17 +223,13 @@
     }
 
     var looksLikeBack =
-      text === "back" ||
-      text === "← back" ||
-      text === "< back" ||
-      text.indexOf(" back") !== -1 ||
-      text.indexOf("←") !== -1 ||
-      aria.indexOf("back") !== -1 ||
-      title.indexOf("back") !== -1 ||
+      /^(?:[←<]\s*)?back(?:\s|$)/.test(text) ||
+      /^back(?:\s|$)/.test(aria) ||
+      /^back(?:\s|$)/.test(title) ||
       element.classList.contains("btn-back") ||
       element.classList.contains("back-btn");
 
-  return (
+    return (
     element.hasAttribute("data-stable-back-button") ||
     element.hasAttribute("data-back-target") ||
     onclick.indexOf("history.back") !== -1 ||
@@ -235,7 +237,7 @@
       href.indexOf("javascript:history.back") === 0 ||
       href.indexOf("javascript:window.history.back") === 0 ||
       looksLikeBack
-    );
+    ) && !/^back to login$/.test(text) && element.getAttribute("target") !== "_blank";
   }
 
   function findBackButtonTarget(start) {
@@ -261,17 +263,9 @@
       }
 
       element.setAttribute("data-stable-back-button", "true");
-      element.style.pointerEvents = "auto";
-      element.style.cursor = "pointer";
-      if (!element.style.position || element.style.position === "static") {
-        element.style.position = "relative";
-      }
-      if (!element.style.zIndex) {
-        element.style.zIndex = "1000";
-      }
-
       if (!element.getAttribute("data-back-target")) {
-        element.setAttribute("data-back-target", resolveStableBackTarget());
+        element.setAttribute("data-back-target",
+          localPage(element.getAttribute("href")) || resolveStableBackTarget());
       }
       element.removeAttribute("onclick");
 
@@ -290,7 +284,8 @@
     function (event) {
       var backButton = findBackButtonTarget(event.target);
 
-      if (!backButton) {
+      if (!backButton || event.defaultPrevented || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
         return;
       }
 
@@ -300,7 +295,17 @@
         event.stopImmediatePropagation();
       }
 
-      window.location.assign(backButton.getAttribute("data-back-target") || resolveStableBackTarget());
+      if (previousPage && window.history.length > 1) {
+        window.history.back();
+      } else {
+        var fallback = previousPage || localPage(backButton.getAttribute("data-back-target")) ||
+          resolveStableBackTarget();
+        if (fallback !== window.location.pathname && fallback !== window.location.href) {
+          window.location.replace(fallback);
+        } else {
+          window.location.replace("/");
+        }
+      }
     },
     true
   );

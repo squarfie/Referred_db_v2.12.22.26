@@ -150,6 +150,8 @@ def monitoring(request):
         if f["stage"] == STAGE.CONFIRMATORY:
             qs = qs.filter(Q(identification_source="main_lab") | Q(referral_tags__stage=STAGE.CONFIRMATORY)).distinct()
         if f["organism"]:
+            if f["stage"] == STAGE.CONFIRMATORY:
+                qs = qs.filter(identification_source="main_lab")
             qs = qs.filter(**{org_field + "__iexact": f["organism"]})
         if f["q"]:
             qs = qs.filter(Q(accession_number__icontains=f["q"]) | Q(accession_range__batch__bat_Batch_Code__icontains=f["q"]))
@@ -171,7 +173,10 @@ def monitoring(request):
         query.pop("export", None)
         context["class_query"] = urlencode({**f, "tab": "classify", "page": page.number})
         context["page_query"] = urlencode({**f, "tab": "classify"})
-        context["organisms"] = sorted(set(cohort(f).exclude(**{org_field: ""}).values_list(org_field, flat=True)))
+        organism_qs = cohort(f)
+        if f["stage"] == STAGE.CONFIRMATORY:
+            organism_qs = organism_qs.filter(identification_source="main_lab")
+        context["organisms"] = sorted(set(organism_qs.exclude(**{org_field: ""}).values_list(org_field, flat=True)))
     return render(request, "laboratory/referral_monitoring.html", context)
 
 

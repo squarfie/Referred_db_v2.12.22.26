@@ -77,7 +77,7 @@
             <td>{{ row.isolate.accession_number }}</td>
             <td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td>
             <td>{{ row.isolate.site_organism_code|upper|default:"—" }}</td>
-            <td>{{ row.isolate.approved_organism_code|upper|default:"Pending" }}</td>
+            <td>{% if row.isolate.identification_source == "main_lab" %}{{ row.isolate.approved_organism_code|upper|default:"Pending" }}{% else %}Pending{% endif %}</td>
             <td>
               {% for tag in row.saved_referral_tags %}<p class="small text-muted mb-1">{{ tag.report_label }} — {{ tag.tagged_by|default:"—" }}, {{ tag.tagged_at|date:"M j, Y H:i" }}</p>{% endfor %}
               {% if can_edit %}

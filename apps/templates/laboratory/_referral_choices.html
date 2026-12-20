@@ -1,0 +1,18 @@
+{% if tagging_choices or saved_referral_tags %}
+  <fieldset>
+    <legend class="h6">Criteria for {{ tagging_organism_code|upper|default:"pending ID" }}</legend>
+    {% for criterion in tagging_choices %}
+      <label class="d-block mb-1"><input type="checkbox" name="criterion" value="{{ criterion.pk }}" {% if criterion.pk in saved_tag_ids %}checked{% endif %}> {{ criterion.report_label|default:criterion.Ref_Crit_Code }} <small class="text-muted">({{ criterion.category.label }})</small></label>
+    {% endfor %}
+    {% for tag in unavailable_tags %}
+      {% if tag.criterion_id not in tagging_choice_ids %}
+        <label class="d-block text-warning"><input type="checkbox" name="criterion" value="{{ tag.criterion_id }}" checked> {{ tag.organism_code|upper }} · {{ tag.report_label }} (saved; review)</label>
+      {% else %}
+        <p class="small text-warning">Saved organism {{ tag.organism_code|upper }} differs from current ID. Remove and reclassify if needed.</p>
+      {% endif %}
+    {% endfor %}
+  </fieldset>
+  <button class="btn btn-sm btn-primary mt-2" type="submit">Save criteria</button>
+{% else %}
+  <span class="text-muted">No criteria available. Check the organism identification and settings.</span>
+{% endif %}

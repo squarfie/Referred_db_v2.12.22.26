@@ -14,6 +14,7 @@
       </div>
     </div>
     <div class="receiving-hero-actions">
+      <a class="btn btn-outline-light" href="{% url 'laboratory_referral_monitoring' %}?tab=classify&amp;stage=confirmatory"><i class="fas fa-tags mr-1"></i>Referral Classification</a>
       <a class="btn btn-outline-light" href="{% url 'receiving_workflow_dashboard' %}?tab=received"><i class="fas fa-paper-plane mr-1" aria-hidden="true"></i>Endorse</a>
       {% if can_test %}<a class="btn btn-info" href="{% url 'laboratory_id_upload' %}"><i class="fas fa-file-upload mr-1" aria-hidden="true"></i>Upload ID Results</a>{% endif %}
     </div>

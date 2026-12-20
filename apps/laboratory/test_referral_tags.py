@@ -70,3 +70,113 @@ class ReferralTagTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(Referral_Criteria.objects.filter(pk=self.referral.pk).exists())
         self.assertTrue(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.referral).exists())
+
+    def test_multiple_matches_keep_stage_organisms_independent(self):
+        additional = Referral_Criteria.objects.create(
+            organism=self.kpn, Ref_Crit_Code="REF2", report_label="Emerging",
+        )
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_tag_save", args=[self.isolate.pk, "referral"])
+        self.client.post(url, {"criterion": [self.referral.pk, additional.pk]})
+        self.assertEqual(set(self.isolate.referral_tags.filter(stage="referral").values_list("criterion_id", flat=True)),
+                         {self.referral.pk, additional.pk})
+        self.client.force_login(self.main_user)
+        self.post_tag("confirmatory", self.confirmed)
+        self.assertEqual(set(self.isolate.referral_tags.filter(stage="referral").values_list("organism_code", flat=True)), {"KPN"})
+        self.assertEqual(self.isolate.referral_tags.get(stage="confirmatory").organism_code, "ECO")
+        self.client.force_login(self.lab_user)
+        self.client.post(url, {"criterion": [self.referral.pk, self.confirmed.pk]})
+        self.assertEqual(self.isolate.referral_tags.filter(stage="referral").count(), 2)
+        self.client.post(url, {"criterion": [additional.pk]})
+        self.assertEqual(self.isolate.referral_tags.get(stage="referral").criterion_id, additional.pk)
+        self.assertEqual(self.isolate.referral_tags.filter(stage="confirmatory").count(), 1)
+
+    def test_monitoring_filters_and_distinct_category_totals(self):
+        additional = Referral_Criteria.objects.create(organism=self.kpn, Ref_Crit_Code="REF2", report_label="Extra")
+        self.client.force_login(self.lab_user)
+        self.client.post(reverse("laboratory_referral_tag_save", args=[self.isolate.pk, "referral"]),
+                         {"criterion": [self.referral.pk, additional.pk]})
+        self.client.force_login(self.main_user)
+        self.post_tag("confirmatory", self.confirmed)
+        url = reverse("laboratory_referral_monitoring")
+        summary = self.client.get(url, {"year": 2026, "stage": "referral", "tab": "summary"})
+        self.assertEqual(summary.status_code, 200)
+        self.assertEqual(summary.context["unique_total"], 1)
+        self.assertEqual(sum(category["total"] for category in summary.context["categories"]), 1)
+        confirmed = self.client.get(url, {"year": 2026, "stage": "confirmatory", "tab": "classify", "organism": "ECO"})
+        self.assertEqual(confirmed.context["page"].paginator.count, 1)
+        site = self.client.get(url, {"year": 2026, "stage": "referral", "tab": "classify", "organism": "ECO"})
+        self.assertEqual(site.context["page"].paginator.count, 0)
+        export = self.client.get(url, {"year": 2026, "stage": "referral", "export": "csv"})
+        self.assertContains(export, "Distinct isolates")
+        self.assertContains(export, "KPN")
+        self.assertNotContains(export, "Confirmed")
+        self.assertEqual(self.client.post(reverse("laboratory_referral_monitoring_save", args=[self.isolate.pk]) +
+                                         "?stage=referral&year=2026", {"criterion": []}).status_code, 403)
+
+    def test_monthly_inventory_export(self):
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_receiving_register_export", args=["csv"])
+        response = self.client.get(url, {"year": 2026, "month": 11})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "TOTAL")
+        self.assertContains(response, "Accession / Stock")
+        response = self.client.get(reverse("laboratory_receiving_register_export", args=["xlsx"]),
+                                   {"year": 2026, "month": 11})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b"PK"))
+
+    def test_matrix_shows_checkbox_for_configured_stage_and_saves(self):
+        second = Referral_Criteria.objects.create(
+            organism=self.kpn, Ref_Crit_Code="REF2", report_label="Extra",
+        )
+        inactive = Referral_Criteria.objects.create(
+            organism=self.kpn, Ref_Crit_Code="OFF", report_label="Inactive", is_active=False,
+        )
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
+        self.assertEqual(response.status_code, 200)
+        row = response.context["class_rows"][0]
+        cells = {cell["id"]: cell for cell in row["cells"]}
+        self.assertTrue(cells[self.referral.pk]["eligible"])
+        self.assertTrue(cells[second.pk]["eligible"])
+        self.assertFalse(cells[inactive.pk]["editable"])
+        self.assertNotIn(self.confirmed.pk, cells)
+        self.assertContains(response, 'class="matrix-checkbox"')
+        self.assertContains(response, "Save Changes")
+        self.assertContains(response, "Total on this page")
+
+        save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
+        pk = self.isolate.pk
+        data = {"matrix_row": [pk], f"original_{pk}": "", f"criterion_{pk}": [self.referral.pk, second.pk]}
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.assertEqual(set(self.isolate.referral_tags.values_list("criterion_id", flat=True)),
+                         {self.referral.pk, second.pk})
+        # Invalid and stale requests must not remove the original tags.
+        data[f"original_{pk}"] = f"{self.referral.pk},{second.pk}"
+        data[f"criterion_{pk}"] = [inactive.pk]
+        self.client.post(save_url, data)
+        self.assertEqual(self.isolate.referral_tags.count(), 2)
+        data[f"original_{pk}"] = ""
+        data[f"criterion_{pk}"] = [self.referral.pk]
+        self.client.post(save_url, data)
+        self.assertEqual(self.isolate.referral_tags.count(), 2)
+        self.client.force_login(self.main_user)
+        self.assertEqual(self.client.post(save_url, data).status_code, 403)
+
+    def test_matrix_legacy_codes_with_spaces_and_no_matching_criteria_warning(self):
+        self.referral.delete()
+        legacy = Referral_Criteria.objects.create(
+            Ref_Org_Code=" kPn ", Ref_Crit_Code="LEGACY", report_label="Legacy",
+        )
+        self.assertEqual(list(matching_criteria(self.isolate, "referral")), [legacy])
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
+        self.assertContains(response, "Legacy")
+        self.assertContains(response, 'class="matrix-checkbox"')
+        legacy.delete()
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
+        self.assertContains(response, "No referral criteria configured for KPN.")
+        self.assertNotContains(response, 'class="matrix-checkbox"')

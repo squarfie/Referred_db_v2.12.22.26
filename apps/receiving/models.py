@@ -738,7 +738,7 @@ class LaboratoryReferralTag(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=("isolate", "stage"), name="unique_isolate_referral_tag_stage"),
+            models.UniqueConstraint(fields=("isolate", "stage", "criterion"), name="unique_isolate_stage_criterion"),
         ]
 
 

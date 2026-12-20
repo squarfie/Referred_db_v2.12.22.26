@@ -70,3 +70,58 @@ class ReferralTagTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(Referral_Criteria.objects.filter(pk=self.referral.pk).exists())
         self.assertTrue(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.referral).exists())
+
+    def test_multiple_matches_keep_stage_organisms_independent(self):
+        additional = Referral_Criteria.objects.create(
+            organism=self.kpn, Ref_Crit_Code="REF2", report_label="Emerging",
+        )
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_tag_save", args=[self.isolate.pk, "referral"])
+        self.client.post(url, {"criterion": [self.referral.pk, additional.pk]})
+        self.assertEqual(set(self.isolate.referral_tags.filter(stage="referral").values_list("criterion_id", flat=True)),
+                         {self.referral.pk, additional.pk})
+        self.client.force_login(self.main_user)
+        self.post_tag("confirmatory", self.confirmed)
+        self.assertEqual(set(self.isolate.referral_tags.filter(stage="referral").values_list("organism_code", flat=True)), {"KPN"})
+        self.assertEqual(self.isolate.referral_tags.get(stage="confirmatory").organism_code, "ECO")
+        self.client.force_login(self.lab_user)
+        self.client.post(url, {"criterion": [self.referral.pk, self.confirmed.pk]})
+        self.assertEqual(self.isolate.referral_tags.filter(stage="referral").count(), 2)
+        self.client.post(url, {"criterion": [additional.pk]})
+        self.assertEqual(self.isolate.referral_tags.get(stage="referral").criterion_id, additional.pk)
+        self.assertEqual(self.isolate.referral_tags.filter(stage="confirmatory").count(), 1)
+
+    def test_monitoring_filters_and_distinct_category_totals(self):
+        additional = Referral_Criteria.objects.create(organism=self.kpn, Ref_Crit_Code="REF2", report_label="Extra")
+        self.client.force_login(self.lab_user)
+        self.client.post(reverse("laboratory_referral_tag_save", args=[self.isolate.pk, "referral"]),
+                         {"criterion": [self.referral.pk, additional.pk]})
+        self.client.force_login(self.main_user)
+        self.post_tag("confirmatory", self.confirmed)
+        url = reverse("laboratory_referral_monitoring")
+        summary = self.client.get(url, {"year": 2026, "stage": "referral", "tab": "summary"})
+        self.assertEqual(summary.status_code, 200)
+        self.assertEqual(summary.context["unique_total"], 1)
+        self.assertEqual(sum(category["total"] for category in summary.context["categories"]), 1)
+        confirmed = self.client.get(url, {"year": 2026, "stage": "confirmatory", "tab": "classify", "organism": "ECO"})
+        self.assertEqual(confirmed.context["page"].paginator.count, 1)
+        site = self.client.get(url, {"year": 2026, "stage": "referral", "tab": "classify", "organism": "ECO"})
+        self.assertEqual(site.context["page"].paginator.count, 0)
+        export = self.client.get(url, {"year": 2026, "stage": "referral", "export": "csv"})
+        self.assertContains(export, "Distinct isolates")
+        self.assertContains(export, "KPN")
+        self.assertNotContains(export, "Confirmed")
+        self.assertEqual(self.client.post(reverse("laboratory_referral_monitoring_save", args=[self.isolate.pk]) +
+                                         "?stage=referral&year=2026", {"criterion": []}).status_code, 403)
+
+    def test_monthly_inventory_export(self):
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_receiving_register_export", args=["csv"])
+        response = self.client.get(url, {"year": 2026, "month": 11})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "TOTAL")
+        self.assertContains(response, "Accession / Stock")
+        response = self.client.get(reverse("laboratory_receiving_register_export", args=["xlsx"]),
+                                   {"year": 2026, "month": 11})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b"PK"))

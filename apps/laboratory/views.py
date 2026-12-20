@@ -61,7 +61,35 @@ def laboratory_biobank_list(request):
     return render(request, "laboratory/lab_biobank_list.html", _biobank_inventory_context(request))
 
 
-def _biobank_inventory_context(request):
+@login_required
+@lab_worklist_required
+def laboratory_biobank_export(request, file_format):
+    from .report_exports import export_table
+    isolates, _, _, _ = _biobank_inventory_queryset(request)
+    headers = ("Accession", "Site", "Batch", "Referral date", "Status", "Site ID",
+               "Confirmed ID", "ID source", "Preservation method", "Harvested",
+               "Storage location", "Box", "Position")
+
+    def rows():
+        for isolate in isolates.iterator(chunk_size=1000):
+            bank = getattr(isolate, "biobank", None)
+            def value(field):
+                return getattr(bank, field, None) or ""
+            batch = isolate.accession_range
+            box = (value("storage_box") or
+                   " ".join(str(value(f)) for f in ("lyo_box_name", "lyo_box_number")).strip() or
+                   " ".join(str(value(f)) for f in ("supplementary_box_name", "supplementary_box_number")).strip())
+            yield (isolate.accession_number, batch.laboratory_receiving.receipt.site.SiteCode,
+                   batch.reference_range, str(batch.date_referred), isolate.get_status_display(),
+                   isolate.site_organism_code, isolate.approved_organism_code,
+                   isolate.get_identification_source_display(), value("preservation_method"),
+                   str(value("date_harvested")),
+                   value("storage_location") or value("lyo_location") or value("supplementary_location"),
+                   box, value("box_position") or value("lyo_position") or value("supplementary_position"))
+    return export_table("biobank-inventory", file_format, headers, rows())
+
+
+def _biobank_inventory_queryset(request):
     search = (request.GET.get("q") or "").strip()
     S = LaboratoryIsolate.Status
     final = final_banking_filter()
@@ -96,6 +124,11 @@ def _biobank_inventory_context(request):
             matches |= Q(accession_range__start_number=int(bounds[0]),
                          accession_range__end_number=int(bounds[1]))
         isolates = isolates.filter(matches)
+    return isolates, tabs, selected_tab, search
+
+
+def _biobank_inventory_context(request):
+    isolates, tabs, selected_tab, search = _biobank_inventory_queryset(request)
     batches = LaboratoryAccession.objects.filter(
         pk__in=isolates.values("accession_range_id")
     ).select_related("laboratory_receiving__receipt__site").order_by(

@@ -1,39 +1,21 @@
 <section class="receiving-surface receiving-form-card mb-4" id="referral-tag">
   <div class="receiving-card-header">
-    <h2><i class="fas fa-tag mr-2" aria-hidden="true"></i>{{ tagging_stage_title }} criterion</h2>
-    <p>Record the referral classification for this isolate using the configured criteria.</p>
+    <h2>{{ tagging_stage_title }} criteria</h2>
   </div>
   <div class="receiving-card-body">
-    {% if other_referral_tag %}
-      <div class="receiving-note mb-3">
-        <strong>{{ other_referral_tag.get_stage_display }}</strong>
-        <span>{{ other_referral_tag.organism_code|upper }} · {{ other_referral_tag.report_label }}</span>
-      </div>
-    {% endif %}
-    {% if saved_referral_tag %}
-      <p class="small mb-2"><strong>Saved:</strong> {{ saved_referral_tag.organism_code|upper }} · {{ saved_referral_tag.report_label }} <span class="text-muted">({{ saved_referral_tag.tagged_by|default:"—" }}, {{ saved_referral_tag.tagged_at|date:"M j, Y g:i A" }})</span></p>
-      {% if not saved_tag_available %}<p class="small text-warning">The saved criterion is no longer available for this identification. Review the tag before reporting.</p>{% endif %}
-    {% endif %}
-    {% if can_edit_referral_tag and tagging_organism_code %}
-      <form method="post" action="{% url 'laboratory_referral_tag_save' isolate.pk tagging_stage %}" class="row align-items-end">
+    {% for tag in other_referral_tags %}
+      <p class="small mb-1"><strong>{{ tag.get_stage_display }}:</strong> {{ tag.organism_code|upper }} · {{ tag.report_label }}</p>
+    {% endfor %}
+    {% for tag in saved_referral_tags %}
+      <p class="small mb-1"><strong>Saved:</strong> {{ tag.organism_code|upper }} · {{ tag.report_label }} ({{ tag.tagged_by|default:"—" }}, {{ tag.tagged_at|date:"M j, Y g:i A" }})</p>
+    {% endfor %}
+    {% if can_edit_referral_tag %}
+      <form method="post" action="{% url 'laboratory_referral_tag_save' isolate.pk tagging_stage %}">
         {% csrf_token %}
         {% if return_to %}<input type="hidden" name="next" value="{{ return_to }}">{% endif %}
-        <div class="col-md-9 mb-2">
-          <label for="referral-criterion-selection">Criterion for {{ tagging_organism_code|upper }}</label>
-          <select class="form-control" name="criterion" id="referral-criterion-selection">
-            <option value="">Not tagged</option>
-            {% if saved_referral_tag and not saved_tag_available %}<option value="{{ saved_referral_tag.criterion_id }}" selected>{{ saved_referral_tag.criterion_code }} · {{ saved_referral_tag.report_label }} (saved)</option>{% endif %}
-            {% for criterion in tagging_choices %}
-              <option value="{{ criterion.pk }}" {% if saved_referral_tag.criterion_id == criterion.pk %}selected{% endif %}>{{ criterion.Ref_Crit_Code }} · {{ criterion.report_label }} — {{ criterion.get_category_display }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-3 mb-2"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Save tag</button></div>
+        {% include "laboratory/_referral_choices.html" %}
       </form>
-      {% if not tagging_choices %}<p class="small text-muted mb-0">No active criteria are configured for this organism and stage.</p>{% endif %}
-    {% elif not tagging_organism_code %}
-      <p class="text-muted mb-0">Record the organism identification for this stage to select a criterion.</p>
-    {% elif not saved_referral_tag %}
+    {% elif not saved_referral_tags %}
       <p class="text-muted mb-0">Not tagged.</p>
     {% endif %}
   </div>

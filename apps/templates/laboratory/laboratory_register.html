@@ -13,6 +13,8 @@
       <p class="receiving-hero-subtitle">Generated from finalized laboratory receiving and batch records.</p></div></div>
     <div class="receiving-hero-actions"><a class="btn btn-outline-light" href="{% url 'laboratory_receiving_dashboard' %}">Laboratory Receiving</a>
       {% if user_access.is_admin %}<a class="btn btn-outline-light" href="{% url 'inventory_column_settings' %}">Inventory Columns</a>{% endif %}
+      <a class="btn btn-outline-light" href="{% url 'laboratory_receiving_register_export' 'xlsx' %}?month={{ month }}&amp;year={{ year }}">Excel</a>
+      <a class="btn btn-outline-light" href="{% url 'laboratory_receiving_register_export' 'csv' %}?month={{ month }}&amp;year={{ year }}">CSV</a>
       <a class="btn btn-info" target="_blank" rel="noopener" href="{% url 'laboratory_receiving_register_pdf' %}?month={{ month }}&amp;year={{ year }}"><i class="fas fa-file-pdf mr-1" aria-hidden="true"></i>Print PDF</a></div>
   </header>
   <div class="receiving-content">

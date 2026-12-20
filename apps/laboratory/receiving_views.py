@@ -707,6 +707,40 @@ def laboratory_receiving_register(request):
 
 @login_required
 @lab_receiving_read_required
+def laboratory_receiving_register_export(request, file_format):
+    from .report_exports import export_table
+    _, month, year, _, rows, totals, organism_totals, columns = _register_context(request)
+    codes = [column.inventory_key for column in columns]
+    headers = ["Date received", "Site", "Received", "Rejected", "Accepted",
+               "Date referred", "Batch", "Isolate count", "Accession / Stock"]
+    headers += [f"{short} ({code})" for code, short, _ in column_headers(columns)] + ["Staff"]
+
+    def export_rows():
+        for row in rows:
+            record, accession = row["record"], row["accession"]
+            receipt = record.receipt
+            first = row["first"]
+            staff = receipt.lab_received_by
+            yield [
+                str(receipt.lab_date_received or "") if first else "",
+                receipt.site.SiteCode if first else "",
+                record.total_isolates_received if first else "",
+                record.isolates_rejected if first else "",
+                record.isolates_accepted if first else "",
+                str(accession.date_referred) if accession else "",
+                f"{accession.batch_number}/{accession.total_batches}" if accession else "",
+                accession.isolate_count if accession else "",
+                accession.reference_range if accession else "",
+            ] + [row["organisms"][code] for code in codes] + [
+                (staff.get_full_name() or staff.username) if first and staff else ""
+            ]
+        yield ["TOTAL", "", totals["received"], totals["rejected"], totals["accepted"],
+               "", "", totals["batch"], ""] + [organism_totals[code] for code in codes] + [""]
+    return export_table(f"receiving-inventory-{year}-{month:02d}", file_format, headers, export_rows())
+
+
+@login_required
+@lab_receiving_read_required
 def laboratory_receiving_register_pdf(request):
     _form, month, year, records, _rows, _totals, _organism_totals, columns = _register_context(request)
     response = HttpResponse(render_register_pdf(records, month, year, columns), content_type="application/pdf")

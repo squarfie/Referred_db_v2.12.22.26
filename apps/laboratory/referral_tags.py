@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q
+from django.db.models.functions import Lower, Trim
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
@@ -15,23 +16,30 @@ from .permissions import can_access_main_lab, can_review_id_results
 
 def stage_organism(isolate, stage):
     if stage == LaboratoryReferralTag.Stage.REFERRAL:
-        return isolate.site_organism_code
+        return (isolate.site_organism_code or "").strip()
     if isolate.identification_source == "main_lab":
-        return isolate.approved_organism_code
+        return (isolate.approved_organism_code or "").strip()
     return ""
 
 
-def matching_criteria(isolate, stage):
-    code = stage_organism(isolate, stage)
+def organism_criteria(code):
+    code = (code or "").strip().lower()
     if not code:
         return Referral_Criteria.objects.none()
+    return Referral_Criteria.objects.annotate(
+        catalog_code=Lower(Trim("organism__Whonet_Org_Code")),
+        legacy_code=Lower(Trim("Ref_Org_Code")),
+    ).filter(
+        Q(catalog_code=code) | Q(organism__isnull=True, legacy_code=code)
+    ).select_related("category", "organism").order_by("category", "report_label", "Ref_Crit_Code", "pk")
+
+
+def matching_criteria(isolate, stage):
     availability = ("available_for_referral" if stage == LaboratoryReferralTag.Stage.REFERRAL
                     else "available_for_confirmatory")
-    return Referral_Criteria.objects.filter(
-        Q(organism__Whonet_Org_Code__iexact=code)
-        | Q(organism__isnull=True, Ref_Org_Code__iexact=code),
-        is_active=True, **{availability: True},
-    ).select_related("category").order_by("category", "report_label", "Ref_Crit_Code")
+    return organism_criteria(stage_organism(isolate, stage)).filter(
+        is_active=True, **{availability: True}
+    )
 
 
 def can_edit_stage(user, stage):

@@ -16,7 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.home.models import Referral_Criteria, SiteData
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReceiving, LaboratoryReferralTag
 from .permissions import lab_worklist_required
-from .referral_tags import can_edit_stage, referral_tag_context, replace_referral_tags
+from .referral_tags import can_edit_stage, organism_criteria, referral_tag_context, replace_referral_tags
 from .report_exports import export_table
 
 # The four scheduled site groups in the supplied 2026 SUMMARY, not calendar weeks.
@@ -117,6 +117,70 @@ def summary_data(f, site_codes):
     return groups, sites, rows, list(categories.values()), unique_counts
 
 
+def classification_matrix(class_rows, stage):
+    """Expose configured criteria for the page's organisms, not invented classifications."""
+    columns = {}
+    availability = "available_for_referral" if stage == STAGE.REFERRAL else "available_for_confirmatory"
+    by_code = {}
+    for row in class_rows:
+        code = row["tagging_organism_code"].strip().lower()
+        if code not in by_code:
+            by_code[code] = list(organism_criteria(code))
+        configured = {item.pk: item for item in by_code[code]}
+        columns.update(configured)
+        for tag in row["saved_referral_tags"]:
+            columns[tag.criterion_id] = tag.criterion
+        row["configured"] = configured
+        row["can_save"] = bool(row["tagging_choice_ids"] or row["saved_tag_ids"])
+        if not code:
+            row["criterion_status"] = "No organism identification for this stage."
+        elif not configured:
+            row["criterion_status"] = f"No referral criteria configured for {code.upper()}."
+        elif not row["tagging_choice_ids"]:
+            row["criterion_status"] = f"Criteria for {code.upper()} are inactive or not enabled for this stage."
+        else:
+            row["criterion_status"] = ""
+        row["original_ids"] = ",".join(str(pk) for pk in sorted(row["saved_tag_ids"]))
+
+    # If no organism on this page matches, still show the configured active stage
+    # columns as unavailable so users can distinguish missing setup from a hidden UI.
+    if class_rows and not columns:
+        columns.update({item.pk: item for item in Referral_Criteria.objects.filter(
+            is_active=True, **{availability: True}
+        ).select_related("category", "organism")})
+
+    def column_code(item):
+        return ((item.organism.Whonet_Org_Code if item.organism_id else item.Ref_Org_Code) or "").strip().upper()
+
+    matrix_columns = [
+        {"id": item.pk, "organism": column_code(item),
+         "label": item.report_label or item.Ref_Crit_Code or str(item.pk),
+         "code": item.Ref_Crit_Code, "category": item.category.label,
+         "total": sum(item.pk in row["saved_tag_ids"] for row in class_rows)}
+        for item in sorted(columns.values(), key=lambda item: (
+            column_code(item), item.category.label, item.report_label or item.Ref_Crit_Code or "", item.pk))
+    ]
+    for row in class_rows:
+        row["cells"] = []
+        for col in matrix_columns:
+            pk = col["id"]
+            checked = pk in row["saved_tag_ids"]
+            eligible = pk in row["tagging_choice_ids"]
+            reason = ""
+            if checked and not eligible:
+                reason = "Saved criterion no longer available; untick to remove."
+            elif pk in row["configured"] and not eligible:
+                item = row["configured"][pk]
+                reason = "Inactive criterion" if not item.is_active else (
+                    "Not enabled for this stage" if not getattr(item, availability) else "Criterion unavailable")
+            elif not eligible:
+                reason = "Not applicable to this organism."
+            row["cells"].append({"id": pk, "checked": checked, "eligible": eligible,
+                                 "editable": eligible or checked, "reason": reason,
+                                 "label": col["label"]})
+    return matrix_columns
+
+
 @login_required
 @lab_worklist_required
 @require_GET
@@ -168,9 +232,12 @@ def monitoring(request):
             {"isolate": item, **referral_tag_context(item, f["stage"], context["can_edit"])}
             for item in page.object_list
         ]
-        query = request.GET.copy()
-        query.pop("page", None)
-        query.pop("export", None)
+        context["matrix_columns"] = classification_matrix(context["class_rows"], f["stage"])
+        context["matrix_has_editable"] = any(row["can_save"] for row in context["class_rows"])
+        context["matrix_colspan"] = len(context["matrix_columns"]) + 5
+        context["active_stage_criteria_count"] = Referral_Criteria.objects.filter(
+            is_active=True, **{("available_for_referral" if f["stage"] == STAGE.REFERRAL else "available_for_confirmatory"): True}
+        ).count()
         context["class_query"] = urlencode({**f, "tab": "classify", "page": page.number})
         context["page_query"] = urlencode({**f, "tab": "classify"})
         organism_qs = cohort(f)
@@ -196,3 +263,46 @@ def save_monitoring_tags(request, isolate_id):
         messages.success(request, f"Criteria saved for {isolate.accession_number}.")
     query = urlencode({**f, "tab": "classify", "page": request.GET.get("page", "1")})
     return redirect(reverse("laboratory_referral_monitoring") + "?" + query)
+
+
+def _parse_matrix_ids(values):
+    if any(not value.isdecimal() or len(value) > 18 for value in values):
+        raise ValidationError("Invalid classification selection.")
+    return {int(value) for value in values}
+
+
+@login_required
+@require_POST
+def save_monitoring_matrix(request):
+    f = filters(request)
+    if not can_edit_stage(request.user, f["stage"]):
+        return HttpResponseForbidden()
+    destination = reverse("laboratory_referral_monitoring") + "?" + urlencode(
+        {**f, "tab": "classify", "page": request.GET.get("page", "1")})
+    try:
+        row_ids = _parse_matrix_ids(request.POST.getlist("matrix_row"))
+        if not row_ids or len(row_ids) > 25:
+            raise ValidationError("Select a valid page of isolates.")
+        with transaction.atomic():
+            isolates = list(cohort(f).filter(pk__in=row_ids).order_by("pk").select_for_update())
+            if len(isolates) != len(row_ids):
+                raise ValidationError("An isolate is no longer part of the selected report.")
+            changed = 0
+            for isolate in isolates:
+                original = request.POST.get(f"original_{isolate.pk}")
+                if original is None:
+                    raise ValidationError("Missing classification state. Reload the page.")
+                before = _parse_matrix_ids(original.split(",") if original else [])
+                submitted = request.POST.getlist(f"criterion_{isolate.pk}")
+                selected = _parse_matrix_ids(submitted)
+                if selected == before:
+                    continue
+                current = set(isolate.referral_tags.filter(stage=f["stage"]).values_list("criterion_id", flat=True))
+                if current != before:
+                    raise ValidationError(f"{isolate.accession_number} was changed by another user. Reload and try again.")
+                replace_referral_tags(isolate, f["stage"], submitted, request.user)
+                changed += 1
+        messages.success(request, f"Saved classification changes for {changed} isolate(s).")
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    return redirect(destination)

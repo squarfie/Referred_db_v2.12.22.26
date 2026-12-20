@@ -6,6 +6,7 @@ from .referral_tags import save_referral_tag
 urlpatterns = [
     path("laboratory-receiving/register/export/<str:file_format>/", receiving_views.laboratory_receiving_register_export, name="laboratory_receiving_register_export"),
     path("referral-monitoring/", referral_monitoring.monitoring, name="laboratory_referral_monitoring"),
+    path("referral-monitoring/save/", referral_monitoring.save_monitoring_matrix, name="laboratory_referral_monitoring_matrix_save"),
     path("referral-monitoring/<int:isolate_id>/save/", referral_monitoring.save_monitoring_tags, name="laboratory_referral_monitoring_save"),
     path("biobank-inventory/export/<str:file_format>/", views.laboratory_biobank_export, name="laboratory_biobank_export"),
     path("laboratory-worklist/<int:isolate_id>/referral-tag/<str:stage>/", save_referral_tag, name="laboratory_referral_tag_save"),

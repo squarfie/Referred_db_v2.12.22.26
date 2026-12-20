@@ -11,7 +11,17 @@
 .ref-summary .category-row td { background: #d9eef2; font-weight: 700; }
 .ref-summary .quota-met { background: #ffebba; }
 .ref-summary .quota-over { background: #f8d7da; }
-.ref-class td { vertical-align: top; }
+.ref-class { white-space: nowrap; }
+.ref-class th,.ref-class td { vertical-align: middle; }
+.ref-class .criterion-cell { text-align: center; min-width: 105px; }
+.ref-class .criterion-heading { text-align: center; max-width: 180px; white-space: normal; }
+.ref-class .matrix-checkbox { appearance: auto !important; -webkit-appearance: checkbox !important; position: static !important; opacity: 1 !important; width: 19px; height: 19px; cursor: pointer; accent-color: #087e91; }
+.ref-class .matrix-checkbox:disabled { cursor: not-allowed; }
+.ref-class .matrix-status { min-width: 200px; max-width: 300px; white-space: normal; }
+.ref-class .matrix-na { color: #9aabb5; }
+.ref-class tfoot { background: #edf8fc; font-weight: 700; }
+.ref-class .matrix-accession { position: sticky; left: 0; background: #f5fafc; z-index: 1; }
+.ref-class thead .matrix-accession { background: #103e50; color: white; }
 </style>
 {% endblock %}
 {% block content %}
@@ -71,22 +81,58 @@
         {% else %}
         {% if criterion %}<p class="small">Showing accessions contributing to a summary criterion. <a href="?tab=classify&amp;{{ common_query }}">Clear criterion filter</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}
-        <div class="table-responsive"><table class="table receiving-table ref-class"><thead><tr><th>Accession</th><th>Site</th><th>Site ID</th><th>Confirmed ID</th><th>Criteria for selected stage</th></tr></thead><tbody>
-          {% for row in class_rows %}
-          <tr>
-            <td>{{ row.isolate.accession_number }}</td>
-            <td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td>
-            <td>{{ row.isolate.site_organism_code|upper|default:"—" }}</td>
-            <td>{% if row.isolate.identification_source == "main_lab" %}{{ row.isolate.approved_organism_code|upper|default:"Pending" }}{% else %}Pending{% endif %}</td>
-            <td>
-              {% for tag in row.saved_referral_tags %}<p class="small text-muted mb-1">{{ tag.report_label }} — {{ tag.tagged_by|default:"—" }}, {{ tag.tagged_at|date:"M j, Y H:i" }}</p>{% endfor %}
-              {% if can_edit %}
-              <form method="post" action="{% url 'laboratory_referral_monitoring_save' row.isolate.pk %}?{{ class_query }}">{% csrf_token %}{% include "laboratory/_referral_choices.html" with tagging_choices=row.tagging_choices tagging_organism_code=row.tagging_organism_code saved_tag_ids=row.saved_tag_ids saved_referral_tags=row.saved_referral_tags unavailable_tags=row.unavailable_tags tagging_choice_ids=row.tagging_choice_ids only %}</form>
-              {% elif not row.saved_referral_tags %}<span class="text-muted">Not tagged</span>{% endif %}
-            </td>
-          </tr>
-          {% empty %}<tr><td colspan="5" class="text-muted text-center">No matching isolates.</td></tr>{% endfor %}
-        </tbody></table></div>
+        {% if class_rows and not matrix_has_editable %}
+        <div class="alert alert-warning mb-3" role="status">
+          {% if not active_stage_criteria_count %}No active referral criteria are enabled for this stage.
+          {% else %}No active criteria enabled for this stage match the organisms on this page.{% endif %}
+          Add or enable the corresponding organism criteria in Settings.
+          {% if user_access.nav_can_view_settings %}<a href="{% url 'settings_page' %}?tab=ref_criteria" class="alert-link">Open Referrable Criteria</a>{% endif %}
+        </div>
+        {% else %}
+        <p class="small text-muted mb-2">Tick the applicable configured criteria and select Save Changes. Disabled boxes are not applicable to this organism or are unavailable for this stage.</p>
+        {% endif %}
+        <form method="post" id="classification-matrix" action="{% url 'laboratory_referral_monitoring_matrix_save' %}?{{ class_query }}">
+          {% csrf_token %}
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Referral classification matrix">
+            <table class="table receiving-table ref-class" id="referral-matrix">
+              <thead><tr>
+                <th class="matrix-accession">Accession</th><th>Site</th><th>Site ID</th><th>Confirmed ID</th>
+                {% for col in matrix_columns %}
+                <th class="criterion-heading" scope="col" title="{{ col.category }} · {{ col.code }}"><span>{{ col.organism }}</span><br>{{ col.label }}</th>
+                {% endfor %}
+                <th>Classification status</th>
+              </tr></thead>
+              <tbody>
+              {% for row in class_rows %}
+                <tr>
+                  <td class="matrix-accession">{{ row.isolate.accession_number }}
+                    {% if can_edit and row.can_save %}
+                    <input type="hidden" name="matrix_row" value="{{ row.isolate.pk }}">
+                    <input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}">
+                    {% endif %}
+                  </td>
+                  <td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td>
+                  <td>{{ row.isolate.site_organism_code|upper|default:"—" }}</td>
+                  <td>{% if row.isolate.identification_source == "main_lab" %}{{ row.isolate.approved_organism_code|upper|default:"Pending" }}{% else %}Pending{% endif %}</td>
+                  {% for cell in row.cells %}
+                  <td class="criterion-cell">
+                    <input class="matrix-checkbox" type="checkbox" name="criterion_{{ row.isolate.pk }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" aria-label="{{ row.isolate.accession_number }} — {{ cell.label }}" title="{{ cell.reason|default:cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}>
+                  </td>
+                  {% endfor %}
+                  <td class="matrix-status">
+                    {% if row.criterion_status %}<span class="text-muted">{{ row.criterion_status }}</span>{% endif %}
+                    {% for tag in row.saved_referral_tags %}<div class="small text-muted">{{ tag.report_label }} · {{ tag.tagged_by|default:"—" }} · {{ tag.tagged_at|date:"M j, Y H:i" }}</div>{% endfor %}
+                    {% if row.unavailable_tags %}<div class="small text-warning">Review saved criteria against the current identification.</div>{% endif %}
+                    {% if not row.criterion_status and not row.saved_referral_tags %}<span class="text-muted">Not tagged</span>{% endif %}
+                  </td>
+                </tr>
+              {% empty %}<tr><td colspan="{{ matrix_colspan }}" class="text-muted text-center">No matching isolates.</td></tr>{% endfor %}
+              </tbody>
+              {% if matrix_columns %}<tfoot><tr><th colspan="4">Total on this page</th>{% for col in matrix_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}<td></td></tr></tfoot>{% endif %}
+            </table>
+          </div>
+          {% if can_edit and matrix_has_editable %}<div class="d-flex align-items-center justify-content-end mt-3"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Save Changes</button></div>{% endif %}
+        </form>
         <div class="d-flex justify-content-between align-items-center">
           <span class="small">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} isolates</span>
           <div>{% if page.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</div>
@@ -98,6 +144,20 @@
 </main>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  const matrix = document.getElementById("referral-matrix");
+  if (matrix) {
+    function updateTotals() {
+      const counts = new Map();
+      matrix.querySelectorAll("input[data-matrix-criterion]:checked").forEach(function (checkbox) {
+        const key = checkbox.dataset.matrixCriterion;
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      matrix.querySelectorAll("[data-matrix-total]").forEach(function (cell) {
+        cell.textContent = counts.get(cell.dataset.matrixTotal) || 0;
+      });
+    }
+    matrix.addEventListener("change", updateTotals);
+  }
   const stage = document.getElementById("ref-stage");
   stage.addEventListener("change", function () {
     const organism = document.getElementById("ref-org");

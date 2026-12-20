@@ -525,6 +525,13 @@ def settings_page(request):
             | Q(project__icontains=referral_query)
         )
     referral_page = Paginator(referral_records, 25).get_page(request.GET.get("referral_page"))
+    referral_codes_by_organism = {}
+    for organism_code, legacy_code, criterion_code in Referral_Criteria.objects.values_list(
+        "organism__Whonet_Org_Code", "Ref_Org_Code", "Ref_Crit_Code"
+    ):
+        code = (organism_code or legacy_code or "").strip().upper()
+        if code and criterion_code:
+            referral_codes_by_organism.setdefault(code, []).append(criterion_code.strip().upper())
     edit_tat_config_id = request.GET.get("edit_tat_config") or request.GET.get("edit")
     edit_concordance_rule_id = request.GET.get("edit_concordance_rule")
     edit_non_working_id = request.GET.get("edit_non_working")
@@ -658,6 +665,7 @@ def settings_page(request):
         "edit_referral": edit_referral,
         "referral_page": referral_page,
         "referral_query": referral_query,
+        "referral_codes_by_organism": referral_codes_by_organism,
         "referral_option_kind": option_kind,
         "referral_option_edit_id": option_edit_id,
         "referral_category_form": category_form,

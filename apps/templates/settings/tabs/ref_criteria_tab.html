@@ -56,15 +56,31 @@
       {% if ref_criteria_form.errors %}<div class="alert alert-danger">Please correct the highlighted fields. {{ ref_criteria_form.non_field_errors }}</div>{% endif %}
       <h6 class="text-info font-weight-bold mb-3">Organism and reporting</h6>
       <div class="row">
+        <!-- #.label_tag is used to render the label for the organism field in the form. It will display the label text associated with the organism field, which is typically defined in the form's model or form class. -->
         <div class="col-12 mb-3">
-          {{ ref_criteria_form.organism.label_tag }}
-          <input type="search" class="form-control mb-2" id="referral-organism-search" placeholder="Search organism name or WHONET code" aria-label="Search organisms">
-          {{ ref_criteria_form.organism }}
+          <div class="row align-items-end">
+            <div class="col-lg-5 mb-2 mb-lg-0">
+              <label for="referral-organism-search">Search organism</label>
+              <div class="input-group">
+                <input type="search" class="form-control" id="referral-organism-search" placeholder="Name or WHONET code" aria-label="Search organisms">
+                <div class="input-group-append">
+                  <button type="button" class="btn btn-primary" id="referral-organism-search-button"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              {{ ref_criteria_form.organism.label_tag }}
+              {{ ref_criteria_form.organism }}
+            </div>
+          </div>
+          <small id="referral-organism-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           {% for error in ref_criteria_form.organism.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 col-xl-4 mb-3">
           {{ ref_criteria_form.Ref_Crit_Code.label_tag }}
+          <span tabindex="0" class="text-info ml-1" title="A unique reference code for a criterion within the selected organism. For example, ECO-PAN identifies an E. coli pan-susceptible rule." aria-label="Criterion code identifies a specific referral rule within an organism."><i class="fas fa-info-circle" aria-hidden="true"></i></span>
           {{ ref_criteria_form.Ref_Crit_Code }}
+          <small class="form-text text-muted">Suggested from the organism code. You can edit it to distinguish rules, e.g. ECO-PAN or ECO-CARBA.</small>
           {% for error in ref_criteria_form.Ref_Crit_Code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 col-xl-4 mb-3">
@@ -115,7 +131,12 @@
       <div class="row">
         <div class="col-md-6 mb-3">
           {{ ref_criteria_form.specimens.label_tag }}
+          <div class="input-group mb-2">
+            <input type="search" id="referral-specimen-search" class="form-control" placeholder="Specimen name or code" aria-label="Search specimens">
+            <div class="input-group-append"><button type="button" id="referral-specimen-search-button" class="btn btn-primary"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button></div>
+          </div>
           {{ ref_criteria_form.specimens }}
+          <small id="referral-specimen-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           <small class="form-text text-muted">{{ ref_criteria_form.specimens.help_text }}</small>
           {% for error in ref_criteria_form.specimens.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
@@ -147,17 +168,40 @@
       <div class="row">
         <div class="col-md-6 mb-3">
           {{ ref_criteria_form.phenotype_pre.label_tag }}
+          <div class="input-group mb-2">
+            <input type="search" id="referral-phenotype-pre-search" class="form-control" placeholder="Search pre phenotypes" aria-label="Search pre phenotypes">
+            <div class="input-group-append"><button type="button" id="referral-phenotype-pre-search-button" class="btn btn-primary"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button></div>
+          </div>
           {{ ref_criteria_form.phenotype_pre }}
+          <small id="referral-phenotype-pre-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           {% for error in ref_criteria_form.phenotype_pre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 mb-3">
           {{ ref_criteria_form.phenotype_post.label_tag }}
+          <div class="input-group mb-2">
+            <input type="search" id="referral-phenotype-post-search" class="form-control" placeholder="Search post phenotypes" aria-label="Search post phenotypes">
+            <div class="input-group-append"><button type="button" id="referral-phenotype-post-search-button" class="btn btn-primary"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button></div>
+          </div>
           {{ ref_criteria_form.phenotype_post }}
+          <small id="referral-phenotype-post-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           {% for error in ref_criteria_form.phenotype_post.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-12 mb-3">
           {{ ref_criteria_form.antibiotics.label_tag }}
-          {{ ref_criteria_form.antibiotics }}
+          <div class="row">
+            <div class="col-lg-5 mb-2 mb-lg-0">
+              <div class="input-group">
+                <input type="search" class="form-control" id="referral-antibiotic-search" placeholder="Antibiotic name or WHONET code" aria-label="Search antibiotics">
+                <div class="input-group-append">
+                  <button type="button" class="btn btn-primary" id="referral-antibiotic-search-button"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button>
+                </div>
+              </div>
+              <small id="referral-antibiotic-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
+            </div>
+            <div class="col-lg-7">
+              {{ ref_criteria_form.antibiotics }}
+            </div>
+          </div>
           <small class="form-text text-muted">{{ ref_criteria_form.antibiotics.help_text }}</small>
           {% for error in ref_criteria_form.antibiotics.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
@@ -392,25 +436,111 @@
     </div>
   </div>
 </div>
+{{ referral_codes_by_organism|json_script:"referral-existing-codes" }}
 <script>
   document.querySelectorAll('.referral-option-link').forEach(link => {
     link.addEventListener('click', () => {
       document.getElementById('referral-dropdown-options').open = true;
     });
   });
-  // Filter organism select options based on search input
   (() => {
     const search = document.getElementById('referral-organism-search');
     const select = document.getElementById('{{ ref_criteria_form.organism.id_for_label }}');
-    if (!search || !select) return;
-    const options = Array.from(select.options);
-    search.addEventListener('input', () => {
+    const codeField = document.getElementById('{{ ref_criteria_form.Ref_Crit_Code.id_for_label }}');
+    const searchButton = document.getElementById('referral-organism-search-button');
+    const status = document.getElementById('referral-organism-search-status');
+    if (!search || !select || !codeField || !searchButton || !status) return;
+    const existingCodes = JSON.parse(document.getElementById('referral-existing-codes').textContent) || {};
+    const options = Array.from(select.options).map(option => ({
+      element: option.cloneNode(true),
+      code: option.value ? option.text.split(' — ')[0].trim().toUpperCase() : '',
+      text: option.text.toLowerCase()
+    }));
+    let generatedCode = null;
+
+    function suggestCode() {
+      const selected = options.find(option => option.element.value === select.value);
+      if (!selected || !selected.code) return;
+      if (codeField.value.trim() && codeField.value !== generatedCode) return;
+      const used = new Set(existingCodes[selected.code] || []);
+      let suggestion = selected.code;
+      for (let suffix = 2; used.has(suggestion); suffix += 1) {
+        suggestion = selected.code + '-' + suffix;
+      }
+      codeField.value = suggestion;
+      generatedCode = suggestion;
+      codeField.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function filterOrganisms() {
       const query = search.value.trim().toLowerCase();
-      const selected = select.value;
-      select.replaceChildren(...options.filter(option =>
-        !option.value || option.value === selected || option.text.toLowerCase().includes(query)
-      ));
-      select.value = selected;
+      const previousValue = select.value;
+      const matches = options.filter(option => option.code && option.text.includes(query));
+      const exact = query && matches.find(option => option.code.toLowerCase() === query);
+      const soleMatch = query && matches.length === 1 ? matches[0] : null;
+      const selected = exact || soleMatch || matches.find(option => option.element.value === previousValue);
+      const emptyOption = options.find(option => !option.element.value);
+      select.replaceChildren(
+        ...(emptyOption ? [emptyOption.element.cloneNode(true)] : []),
+        ...matches.map(option => option.element.cloneNode(true))
+      );
+      select.value = selected ? selected.element.value : '';
+      if (select.value !== previousValue) {
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      status.textContent = query
+        ? (matches.length ? matches.length + ' matching organism(s)' : 'No matching organisms found.')
+        : '';
+    }
+
+    search.addEventListener('input', filterOrganisms);
+    searchButton.addEventListener('click', filterOrganisms);
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        filterOrganisms();
+      }
     });
+    select.addEventListener('change', suggestCode);
+    codeField.addEventListener('input', () => {
+      if (codeField.value !== generatedCode) generatedCode = null;
+    });
+    suggestCode();
   })();
+  function setupReferralMultiSearch(searchId, selectId, itemLabel) {
+    const search = document.getElementById(searchId);
+    const select = document.getElementById(selectId);
+    const button = document.getElementById(searchId + '-button');
+    const status = document.getElementById(searchId + '-status');
+    if (!search || !select || !button || !status) return;
+    const options = Array.from(select.options).map(option => option.cloneNode(true));
+
+    function filterOptions() {
+      const query = search.value.trim().toLowerCase();
+      const selected = new Set(Array.from(select.selectedOptions, option => option.value));
+      const matches = options.filter(option => option.text.toLowerCase().includes(query));
+      const visible = options.filter(option => selected.has(option.value) || matches.includes(option));
+      select.replaceChildren(...visible.map(option => {
+        const copy = option.cloneNode(true);
+        copy.selected = selected.has(option.value);
+        return copy;
+      }));
+      status.textContent = query
+        ? matches.length + ' matching ' + itemLabel + '. Selected items stay visible.'
+        : '';
+    }
+
+    search.addEventListener('input', filterOptions);
+    button.addEventListener('click', filterOptions);
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        filterOptions();
+      }
+    });
+  }
+  setupReferralMultiSearch('referral-antibiotic-search', '{{ ref_criteria_form.antibiotics.id_for_label }}', 'antibiotic(s)');
+  setupReferralMultiSearch('referral-phenotype-pre-search', '{{ ref_criteria_form.phenotype_pre.id_for_label }}', 'pre phenotype(s)');
+  setupReferralMultiSearch('referral-phenotype-post-search', '{{ ref_criteria_form.phenotype_post.id_for_label }}', 'post phenotype(s)');
+  setupReferralMultiSearch('referral-specimen-search', '{{ ref_criteria_form.specimens.id_for_label }}', 'specimen(s)');
 </script>

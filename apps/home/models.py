@@ -554,6 +554,7 @@ class AntibioticEntry(models.Model):
     ab_Abx_Flag = models.BooleanField(default=False)
     ab_Abx_Phenotype = models.CharField(max_length=100, blank=True, null=True)
     ab_Abx_Phenotype_Other = models.CharField(max_length=100, blank=True, null=True)
+    ab_For_N439 = models.BooleanField(default=False)
 
     ab_Retest_Antibiotic = models.CharField(max_length=100, blank=True, null=True)
     ab_Retest_Abx_code = models.CharField(max_length=100, blank=True, null=True)

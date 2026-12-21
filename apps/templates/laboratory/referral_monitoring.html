@@ -22,6 +22,33 @@
 .ref-class tfoot { background: #edf8fc; font-weight: 700; }
 .ref-class .matrix-accession { position: sticky; left: 0; background: #f5fafc; z-index: 1; }
 .ref-class thead .matrix-accession { background: #103e50; color: white; }
+.ref-monitor-filters {
+  display: grid;
+  grid-template-columns: minmax(90px,.6fr) minmax(190px,1.45fr) minmax(110px,1fr) minmax(120px,1fr) minmax(130px,1fr) minmax(170px,1.5fr) auto;
+  gap: .75rem;
+  align-items: end;
+  padding: .85rem 1rem;
+  background: #f3f9fb;
+  border: 1px solid #d5e5ee;
+  border-radius: .5rem;
+  margin-bottom: 1.1rem;
+}
+.ref-monitor-filters--summary { grid-template-columns: minmax(90px,110px) minmax(190px,230px) minmax(130px,200px) auto 1fr; }
+.ref-monitor-field { min-width: 0; }
+.ref-monitor-field label { display: block; margin-bottom: .35rem; color: #173f63; font-size: .85rem; font-weight: 600; }
+.ref-monitor-field .form-control { width: 100%; height: 2.65rem; padding: .4rem .65rem; line-height: 1.35; font-size: .9rem; }
+.ref-monitor-filter-actions { display: flex; align-items: center; gap: .45rem; }
+.ref-monitor-filter-actions .btn { min-height: 2.65rem; white-space: nowrap; }
+@media (max-width: 1500px) {
+  .ref-monitor-filters { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ref-monitor-filters--summary { grid-template-columns: repeat(3,minmax(0,1fr)) auto; }
+}
+@media (max-width: 900px) {
+  .ref-monitor-filters, .ref-monitor-filters--summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 575px) {
+  .ref-monitor-filters, .ref-monitor-filters--summary { grid-template-columns: minmax(0,1fr); }
+}
 </style>
 {% endblock %}
 {% block content %}
@@ -42,17 +69,17 @@
         <a class="receiving-tab {% if tab == 'summary' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
       </nav>
       <div class="receiving-card-body">
-        <form method="get" class="form-row align-items-end mb-3">
+        <form method="get" class="ref-monitor-filters{% if tab == 'summary' %} ref-monitor-filters--summary{% endif %}">
           <input type="hidden" name="tab" value="{{ tab }}">
-          <div class="col-md-2 mb-2"><label for="ref-year">Receipt year</label><input class="form-control" type="number" min="1900" max="2100" name="year" id="ref-year" value="{{ year }}"></div>
-          <div class="col-md-3 mb-2"><label for="ref-stage">Classification stage</label><select class="form-control" name="stage" id="ref-stage"><option value="referral" {% if stage == 'referral' %}selected{% endif %}>Referable — Site ID</option><option value="confirmatory" {% if stage == 'confirmatory' %}selected{% endif %}>Confirmatory — ARSRL ID</option></select></div>
-          <div class="col-md-2 mb-2"><label for="ref-site">Sentinel site</label><select class="form-control" name="site" id="ref-site"><option value="">All sites</option>{% for code in site_codes %}<option value="{{ code }}" {% if code == site %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
+          <div class="ref-monitor-field"><label for="ref-year">Receipt year</label><input class="form-control" type="number" min="1900" max="2100" name="year" id="ref-year" value="{{ year }}"></div>
+          <div class="ref-monitor-field"><label for="ref-stage">Classification stage</label><select class="form-control" name="stage" id="ref-stage"><option value="referral" {% if stage == 'referral' %}selected{% endif %}>Referable — Site ID</option><option value="confirmatory" {% if stage == 'confirmatory' %}selected{% endif %}>Confirmatory — ARSRL ID</option></select></div>
+          <div class="ref-monitor-field"><label for="ref-site">Sentinel site</label><select class="form-control" name="site" id="ref-site"><option value="">All sites</option>{% for code in site_codes %}<option value="{{ code }}" {% if code == site %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
           {% if tab == 'classify' %}
-          <div class="col-md-2 mb-2"><label for="ref-org">{% if stage == 'referral' %}Site organism{% else %}Confirmed organism{% endif %}</label><select class="form-control" name="organism" id="ref-org"><option value="">All organisms</option>{% for code in organisms %}<option value="{{ code }}" {% if code == organism %}selected{% endif %}>{{ code|upper }}</option>{% endfor %}</select></div>
-          <div class="col-md-3 mb-2"><label for="ref-q">Accession or batch</label><input class="form-control" id="ref-q" name="q" value="{{ q }}"></div>
-          <div class="col-md-2 mb-2"><label for="ref-status">Classification</label><select class="form-control" id="ref-status" name="tag_status"><option value="">All</option><option value="tagged" {% if tag_status == 'tagged' %}selected{% endif %}>Tagged</option><option value="untagged" {% if tag_status == 'untagged' %}selected{% endif %}>Not tagged</option></select></div>
+          <div class="ref-monitor-field"><label for="ref-org">{% if stage == 'referral' %}Site organism{% else %}Confirmed organism{% endif %}</label><select class="form-control" name="organism" id="ref-org"><option value="">All organisms</option>{% for code in organisms %}<option value="{{ code }}" {% if code == organism %}selected{% endif %}>{{ code|upper }}</option>{% endfor %}</select></div>
+          <div class="ref-monitor-field"><label for="ref-status">Classification</label><select class="form-control" id="ref-status" name="tag_status"><option value="">All</option><option value="tagged" {% if tag_status == 'tagged' %}selected{% endif %}>Tagged</option><option value="untagged" {% if tag_status == 'untagged' %}selected{% endif %}>Not tagged</option></select></div>
+          <div class="ref-monitor-field"><label for="ref-q">Accession or batch</label><input class="form-control" id="ref-q" name="q" value="{{ q }}" placeholder="Search accession or batch"></div>
           {% endif %}
-          <div class="col-auto mb-2"><button class="btn btn-primary" type="submit">Apply</button></div>
+          <div class="ref-monitor-filter-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Apply</button></div>
         </form>
         {% if tab == 'summary' %}
         <div class="d-flex flex-wrap mb-3" style="gap:.5rem">

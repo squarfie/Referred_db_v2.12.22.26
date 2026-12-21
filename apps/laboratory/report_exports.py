@@ -4,7 +4,7 @@ from io import BytesIO
 from django.http import Http404, HttpResponse
 from openpyxl import Workbook
 from itertools import chain
-from apps.home.tabular_exports import text_export, word_export
+from apps.home.tabular_exports import text_export
 
 
 def safe_cell(value):
@@ -15,9 +15,9 @@ def safe_cell(value):
 
 
 def export_table(filename, file_format, headers, rows):
-    if file_format in {"tsv", "docx"}:
+    if file_format == "tsv":
         sheets = [("Report", chain([headers], rows))]
-        return word_export(filename, sheets) if file_format == "docx" else text_export(filename, file_format, sheets)
+        return text_export(filename, file_format, sheets)
     if file_format == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response.write("\ufeff")

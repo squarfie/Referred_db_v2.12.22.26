@@ -83,8 +83,13 @@
         </form>
         {% if tab == 'summary' %}
         <div class="d-flex flex-wrap mb-3" style="gap:.5rem">
-          <a class="btn btn-sm btn-outline-success" href="?tab=summary&amp;{{ common_query }}&amp;export=xlsx">Export Excel</a>
-          <a class="btn btn-sm btn-outline-primary" href="?tab=summary&amp;{{ common_query }}&amp;export=csv">Export CSV</a>
+<div class="dropdown d-inline-block">
+  <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</button>
+  <div class="dropdown-menu dropdown-menu-right">
+          <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
+          <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=csv">CSV</a>
+  </div>
+</div>
         </div>
         <p class="small text-muted">Counts are grouped by laboratory receipt year. Classification counts use saved criteria for the selected stage. Category totals count distinct isolates. Quotas apply per site.</p>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Summary by sentinel site">

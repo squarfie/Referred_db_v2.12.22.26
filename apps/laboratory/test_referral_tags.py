@@ -4,7 +4,7 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.home.models import Antibiotic_List, Organism_List, Referral_Criteria, SiteData
+from apps.home.models import Antibiotic_List, Organism_List, ReferralCategory, Referral_Criteria, SiteData
 from apps.home_final.models import Final_AntibioticEntry, Final_Data
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReferralTag, ReceivingEvent
 from apps.receiving import tests as receiving_fixtures
@@ -148,7 +148,7 @@ class ReferralTagTests(TestCase):
         self.assertFalse(cells[inactive.pk]["editable"])
         self.assertNotIn(self.confirmed.pk, cells)
         self.assertContains(response, 'class="matrix-checkbox"')
-        self.assertContains(response, "Save Changes")
+        self.assertContains(response, "Save All Changes")
         self.assertContains(response, "Total on this page")
 
         save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
@@ -277,7 +277,7 @@ class ReferralTagTests(TestCase):
         pk = self.isolate.pk
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
         self.assertContains(response, f'name="n439_{pk}"')
-        self.assertContains(response, "Save Changes")
+        self.assertContains(response, "Save All Changes")
         self.assertEqual(response.context["matrix_n439_total"], 0)
         save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
         data = {"matrix_row": [pk], f"original_{pk}": "", f"original_n439_{pk}": "0",
@@ -354,3 +354,76 @@ class ReferralTagTests(TestCase):
         invalid = self.client.get(url, {"year": 2025, "week": "Week 1"})
         self.assertEqual(invalid.context["week"], "")
         self.assertEqual(invalid.context["week_options"], [])
+
+    def test_classification_cards_group_dynamic_categories_and_save_in_one_form(self):
+        survey = ReferralCategory.objects.create(code="survey-test", label="Survey test")
+        emerging = ReferralCategory.objects.create(code="emerging-test", label="Emerging test")
+        self.referral.category = survey
+        self.referral.save(update_fields=["category"])
+        extra = Referral_Criteria.objects.create(
+            organism=self.kpn, category=survey, Ref_Crit_Code="EXTRA-SURVEY", report_label="Extra survey",
+        )
+        emerging_criterion = Referral_Criteria.objects.create(
+            organism=self.kpn, category=emerging, Ref_Crit_Code="EMERGING-TEST", report_label="Emerging",
+        )
+        # Even a newly configured category with no matching organism on the
+        # current page should appear, with disabled checkboxes for this isolate.
+        new_category = ReferralCategory.objects.create(code="new-test", label="New category")
+        unmatched = Referral_Criteria.objects.create(
+            organism=self.eco, category=new_category, Ref_Crit_Code="NEW-TEST", report_label="New criterion",
+        )
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+        query = {"year": 2026, "tab": "classify", "stage": "referral"}
+        response = self.client.get(url, query)
+        self.assertEqual(response.status_code, 200)
+        cards = {group["id"]: group for group in response.context["matrix_categories"]}
+        self.assertEqual(set(cards), {"survey-test", "emerging-test", "new-test"})
+        self.assertEqual({col["id"] for col in cards["survey-test"]["columns"]},
+                         {self.referral.pk, extra.pk})
+        self.assertEqual(len(cards["survey-test"]["rows"]), 1)
+        self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["eligible"])
+        self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["editable"])
+        self.assertEqual(cards["new-test"]["columns"][0]["id"], unmatched.pk)
+        pk = self.isolate.pk
+        self.assertContains(response, 'name="matrix_row"', count=1)
+        self.assertContains(response, f'name="original_{pk}"', count=1)
+        self.assertContains(response, f'name="original_n439_{pk}"', count=1)
+        self.assertContains(response, f'name="n439_{pk}"', count=1)
+        self.assertContains(response, f'name="criterion_{pk}"', count=4)
+        self.assertContains(response, 'data-referral-category="survey-test"')
+        self.assertContains(response, 'data-referral-category="new-test"')
+        self.assertContains(response, "Save All Changes")
+
+        save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
+        selected = [self.referral.pk, extra.pk, emerging_criterion.pk]
+        data = {"matrix_row": [pk], f"original_{pk}": "",
+                f"original_n439_{pk}": "0", f"n439_{pk}": "1", f"criterion_{pk}": selected}
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertTrue(self.isolate.for_n439)
+        self.assertEqual(set(self.isolate.referral_tags.values_list("criterion_id", flat=True)), set(selected))
+        response = self.client.get(url, query)
+        cards = {group["id"]: group for group in response.context["matrix_categories"]}
+        self.assertEqual(cards["survey-test"]["total"], 1)  # two criteria, one isolate
+        self.assertEqual(cards["emerging-test"]["total"], 1)
+        self.assertEqual(cards["new-test"]["total"], 0)
+        self.assertEqual(response.context["matrix_n439_total"], 1)
+        self.assertEqual(len(cards["survey-test"]["rows"][0]["saved_referral_tags"]), 2)
+        # Retired saved criteria remain visible and removable.
+        extra.is_active = False
+        extra.save(update_fields=["is_active"])
+        response = self.client.get(url, query)
+        cards = {group["id"]: group for group in response.context["matrix_categories"]}
+        cell = next(cell for cell in cards["survey-test"]["rows"][0]["cells"] if cell["id"] == extra.pk)
+        self.assertTrue(cell["checked"])
+        self.assertTrue(cell["editable"])
+        self.assertFalse(cell["eligible"])
+        # A matching organism's referral-only criterion stays disabled at confirmatory stage.
+        unmatched.available_for_confirmatory = False
+        unmatched.save(update_fields=["available_for_confirmatory"])
+        self.client.force_login(self.main_user)
+        response = self.client.get(url, {**query, "stage": "confirmatory"})
+        cards = {group["id"]: group for group in response.context["matrix_categories"]}
+        self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["eligible"])
+        self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["editable"])

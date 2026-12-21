@@ -1,0 +1,4 @@
+<th scope="row" class="matrix-accession">{{ row.isolate.accession_number }}</th>
+<td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td>
+<td>{{ row.isolate.site_organism_code|upper|default:"—" }}</td>
+<td>{% if row.isolate.identification_source == "main_lab" %}{{ row.isolate.approved_organism_code|upper|default:"Pending" }}{% else %}Pending{% endif %}</td>

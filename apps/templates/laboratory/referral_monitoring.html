@@ -45,17 +45,29 @@
 .ref-summary-legend i { width:.8rem; height:.8rem; border-radius:2px; border:1px solid #cbd9e0; }
 @media(max-width:900px) { .ref-summary-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:575px) { .ref-summary-scroll { --label-width:150px; --total-width:60px; } .ref-summary-card { padding:.6rem; } .ref-summary-card strong { font-size:1.35rem; } }
-.ref-class { white-space: nowrap; }
-.ref-class th,.ref-class td { vertical-align: middle; }
-.ref-class .criterion-cell { text-align: center; min-width: 105px; }
-.ref-class .criterion-heading { text-align: center; max-width: 180px; white-space: normal; }
+.ref-class-card { margin-bottom:1rem; border:1px solid #d5e5ee; border-radius:.55rem; background:#fff; }
+.ref-class-card > summary { display:flex; align-items:center; gap:.65rem; cursor:pointer; list-style:none; border-radius:.45rem; padding:.7rem .85rem; background:#143e56; color:white; }
+.ref-class-card > summary::-webkit-details-marker { display:none; }
+.ref-class-card[open] > summary { border-radius:.45rem .45rem 0 0; }
+.ref-class-card > summary:focus-visible { outline:3px solid #34b2c5; outline-offset:2px; }
+.ref-class-card-title { font-weight:700; font-size:.95rem; }
+.ref-class-card-count { margin-left:auto; font-size:.8rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ref-class-card[open] > summary .ref-class-chevron { transform:rotate(180deg); }
+.ref-class-scroll { max-height: min(60vh, 32rem); overflow:auto; border-radius:0 0 .45rem .45rem; }
+.ref-class { white-space:nowrap; min-width:650px; border-collapse:separate; border-spacing:0; margin:0; font-size:.82rem; }
+.ref-class th,.ref-class td { vertical-align:middle; padding:.55rem .7rem; border:0; border-bottom:1px solid #e2edf0; background:#fff; }
+.ref-class thead th { position:sticky; top:0; z-index:3; color:#173f63; background:#e5f1f5; font-size:.75rem; font-weight:700; }
+.ref-class .criterion-cell { text-align:center; min-width:105px; }
+.ref-class .criterion-heading { text-align:center; min-width:105px; max-width:175px; white-space:normal; }
+.ref-class .criterion-heading span { color:#0e7b89; font-size:.7rem; font-weight:700; display:block; }
 .ref-class .matrix-checkbox, .ref-class .matrix-n439-checkbox { appearance: auto !important; -webkit-appearance: checkbox !important; position: static !important; opacity: 1 !important; width: 19px; height: 19px; cursor: pointer; accent-color: #087e91; }
 .ref-class .matrix-checkbox:disabled, .ref-class .matrix-n439-checkbox:disabled { cursor: not-allowed; }
-.ref-class .matrix-status { min-width: 200px; max-width: 300px; white-space: normal; }
-.ref-class .matrix-na { color: #9aabb5; }
-.ref-class tfoot { background: #edf8fc; font-weight: 700; }
-.ref-class .matrix-accession { position: sticky; left: 0; background: #f5fafc; z-index: 1; }
-.ref-class thead .matrix-accession { background: #103e50; color: white; }
+.ref-class .matrix-status { min-width:190px; max-width:300px; white-space:normal; overflow-wrap:anywhere; }
+.ref-class tfoot th,.ref-class tfoot td { background:#edf8fc; font-weight:700; }
+.ref-class .matrix-accession { position:sticky; left:0; min-width:145px; background:#f5fafc; z-index:2; box-shadow:2px 0 3px rgba(17,58,79,.08); }
+.ref-class thead .matrix-accession { z-index:5; background:#e5f1f5; }
+.ref-class tfoot .matrix-accession { background:#edf8fc; }
+.ref-class-card .matrix-no-results { text-align:left; color:#64788a; }
 .ref-monitor-filters {
   display: grid;
   grid-template-columns: minmax(90px,.6fr) minmax(190px,1.45fr) minmax(110px,1fr) minmax(120px,1fr) minmax(130px,1fr) minmax(170px,1.5fr) auto;
@@ -180,54 +192,86 @@
           {% if user_access.nav_can_view_settings %}<a href="{% url 'settings_page' %}?tab=ref_criteria" class="alert-link">Open Referrable Criteria</a>{% endif %}
         </div>
         {% else %}
-        <p class="small text-muted mb-2">Tick FOR N439 or the applicable configured criteria and select Save Changes. Disabled boxes are not applicable to this organism or are unavailable for this stage.</p>
+        <p class="small text-muted mb-2">Tick FOR N439 or the applicable configured criteria and select Save All Changes. Disabled boxes are not applicable to this organism or are unavailable for this stage.</p>
         {% endif %}
         <form method="post" id="classification-matrix" action="{% url 'laboratory_referral_monitoring_matrix_save' %}?{{ class_query }}">
           {% csrf_token %}
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Referral classification matrix">
-            <table class="table receiving-table ref-class" id="referral-matrix">
-              <thead><tr>
-                <th class="matrix-accession">Accession</th><th>Site</th><th>Site ID</th><th>Confirmed ID</th>
-                <th class="criterion-heading" scope="col" title="Manual isolate-level N439 tag">FOR N439</th>
-                {% for col in matrix_columns %}
-                <th class="criterion-heading" scope="col" title="{{ col.category }} · {{ col.code }}"><span>{{ col.organism }}</span><br>{{ col.label }}</th>
-                {% endfor %}
-                <th>Classification status</th>
-              </tr></thead>
-              <tbody>
-              {% for row in class_rows %}
-                <tr>
-                  <td class="matrix-accession">{{ row.isolate.accession_number }}
-                    {% if can_edit %}
-                    <input type="hidden" name="matrix_row" value="{{ row.isolate.pk }}">
-                    <input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}">
-                    <input type="hidden" name="original_n439_{{ row.isolate.pk }}" value="{{ row.isolate.for_n439|yesno:'1,0' }}">
-                    {% endif %}
-                  </td>
-                  <td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td>
-                  <td>{{ row.isolate.site_organism_code|upper|default:"—" }}</td>
-                  <td>{% if row.isolate.identification_source == "main_lab" %}{{ row.isolate.approved_organism_code|upper|default:"Pending" }}{% else %}Pending{% endif %}</td>
+          {# Baseline fields are submitted once per isolate, not repeated across cards. #}
+          {% if can_edit %}{% for row in class_rows %}
+          <input type="hidden" name="matrix_row" value="{{ row.isolate.pk }}">
+          <input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}">
+          <input type="hidden" name="original_n439_{{ row.isolate.pk }}" value="{{ row.isolate.for_n439|yesno:'1,0' }}">
+          {% endfor %}{% endif %}
+          <details class="ref-class-card" open>
+            <summary id="ref-n439-card-title">
+              <i class="fas fa-clipboard-check" aria-hidden="true"></i><span class="ref-class-card-title">FOR N439</span>
+              <span class="ref-class-card-count"><span data-matrix-card-total>{{ matrix_n439_total }}</span> tagged on this page</span>
+              <i class="fas fa-chevron-down ref-class-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="table-responsive ref-class-scroll" tabindex="0" role="region" aria-labelledby="ref-n439-card-title">
+              <table class="table ref-class" data-no-sort>
+                <thead><tr>
+                  <th scope="col" class="matrix-accession">Accession</th><th scope="col">Site</th><th scope="col">Site ID</th><th scope="col">Confirmed ID</th>
+                  <th class="criterion-heading" scope="col" title="Manual isolate-level N439 tag">FOR N439</th><th scope="col">Saved status</th>
+                </tr></thead>
+                <tbody>
+                {% for row in class_rows %}
+                <tr data-matrix-isolate="{{ row.isolate.pk }}">
+                  {% include "laboratory/includes/referral_class_isolate_cells.html" %}
                   <td class="criterion-cell">
                     <input class="matrix-n439-checkbox" type="checkbox" name="n439_{{ row.isolate.pk }}" value="1" data-matrix-criterion="n439" aria-label="{{ row.isolate.accession_number }} — FOR N439" {% if row.isolate.for_n439 %}checked{% endif %}{% if not can_edit %} disabled{% endif %}>
                   </td>
+                  <td class="matrix-status">{% if row.isolate.for_n439 %}Tagged{% else %}<span class="text-muted">Not tagged</span>{% endif %}</td>
+                </tr>
+                {% empty %}<tr><td colspan="6" class="matrix-no-results">No matching isolates.</td></tr>{% endfor %}
+                </tbody>
+                <tfoot><tr><th scope="row" class="matrix-accession">Total on this page</th><td colspan="3"></td><td class="criterion-cell" data-matrix-total="n439">{{ matrix_n439_total }}</td><td></td></tr></tfoot>
+              </table>
+            </div>
+          </details>
+          {% for group in matrix_categories %}
+          <details class="ref-class-card" data-referral-category="{{ group.id }}" open>
+            <summary id="ref-class-card-title-{{ forloop.counter }}">
+              <i class="fas fa-tags" aria-hidden="true"></i><span class="ref-class-card-title">{{ group.label }}</span>
+              <span class="ref-class-card-count"><span data-matrix-card-total>{{ group.total }}</span> tagged on this page</span>
+              <i class="fas fa-chevron-down ref-class-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="table-responsive ref-class-scroll" tabindex="0" role="region" aria-labelledby="ref-class-card-title-{{ forloop.counter }}">
+              <table class="table ref-class" data-no-sort>
+                <thead><tr>
+                  <th scope="col" class="matrix-accession">Accession</th><th scope="col">Site</th><th scope="col">Site ID</th><th scope="col">Confirmed ID</th>
+                  {% for col in group.columns %}
+                  <th class="criterion-heading" scope="col" title="{{ col.category }} · {{ col.code }}"><span>{{ col.organism }}</span>{{ col.label }}</th>
+                  {% endfor %}
+                  <th scope="col">Classification status</th>
+                </tr></thead>
+                <tbody>
+                {% for row in group.rows %}
+                <tr data-matrix-isolate="{{ row.isolate.pk }}">
+                  {% include "laboratory/includes/referral_class_isolate_cells.html" %}
                   {% for cell in row.cells %}
                   <td class="criterion-cell">
                     <input class="matrix-checkbox" type="checkbox" name="criterion_{{ row.isolate.pk }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" aria-label="{{ row.isolate.accession_number }} — {{ cell.label }}" title="{{ cell.reason|default:cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}>
                   </td>
                   {% endfor %}
                   <td class="matrix-status">
-                    {% if row.criterion_status %}<span class="text-muted">{{ row.criterion_status }}</span>{% endif %}
                     {% for tag in row.saved_referral_tags %}<div class="small text-muted">{{ tag.report_label }} · {{ tag.tagged_by|default:"—" }} · {{ tag.tagged_at|date:"M j, Y H:i" }}</div>{% endfor %}
                     {% if row.unavailable_tags %}<div class="small text-warning">Review saved criteria against the current identification.</div>{% endif %}
-                    {% if not row.criterion_status and not row.saved_referral_tags %}<span class="text-muted">Not tagged</span>{% endif %}
+                    {% if not row.saved_referral_tags %}
+                      {% if row.has_eligible %}<span class="text-muted">Not tagged</span>
+                      {% elif row.criterion_status %}<span class="text-muted">{{ row.criterion_status }}</span>
+                      {% else %}<span class="text-muted">No applicable criteria in this category.</span>{% endif %}
+                    {% endif %}
                   </td>
                 </tr>
-              {% empty %}<tr><td colspan="{{ matrix_colspan }}" class="text-muted text-center">No matching isolates.</td></tr>{% endfor %}
-              </tbody>
-              <tfoot><tr><th colspan="4">Total on this page</th><td class="criterion-cell" data-matrix-total="n439">{{ matrix_n439_total }}</td>{% for col in matrix_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}<td></td></tr></tfoot>
-            </table>
-          </div>
-          {% if can_edit and class_rows %}<div class="d-flex align-items-center justify-content-end mt-3"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Save Changes</button></div>{% endif %}
+                {% empty %}<tr><td colspan="{{ group.colspan }}" class="matrix-no-results">No matching isolates.</td></tr>{% endfor %}
+                </tbody>
+                <tfoot><tr><th scope="row" class="matrix-accession">Total on this page</th><td colspan="3"></td>{% for col in group.columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}<td></td></tr></tfoot>
+              </table>
+            </div>
+          </details>
+          {% endfor %}
+          {% if can_edit and class_rows %}<div class="d-flex align-items-center justify-content-end mt-3 mb-3"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1" aria-hidden="true"></i>Save All Changes</button></div>{% endif %}
         </form>
         <div class="d-flex justify-content-between align-items-center">
           <span class="small">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} isolates</span>
@@ -240,7 +284,7 @@
 </main>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  const matrix = document.getElementById("referral-matrix");
+  const matrix = document.getElementById("classification-matrix");
   if (matrix) {
     function updateTotals() {
       const counts = new Map();
@@ -251,8 +295,16 @@ document.addEventListener("DOMContentLoaded", function () {
       matrix.querySelectorAll("[data-matrix-total]").forEach(function (cell) {
         cell.textContent = counts.get(cell.dataset.matrixTotal) || 0;
       });
+      matrix.querySelectorAll(".ref-class-card").forEach(function (card) {
+        const tagged = new Set();
+        card.querySelectorAll("input[data-matrix-criterion]:checked").forEach(function (checkbox) {
+          tagged.add(checkbox.closest("[data-matrix-isolate]").dataset.matrixIsolate);
+        });
+        card.querySelector("[data-matrix-card-total]").textContent = tagged.size;
+      });
     }
     matrix.addEventListener("change", updateTotals);
+    updateTotals();
   }
   document.querySelectorAll(".ref-category-toggle").forEach(function (button) {
     button.addEventListener("click", function () {

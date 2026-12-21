@@ -165,12 +165,12 @@ def classification_matrix(class_rows, stage):
             row["criterion_status"] = ""
         row["original_ids"] = ",".join(str(pk) for pk in sorted(row["saved_tag_ids"]))
 
-    # If no organism on this page matches, still show the configured active stage
-    # columns as unavailable so users can distinguish missing setup from a hidden UI.
-    if class_rows and not columns:
-        columns.update({item.pk: item for item in Referral_Criteria.objects.filter(
-            is_active=True, **{availability: True}
-        ).select_related("category", "organism")})
+    # Show every active criterion for the selected stage, even when the current
+    # page has no matching organism. New configured categories then get their own
+    # card immediately. Keep historical (and matching inactive) columns above.
+    columns.update({item.pk: item for item in Referral_Criteria.objects.filter(
+        is_active=True, **{availability: True}
+    ).select_related("category", "organism")})
 
     def column_code(item):
         return ((item.organism.Whonet_Org_Code if item.organism_id else item.Ref_Org_Code) or "").strip().upper()
@@ -179,9 +179,11 @@ def classification_matrix(class_rows, stage):
         {"id": item.pk, "organism": column_code(item),
          "label": item.report_label or item.Ref_Crit_Code or str(item.pk),
          "code": item.Ref_Crit_Code, "category": item.category.label,
+         "category_id": item.category_id,
          "total": sum(item.pk in row["saved_tag_ids"] for row in class_rows)}
         for item in sorted(columns.values(), key=lambda item: (
-            column_code(item), item.category.label, item.report_label or item.Ref_Crit_Code or "", item.pk))
+            item.category.label.casefold(), item.category_id, column_code(item),
+            item.report_label or item.Ref_Crit_Code or "", item.pk))
     ]
     for row in class_rows:
         row["cells"] = []
@@ -202,6 +204,36 @@ def classification_matrix(class_rows, stage):
                                  "editable": eligible or checked, "reason": reason,
                                  "label": col["label"]})
     return matrix_columns
+
+
+def classification_cards(columns, class_rows):
+    """Partition the matrix into category cards without duplicating inputs.
+
+    Every card uses the same paginated isolates and the same criterion IDs.
+    A category total counts distinct isolates, not checked criteria.
+    """
+    categories = {}
+    for col in columns:
+        group = categories.setdefault(col["category_id"], {
+            "id": col["category_id"], "label": col["category"], "columns": [],
+            "rows": [], "total": 0,
+        })
+        group["columns"].append(col)
+    for group in categories.values():
+        ids = {col["id"] for col in group["columns"]}
+        group["colspan"] = len(ids) + 5
+        for row in class_rows:
+            cells = [cell for cell in row["cells"] if cell["id"] in ids]
+            saved = [tag for tag in row["saved_referral_tags"] if tag.criterion_id in ids]
+            unavailable = any(tag.criterion_id in ids for tag in row["unavailable_tags"])
+            group["rows"].append({
+                "isolate": row["isolate"], "cells": cells,
+                "saved_referral_tags": saved, "unavailable_tags": unavailable,
+                "has_eligible": any(cell["eligible"] for cell in cells),
+                "criterion_status": row["criterion_status"],
+            })
+            group["total"] += bool(saved)
+    return list(categories.values())
 
 
 @login_required
@@ -284,6 +316,7 @@ def monitoring(request):
             for item in page.object_list
         ]
         context["matrix_columns"] = classification_matrix(context["class_rows"], f["stage"])
+        context["matrix_categories"] = classification_cards(context["matrix_columns"], context["class_rows"])
         context["matrix_has_editable"] = any(row["can_save"] for row in context["class_rows"])
         context["matrix_colspan"] = len(context["matrix_columns"]) + 6
         context["matrix_n439_total"] = sum(row["isolate"].for_n439 for row in context["class_rows"])

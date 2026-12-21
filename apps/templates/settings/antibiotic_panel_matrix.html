@@ -1,0 +1,132 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block title %}Antibiotic Panels{% endblock %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'assets/css/settings.css' %}">
+<link rel="stylesheet" href="{% static 'assets/css/arsp.css' %}">
+<style>
+    .panel-matrix-card { background: #fff; border: 1px solid #cfe4ed; border-radius: 10px; box-shadow: 0 4px 16px rgba(18,52,76,.06); overflow: hidden; color: #15344f; }
+    .panel-matrix-heading { background: linear-gradient(110deg,#12354c,#087e87); padding: 1rem 1.2rem; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .panel-matrix-tools { display: grid; grid-template-columns: minmax(220px,1.5fr) minmax(180px,1fr) auto; gap: .8rem; align-items: end; padding: 1rem; }
+    .panel-matrix-tools label { font-weight: 600; font-size: .82rem; color: #234966; }
+    .panel-matrix-scroll { overflow: auto; max-height: 65vh; border-top: 1px solid #d3e5ed; border-bottom: 1px solid #d3e5ed; }
+    .panel-matrix { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: .83rem; }
+    .panel-matrix th, .panel-matrix td { border-bottom: 1px solid #dce8ef; border-right: 1px solid #dce8ef; padding: .55rem .65rem; text-align: center; vertical-align: middle; }
+    .panel-matrix th { position: sticky; top: 0; z-index: 3; background: #123748; color: #fff; min-width: 132px; max-width: 160px; font-weight: 600; white-space: normal; }
+    .panel-matrix th:first-child, .panel-matrix td:first-child { position: sticky; left: 0; text-align: left; width: 280px; min-width: 230px; max-width: 280px; }
+    .panel-matrix th:first-child { z-index: 4; background: #123748; }
+    .panel-matrix td:first-child { z-index: 2; background: #fff; box-shadow: 3px 0 5px rgba(18,52,76,.07); }
+    .panel-matrix tr:nth-child(even) td { background: #f3f8fa; }
+    .panel-matrix td.is-assigned { background: #e1f5f3 !important; }
+    .panel-matrix td.is-dirty { box-shadow: inset 0 0 0 2px #d0a34d; }
+    .panel-matrix input[type=checkbox] { height: 16px; width: 16px; accent-color: #087e87; cursor: pointer; }
+    .panel-matrix small { display: block; color: #66849b; font-size: .73rem; }
+    .panel-matrix th small { color: #c4e1e9; }
+    .panel-matrix th a { color: #fff; text-decoration: underline; }
+    .panel-matrix-columns { padding: .75rem 1rem; background: #f1f8fa; border-top: 1px solid #ddecf1; }
+    .panel-matrix-choices { display: flex; gap: .45rem; flex-wrap: wrap; max-height: 150px; overflow: auto; margin-top: .6rem; }
+    .panel-matrix-choice { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .55rem; border: 1px solid #cfe3ed; border-radius: 5px; background: #fff; margin: 0; font-size: .78rem; }
+    .panel-matrix-footer { padding: .85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .panel-matrix [hidden], .panel-matrix-choices [hidden] { display: none !important; }
+    @media(max-width: 767px) { .panel-matrix-tools { grid-template-columns: 1fr; } .panel-matrix th:first-child, .panel-matrix td:first-child { min-width: 175px; max-width: 175px; width: 175px; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid settings-page-shell">
+    <div class="settings-hero d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h2 class="settings-title mb-0"><i class="fas fa-th-list mr-2"></i> Antibiotic Panels</h2>
+        <a href="{% url 'settings_page' %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back to Settings</a>
+    </div>
+    <section class="panel-matrix-card">
+        <div class="panel-matrix-heading"><div><strong><i class="fas fa-table mr-2"></i> Antibiotic assignments</strong><div class="small mt-1">Select the tests used for each organism or group.</div></div><a href="{% url 'print_panel_settings' %}" class="btn btn-light btn-sm"><i class="fas fa-plus mr-1"></i> Add organism or group panel</a></div>
+        {% if panels %}
+        <form method="post" id="matrix-form">
+            {% csrf_token %}<input type="hidden" name="changes" id="matrix-changes">
+            <div class="panel-matrix-tools">
+                <div><label for="matrix-search">Antibiotic search</label><input type="search" class="form-control" id="matrix-search" placeholder="Antibiotic name, WHONET code or potency"></div>
+                <div><label for="matrix-method">Test method</label><select id="matrix-method" class="form-control"><option value="">All methods</option><option value="DISK">Disk</option><option value="MIC">MIC</option><option value="unavailable">Unavailable in catalog</option></select></div>
+                <label class="mb-2"><input type="checkbox" id="assigned-only"> Assigned tests only</label>
+            </div>
+            <details class="panel-matrix-columns">
+                <summary class="font-weight-bold">Select organism / group columns <span class="text-muted" id="column-count"></span></summary>
+                <div class="d-flex align-items-center flex-wrap mt-2" style="gap:.5rem">
+                    <input type="search" class="form-control" id="group-search" placeholder="Search panels, organisms or groups" style="max-width:400px" aria-label="Search panel columns">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="all-columns">Show all</button><button type="button" class="btn btn-outline-primary btn-sm" id="clear-columns">Clear selection</button>
+                </div>
+                <div class="panel-matrix-choices" id="column-choices">{% for panel in panels %}<label class="panel-matrix-choice"><input type="checkbox" class="column-toggle" value="{{ panel.pk }}" checked>{{ panel.name }} · {{ panel.organism_code }}</label>{% endfor %}</div>
+            </details>
+            <div class="panel-matrix-scroll" tabindex="0" aria-label="Scrollable antibiotic assignments">
+                <table class="panel-matrix" id="panel-matrix" data-no-sort>
+                    <thead><tr><th scope="col">Antibiotic / test code</th>{% for panel in panels %}<th scope="col" data-panel="{{ panel.pk }}"><a href="{% url 'print_panel_edit' panel.pk %}" title="Edit panel and antibiotic sequence">{{ panel.name }}</a><small>{{ panel.organism_code }}{% if not panel.active %} · Inactive{% endif %}</small><small>{% if panel.raw_enabled %}Raw{% endif %}{% if panel.raw_enabled and panel.final_enabled %} / {% endif %}{% if panel.final_enabled %}Final{% endif %}</small></th>{% endfor %}</tr></thead>
+                    <tbody>{% for row in rows %}<tr data-method="{% if row.available %}{{ row.method }}{% else %}unavailable{% endif %}" data-search="{{ row.name }} {{ row.code }} {{ row.potency }} {{ row.method }}"><td><strong>{{ row.name }}</strong><small>{{ row.code }}{% if row.method %} · {{ row.method }}{% endif %}{% if row.potency %} · {{ row.potency }}{% endif %}</small></td>{% for panel_id, checked in row.cells %}<td data-panel="{{ panel_id }}"{% if checked %} class="is-assigned"{% endif %}><input type="checkbox" class="assignment" data-panel="{{ panel_id }}" data-code="{{ row.code }}" data-original="{% if checked %}1{% else %}0{% endif %}" aria-label="{{ row.code }} for panel {{ panel_id }}" {% if checked %}checked{% elif not row.available %}disabled{% endif %}></td>{% endfor %}</tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            <div class="panel-matrix-footer"><span class="small text-muted" id="matrix-status" aria-live="polite"></span><div class="d-flex align-items-center" style="gap:.5rem"><button type="button" id="reset-matrix" class="btn btn-outline-primary">Reset changes</button><button type="submit" id="save-matrix" class="btn btn-primary" disabled><i class="fas fa-save mr-1"></i> Save assignments</button></div></div>
+        </form>
+        {% else %}<div class="p-4 text-center text-muted">Create an organism or group panel to start assigning antibiotics.</div>{% endif %}
+    </section>
+</div>
+{% if panels %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const table = document.getElementById('panel-matrix');
+    const rows = Array.from(table.tBodies[0].rows);
+    const columns = Array.from(document.querySelectorAll('.column-toggle'));
+    const assignments = Array.from(table.querySelectorAll('.assignment'));
+    const search = document.getElementById('matrix-search');
+    const method = document.getElementById('matrix-method');
+    const assignedOnly = document.getElementById('assigned-only');
+    const changes = new Map();
+    let visibleRows = rows.length;
+    function status() {
+        document.getElementById('matrix-status').textContent = `${visibleRows} of ${rows.length} antibiotic tests · ${changes.size} unsaved changes`;
+        document.getElementById('save-matrix').disabled = changes.size === 0;
+    }
+    function filterRows() {
+        const query = search.value.trim().toLowerCase();
+        visibleRows = 0;
+        rows.forEach(row => {
+            const assigned = Array.from(row.querySelectorAll('.assignment')).some(box => box.checked && !box.closest('td').hidden);
+            row.hidden = !row.dataset.search.toLowerCase().includes(query) || (method.value && row.dataset.method !== method.value) || (assignedOnly.checked && !assigned);
+            if (!row.hidden) visibleRows++;
+        });
+        status();
+    }
+    function filterColumns() {
+        const visible = new Set(columns.filter(box => box.checked).map(box => box.value));
+        table.querySelectorAll('th[data-panel], td[data-panel]').forEach(cell => { cell.hidden = !visible.has(cell.dataset.panel); });
+        document.getElementById('column-count').textContent = `(${visible.size} of ${columns.length})`;
+        filterRows();
+    }
+    search.addEventListener('input', filterRows);
+    method.addEventListener('change', filterRows);
+    assignedOnly.addEventListener('change', filterRows);
+    columns.forEach(box => box.addEventListener('change', filterColumns));
+    document.getElementById('group-search').addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+        columns.forEach(box => { box.parentElement.hidden = !box.parentElement.textContent.toLowerCase().includes(query); });
+    });
+    document.getElementById('all-columns').addEventListener('click', () => { columns.forEach(box => { box.checked = true; }); filterColumns(); });
+    document.getElementById('clear-columns').addEventListener('click', () => { columns.forEach(box => { box.checked = false; }); filterColumns(); });
+    table.addEventListener('change', event => {
+        const box = event.target;
+        if (!box.classList.contains('assignment')) return;
+        const key = `${box.dataset.panel}:${box.dataset.code}`;
+        const changed = box.checked !== (box.dataset.original === '1');
+        box.parentElement.classList.toggle('is-assigned', box.checked);
+        box.parentElement.classList.toggle('is-dirty', changed);
+        if (changed) changes.set(key, {panel: Number(box.dataset.panel), code: box.dataset.code, checked: box.checked});
+        else changes.delete(key);
+        filterRows();
+    });
+    document.getElementById('reset-matrix').addEventListener('click', () => {
+        assignments.forEach(box => { box.checked = box.dataset.original === '1'; box.parentElement.classList.toggle('is-assigned', box.checked); box.parentElement.classList.remove('is-dirty'); });
+        changes.clear(); filterRows();
+    });
+    document.getElementById('matrix-form').addEventListener('submit', () => { document.getElementById('matrix-changes').value = JSON.stringify(Array.from(changes.values())); changes.clear(); });
+    window.addEventListener('beforeunload', event => { if (changes.size) { event.preventDefault(); event.returnValue = ''; } });
+    filterColumns();
+});
+</script>
+{% endif %}
+{% endblock %}

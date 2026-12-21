@@ -832,6 +832,33 @@ class Organism_List(models.Model):
         return f"{self.Whonet_Org_Code}"
 
 
+class AntibioticPrintPanel(models.Model):
+    SCOPES = (
+        ('Whonet_Org_Code', 'Organism'),
+        ('Species_Group', 'Species group'),
+        ('Serovar_Group', 'Serovar group'),
+        ('Genus_Code', 'Genus'),
+        ('Genus_Group', 'Genus group'),
+        ('Family_Code', 'Family'),
+        ('ARSP_Group', 'ARSP workbook group'),
+    )
+
+    name = models.CharField(max_length=150)
+    scope = models.CharField(max_length=30, choices=SCOPES)
+    organism_code = models.CharField(max_length=50)
+    test_codes = models.JSONField(default=list)
+    raw_enabled = models.BooleanField(default=True)
+    final_enabled = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ('name', 'pk')
+        constraints = [models.UniqueConstraint(fields=('scope', 'organism_code'), name='unique_antibiotic_print_panel_scope')]
+
+    def __str__(self):
+        return self.name
+
+
 class Organism_upload(models.Model):
     File_uploadOrg = models.FileField(upload_to='uploads/organism/', null=True, blank=True)
 

@@ -1,0 +1,86 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block title %}WHONET Resources{% endblock %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'assets/css/settings.css' %}">
+<link rel="stylesheet" href="{% static 'assets/css/arsp.css' %}">
+<style>
+    .whonet-page { color: #15344f; }
+    .whonet-panel { background: #fff; border: 1px solid #cfe4ee; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 18px rgba(20,60,80,.06); }
+    .whonet-heading { background: linear-gradient(110deg,#12354c,#087e87); color: #fff; padding: 1rem 1.25rem; }
+    .whonet-heading h3 { color: inherit; font-size: 1rem; margin: 0; }
+    .whonet-body { padding: 1.2rem; }
+    .whonet-toolbar, .whonet-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .whonet-toolbar { justify-content: space-between; }
+    .whonet-actions form { margin: 0; }
+    .whonet-source { background: #f2f8fa; border: 1px solid #d7e8ef; border-radius: 7px; padding: .8rem 1rem; overflow-wrap: anywhere; }
+    .whonet-source code { color: #18566e; font-size: .83rem; }
+    .whonet-card { height: 100%; border: 1px solid #d7e8ef; background: #fff; border-radius: 9px; padding: 1.1rem; box-shadow: 0 3px 9px rgba(20,60,80,.04); }
+    .whonet-icon { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; background: #e0f3f5; color: #087e87; border-radius: 9px; font-size: 1.1rem; flex-shrink: 0; }
+    .whonet-card h3 { font-size: 1rem; color: #15344f; margin: 0; }
+    .whonet-card small, .whonet-label { color: #52748b; font-size: .79rem; }
+    .whonet-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; border-top: 1px solid #e0ebf0; margin-top: 1rem; padding-top: .85rem; }
+    .whonet-metrics strong { display: block; font-size: 1.45rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .whonet-new { color: #087c73; }
+    .whonet-status { display: inline-flex; align-items: center; gap: .4rem; color: #106c72; background: #e7f5f5; border: 1px solid #bde4e7; border-radius: 20px; padding: .4rem .75rem; font-weight: 600; font-size: .8rem; }
+    .whonet-review { width: 100%; margin: 0; }
+    .whonet-review th { background: #123748; color: #fff; padding: .75rem 1rem; font-size: .78rem; }
+    .whonet-review td { padding: .65rem 1rem; font-size: .85rem; vertical-align: middle; border-bottom: 1px solid #e0eaf0; }
+    .whonet-review tr:nth-child(even) td { background: #f5f9fb; }
+    .whonet-review td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .whonet-review .whonet-difference td { background: #fff6e5; color: #875617; }
+    .whonet-note { font-size: .83rem; color: #52748b; line-height: 1.6; }
+    @media (max-width: 575px) { .whonet-body { padding: .9rem; } .whonet-actions { width: 100%; } .whonet-actions .btn { white-space: normal; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid settings-page-shell whonet-page">
+    <div class="settings-hero d-flex justify-content-between align-items-center flex-wrap">
+        <h2 class="settings-title"><i class="fas fa-database mr-2"></i> WHONET Resources</h2>
+        <a href="{% url 'settings_page' %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back to Settings</a>
+    </div>
+    <section class="whonet-panel mb-4">
+        <div class="whonet-heading"><h3><i class="fas fa-folder-open mr-2"></i> Reference synchronization</h3></div>
+        <div class="whonet-body">
+            <div class="whonet-toolbar mb-3">
+                <div><h3 class="h5 mb-1">WHONET reference files</h3><p class="whonet-note mb-0">Replace the files with a newer release, refresh the preview and synchronize.</p></div>
+                <div class="whonet-actions">
+                    <a class="btn btn-outline-primary" href="{% url 'whonet_settings' %}"><i class="fas fa-redo mr-1"></i> Refresh preview</a>
+                    {% if counts and not applied %}<form method="post">{% csrf_token %}<input type="hidden" name="digest" value="{{ digest }}"><button class="btn btn-primary" type="submit"><i class="fas fa-sync-alt mr-1"></i> Synchronize references</button></form>{% endif %}
+                </div>
+            </div>
+            <div class="whonet-source mb-3"><span class="whonet-label d-block mb-1"><i class="fas fa-folder mr-1"></i> Resource directory</span><code>{{ directory }}</code></div>
+            {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+            {% if counts %}
+            <div class="whonet-toolbar">
+                <span class="whonet-status" role="status"><i class="fas {% if applied or not new_total %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>{% if applied %}Synchronization completed{% elif new_total %}{{ new_total }} new records available{% else %}No new compatible records{% endif %}</span>
+                <span class="whonet-note">{% if applied %}Applied results{% else %}Preview results{% endif %}</span>
+            </div>
+            {% else %}<ul class="list-unstyled mb-0">{% for filename in files %}<li><i class="fas fa-file-alt mr-2 text-info"></i>{{ filename }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+    </section>
+    {% if counts %}
+    <div class="row mb-2">
+        {% for card in reference_cards %}
+        <div class="col-12 col-md-4 mb-3">
+            <section class="whonet-card">
+                <div class="d-flex align-items-center"><span class="whonet-icon mr-3"><i class="fas {{ card.icon }}"></i></span><div><h3>{{ card.name }}</h3><small>{{ card.filename }}</small></div></div>
+                <div class="whonet-metrics">
+                    <div><strong>{{ card.retained }}</strong><span class="whonet-label">{% if card.name == 'Breakpoints' %}Matching retained{% else %}Existing retained{% endif %}</span></div>
+                    <div><strong class="whonet-new">{{ card.new }}</strong><span class="whonet-label">{% if applied %}Newly added{% else %}New to import{% endif %}</span></div>
+                </div>
+            </section>
+        </div>
+        {% endfor %}
+    </div>
+    <section class="whonet-panel mb-4">
+        <div class="whonet-heading"><h3><i class="fas fa-clipboard-list mr-2"></i> Reference review</h3></div>
+        <div class="whonet-body pb-3"><p class="whonet-note mb-0">Existing catalog entries, local settings and saved breakpoint records are preserved. New antibiotic tests start hidden until enabled in Antibiotics settings. Compatible unconditional human CLSI breakpoint rows are imported.</p></div>
+        <div class="table-responsive"><table class="whonet-review">
+            <thead><tr><th scope="col">Excluded or differing reference records</th><th scope="col" class="text-right">Records</th></tr></thead>
+            <tbody>{% for label, count in review_rows %}<tr{% if 'differences' in label %} class="whonet-difference"{% endif %}><td>{% if 'differences' in label %}<i class="fas fa-exclamation-circle mr-2"></i>{% endif %}{{ label }}</td><td>{{ count }}</td></tr>{% empty %}<tr><td colspan="2">No excluded or differing records.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

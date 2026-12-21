@@ -1,0 +1,1649 @@
+REFERRED DATABASE - PROJECT ACTIVITY LOG
+
+Maintained in plain text (UTF-8) for Notepad.
+Update convention: append every user request, implementation decision, modified/new files, verification, and pending work. Keep dated entries and preserve historical records. Git commit history is the earliest available evidence. Request wording before the visible conversation cannot be recovered reliably from commits alone.
+
+REQUEST AND CHANGE REGISTER (conversation history; exact dates unavailable for some early requests)
+- Organism inventory Settings: clarify disabling via Available for data entry and repair column details layout.
+- Phenotype pickers: exact/prefix matches before combinations from 3-4 characters; consistent Site Pre, Site Post, ARSRL Pre/Post in Raw, Final and Referred forms; review missing Add Data form behaviors.
+- Recommendations: add table editor/modal across forms, match theme, compact recommendation tables, readable font and visible editor button.
+- Batch printouts: retain two isolates per page; adjust MIC/eNRIS and values; compact only long recommendation pages; tighten row/padding; signature space above disclaimer; footer padding; restore prior print layout when requested.
+- Receiving: admin delete in All Records, downstream encoding/verification deletion with independent WGS records; highlight inconsistent isolate totals.
+- Bench A: improve revival/disposition/temporary storage page and remove duplicate icons/arrows; endorse to DMU without automatically creating a batch.
+- Tracking history: tabular full history, export by received-date range, aligned fields, readable fonts, 25 rows by default with 10/50 choices, latest received/last event first, filtered count and styled pagination.
+- Verification: remove redundant generic Endorse button; align Search and Status beside Filter/Reset.
+- Account menu: repair Logout availability across pages; native account disclosure, shared page isolation and dropdown visibility class; visually checked on Concordance History.
+- Raw/Final PDFs: align Raw font sizes and patient information spacing with Final; tune signature labels/names/license text; align license numbers below signature lines; ease excessive compact row compression.
+- Referral Criteria: create Settings tab using organism/specimen/phenotype/antibiotic catalogs, categories, match behavior, annual quotas, effective dates, age constraints, stage availability. Add independent Bench A referable and Main Lab confirmatory tags and audit history. Allow editable dropdown categories/match types and protected deletion. Use explicitly named form fields and themed tagging cards.
+- Laboratory users: hide New Batch, Delete Batch, Add Data, Delete, Edit and View Records; enforce raw-data write role permissions.
+- Back buttons: remember previous same-site history entry and filters, with safe fallback for direct entry; shared layouts and script.
+- Referral Criteria searches: align organism search with select; exact code auto-selection; editable suggested criterion code and info icon; antibiotic, specimen and pre/post phenotype searches preserving selected items.
+- Referral Monitoring: arrange classification and summary filters; consolidate export controls; add tabular TSV and Word where supported, retain existing PDF/Excel/CSV formats and existing filters. Work in progress at log creation.
+- User requested a persistent Notepad activity log from project inception, including all future requests and edits.
+
+PROJECT GIT HISTORY (all commits reachable from the current HEAD, oldest first, including merges)
+2025-04-11T14:54:04+08:00 | badcbdd | Initial commit of project files
+2025-04-11T15:13:55+08:00 | 5e2b459 | Initial commit
+2025-04-11T15:18:43+08:00 | 6027808 | Merge branch 'main' of https://github.com/squarfie/egasp_project
+2025-04-11T15:20:51+08:00 | 52b9680 | Update README.md
+2025-04-11T15:46:33+08:00 | bf46f35 | Update README.md
+2025-04-11T15:47:22+08:00 | 4a817ad | Update README.md
+2025-04-11T15:49:12+08:00 | 80ebfd0 | Update README.md
+2025-04-11T16:04:54+08:00 | 6f28504 | updated README.egasp.md
+2025-04-11T16:06:27+08:00 | 868397b | Deleted README.md
+2025-04-11T16:07:38+08:00 | 361910f | Create README.md
+2025-04-11T16:08:50+08:00 | ba184d9 | rename README.md
+2025-04-11T16:09:47+08:00 | adf9c68 | Merge branch 'main' of https://github.com/squarfie/EGASP_project
+2025-04-11T16:13:54+08:00 | c74cde9 | update  README.md
+2025-04-11T16:19:36+08:00 | 0330909 | update  README.md
+2025-04-11T16:20:29+08:00 | 48f3b2f | update  README.md
+2025-04-11T16:22:37+08:00 | b68945e | update  README.md
+2025-04-11T16:24:14+08:00 | d65a9c0 | update  README.md
+2025-04-11T16:25:46+08:00 | 29e97d5 | update  README.md
+2025-04-12T21:05:05+08:00 | d3a2ec7 | Added .gitattributes file for line-ending configuration
+2025-04-27T16:23:02+08:00 | cd6b819 | final edits
+2025-04-27T16:40:17+08:00 | 8a64ce1 | delete trash
+2025-04-27T17:54:53+08:00 | 148c2d0 | edited production info
+2025-04-27T17:57:42+08:00 | 91472cb | edited readme
+2025-04-27T18:00:48+08:00 | 6cd84a9 | edited readme
+2025-05-05T18:53:18+08:00 | e5b1a14 | Commit all changes including updates to crf_form.html and other files
+2025-07-11T13:12:38+08:00 | 368aaff | edited readme
+2025-07-11T15:42:47+08:00 | 3fa6617 | edited script for generation of acession no. but still not working
+2025-07-13T20:51:42+08:00 | 13a5b1e | add generate accession numbertr functionality
+2025-07-29T15:06:30+08:00 | 3adb1cc | enable generation of reference id
+2025-07-31T12:30:07+08:00 | 019154d | updated batch code form
+2025-07-31T12:51:36+08:00 | 1261f22 | add back button
+2025-08-01T10:04:46+08:00 | 2adcf1c | edited views and forms
+2025-08-05T15:37:33+08:00 | da285eb | edited views
+2025-08-05T15:38:53+08:00 | 26d12d0 | saved views
+2025-08-05T15:44:25+08:00 | 1311da8 | some error on views.py (see comments)
+2025-08-06T15:20:55+08:00 | 0063c48 | added show accession views
+2025-08-08T15:54:01+08:00 | be8ff30 | edited models and form
+2025-08-20T12:18:42+08:00 | 46f5243 | additionals
+2025-08-22T15:33:50+08:00 | dcab2a3 | tat process
+2025-08-27T10:43:25+08:00 | ac50bca | initial commit for sharing
+2025-08-27T15:18:14+08:00 | d23e245 | edited Batchname_form.html
+2025-08-27T15:57:53+08:00 | 1c297bd | updated
+2025-08-28T13:36:48+08:00 | e03a99a | updated batchform
+2025-08-28T15:32:19+08:00 | fd05562 | enhanced batchname form
+2025-08-28T15:35:01+08:00 | 3ce4a1d | few corrections
+2025-09-01T06:46:47+08:00 | 76bcb68 | few updates
+2025-10-01T12:08:23+08:00 | 96f927d | created wgs_app and updated necessary elements
+2025-10-02T14:24:06+08:00 | 6a25147 | updated script for generating accesssions in wgs_app uploads
+2025-10-04T12:55:28+08:00 | 36c2e45 | updated sitecode page
+2025-10-05T12:46:00+08:00 | 33ee429 | finished uploading logics for all wgs data
+2025-10-05T13:00:11+08:00 | 1a19b80 | polished all upload views
+2025-10-10T15:49:44+08:00 | 6f2a22b | updated upload form and upload view for referred isolates
+2025-10-11T19:02:25+08:00 | a887b07 | corrected code for wgs data overview
+2025-10-12T12:12:44+08:00 | c5f4a29 | few modifications to prevent error
+2025-10-13T17:20:07+08:00 | d3c165f | edited download button in wgs data overview
+2025-10-13T17:49:01+08:00 | 5e2ddf7 | added referred data data fields
+2025-10-17T15:45:10+08:00 | 7b447d6 | added new app home_final
+2025-10-19T14:08:48+08:00 | 2e5de50 | optimized wgs overview
+2025-10-19T19:42:41+08:00 | add2a81 | added field mapping tool
+2025-10-21T15:54:45+08:00 | 99598f9 | corrected error in wgs overview
+2025-10-23T15:51:35+08:00 | c5758e5 | uploading of antibiotic entries not working yet
+2025-10-24T12:34:36+08:00 | a34bf5e | fix layout of dashboard
+2025-10-29T15:53:32+08:00 | dcabab0 | fix unable to click modal
+2025-11-17T14:33:08+08:00 | fc97cfd | fix upload antibiotic entry view
+2025-11-21T15:35:15+08:00 | 2d91ff4 | added new models organism and organism upload
+2025-11-24T13:27:36+08:00 | dfb1c2f | added more functionalities for organism configuration
+2025-11-24T14:09:58+08:00 | 387bf2f | trying to introduce panel rendering of antibiotics
+2025-11-25T09:29:43+08:00 | 3fd3686 | fix background animation overlay
+2025-11-29T19:13:23+08:00 | 446ebe1 | initial commit for version 2
+2025-12-05T15:21:31+08:00 | b37b7f2 | edited tabs
+2026-01-15T15:35:29+08:00 | 9264b0a | polished version of all page including printing page
+2026-02-13T14:37:30+08:00 | 6125650 | working 80% version
+2026-03-16T15:49:19+08:00 | 3298593 | updated version
+2026-08-04T08:40:29+08:00 | 2d9b72c | Updated and working database as of August 4, 2026
+2026-08-04T15:52:40+08:00 | 8115c96 | Added wgs add pipeline feature
+2026-08-13T15:55:04+08:00 | 4d9c9bf | Reformat lab result add show all and show panel filtering in form
+2026-09-02T07:53:32+08:00 | ac00e88 | fix wgs project uploading behaviour and search function
+2026-09-18T15:45:47+08:00 | 356aca6 | with verification feature
+2026-10-02T15:29:33+08:00 | 5924bb1 | fixed form issues and added new verification feature
+2026-11-04T12:42:51+08:00 | 8ad4bbe | improved online verification process
+2026-11-04T12:56:25+08:00 | a674086 | security: restrict site bulk deletion to confirmed admin POST
+2026-11-04T12:56:28+08:00 | 13e1e8a | ui: replace delete-all GET link with admin confirmation modal
+2026-11-04T12:56:30+08:00 | 741b08c | test: cover site bulk deletion access and request method
+2026-11-04T13:10:13+08:00 | 71d4eb0 | Merge pull request #1 from squarfie/fix/secure-site-bulk-delete
+2026-11-04T13:16:59+08:00 | 637945c | security: protect destructive batch endpoints
+2026-11-04T13:17:02+08:00 | 1337c7d | fix: route blank batch deletion separately
+2026-11-04T13:17:04+08:00 | ad20081 | ui: replace GET deletion links with confirmed POST forms
+2026-11-04T13:17:07+08:00 | 77f22bc | test: cover batch deletion authorization and blank filtering
+2026-11-04T13:17:44+08:00 | 7179b11 | security: block bulk deletion for accession-level verification cases
+2026-11-04T13:17:56+08:00 | f4afbf2 | test: prevent deletion of batches in active verification
+2026-11-04T13:23:55+08:00 | 9d1e624 | fix: identify entirely blank batches with aggregate counts
+2026-11-04T13:27:05+08:00 | d9a127c | fix: separate PostgreSQL aggregate query from FOR UPDATE row locks
+2026-11-04T13:29:10+08:00 | 3924702 | Merge pull request #2 from squarfie/fix/secure-batch-deletion
+2026-11-04T13:50:18+08:00 | 02b3723 | saving latest local changes
+2026-11-04T13:56:12+08:00 | a631724 | fix: paginate review summaries without losing unbatched records
+2026-11-04T13:56:15+08:00 | 8b71d1a | ui: match Antibiotics table pagination footer
+2026-11-04T13:56:18+08:00 | b5dd0a6 | test: verify batch review pagination behavior
+2026-11-04T14:00:18+08:00 | fcc391c | test: verify page-size retention on single-page and multi-page searches
+2026-11-04T14:03:28+08:00 | 84cb863 | ui: align Batch Review title search and page size in one desktop row
+2026-11-04T14:11:00+08:00 | b2533e5 | Merge pull request #3 from squarfie/feature/review-batches-pagination-theme
+2026-11-04T14:18:28+08:00 | 88e436e | ui: make selected rows-per-page value readable in Batch Review
+2026-11-04T14:20:42+08:00 | 54014bb | Merge pull request #4 from squarfie/fix/batch-review-page-size-visibility
+2026-11-04T15:07:00+08:00 | cf18bd8 | security: remove unsafe session-based password reset
+2026-11-04T15:07:03+08:00 | ce9c58c | security: use Django tokenized reset endpoints
+2026-11-04T15:07:05+08:00 | 1a240c6 | cleanup: remove insecure password reset forms
+2026-11-04T15:07:08+08:00 | d927aa7 | config: SMTP settings and one-hour reset token expiry
+2026-11-04T15:07:11+08:00 | a35b26c | ui: request email for secure password reset
+2026-11-04T15:07:14+08:00 | 5f0fed1 | ui: handle token reset form and invalid links
+2026-11-04T15:07:16+08:00 | 3720df9 | ui: point forgot-password link to email reset
+2026-11-04T15:07:20+08:00 | a0d09ea | test: password reset identity and expiry regression coverage
+2026-11-04T15:07:55+08:00 | 07c516e | security: add password_reset_email.txt template
+2026-11-04T15:08:00+08:00 | 3d30332 | security: add password_reset_subject.txt template
+2026-11-04T15:08:03+08:00 | 0d50aed | security: add password_reset_sent.html template
+2026-11-04T15:08:06+08:00 | b8648f1 | security: add password_reset_complete.html template
+2026-11-04T15:38:35+08:00 | 605cd38 | workflow: permit Raw edits before verification despite Final copy
+2026-11-04T15:38:38+08:00 | f592505 | model: flag Final when Raw changes after copy
+2026-11-04T15:38:42+08:00 | 66b08c6 | audit: mark Final copy and log Raw edit without overwriting it
+2026-11-04T15:39:31+08:00 | 6c53dd1 | ui: pass persistent Final review flags to lazy-loaded Raw batches
+2026-11-04T15:39:35+08:00 | 4b68c46 | ui: show Review Final badge when Raw changes after copy
+2026-11-04T15:39:53+08:00 | 45a5044 | db: migrate persistent Raw-changed-after-copy review metadata
+2026-11-04T15:39:57+08:00 | 4d939f7 | test: Raw edits follow verification stage rather than Final copy state
+2026-11-04T15:40:28+08:00 | a9fca2b | audit: retain original accession when marking copied Final stale
+2026-11-04T15:40:53+08:00 | a17ed84 | test: persisted review flag audit logging and accession changes
+2026-11-04T15:41:30+08:00 | f04456e | model: track original raw ID for accession renames
+2026-11-04T15:41:33+08:00 | d4add5a | migration: store raw source ID for review badge
+2026-11-04T15:41:37+08:00 | 859f7cb | audit: flag Final by source raw ID even after accession changes
+2026-11-04T15:41:40+08:00 | 99eb514 | ui: anchor Raw review badge to stable raw record ID
+2026-11-04T15:41:43+08:00 | 30253d7 | test: verify stored raw source ID
+2026-11-04T15:42:05+08:00 | fae35c8 | ui: show Final-review badge even if Raw accession was renamed
+2026-11-04T15:43:56+08:00 | 3c6ec91 | test: use naive datetime for Django password reset token expiry
+2026-11-04T15:49:11+08:00 | c7893b6 | Merge pull request #5 from squarfie/security/tokenized-password-reset
+2026-11-04T15:51:01+08:00 | f49d207 | Merge pull request #6 from squarfie/feature/raw-edit-until-verification
+2026-11-06T07:29:22+08:00 | 47b67ae | security: POST-only and confirmed batch and accession destructive routes
+2026-11-06T07:29:27+08:00 | 1382386 | ui: replace destructive GET links with CSRF-protected forms
+2026-11-06T07:29:29+08:00 | 515764d | ui: POST confirmation for batch deletion and undo Final copy
+2026-11-06T07:30:03+08:00 | 9f5d391 | test: protect destructive batch actions against GET CSRF and unauthorized POST
+2026-11-06T07:30:29+08:00 | 5ee8e2d | security: block undo of reviewed signed or released Final data
+2026-11-06T07:41:26+08:00 | 75d5afd | Merge pull request #7 from squarfie/security/post-only-destructive-batch-actions
+2026-11-06T07:52:14+08:00 | 6ca7cef | style: update password reset templates
+2026-11-06T07:59:50+08:00 | 6434687 | security: scope Referred imports and validate files with atomic rollback
+2026-11-06T08:00:29+08:00 | 183eecb | fix: validate uploaded field values without requiring unrelated incomplete record fields
+2026-11-06T08:00:59+08:00 | 61f9468 | test: cover referred upload auth ownership rollback limits and CSRF
+2026-11-06T08:09:00+08:00 | acbfdc9 | security: skip protected accessions while importing eligible rows atomically
+2026-11-06T08:09:23+08:00 | 731550b | test: mixed uploads skip protected rows but rollback for invalid data
+2026-11-06T08:41:47+08:00 | 4bdefa1 | security: skip protected accessions across raw/final demographic and antibiotic imports
+2026-11-06T08:43:15+08:00 | ff40e20 | security: preserve batch identity and prevent new imports into protected batches
+2026-11-06T08:44:11+08:00 | 421e1fe | security: roll back failed demographic imports and report protected antibiotic skips
+2026-11-06T08:44:40+08:00 | ef47214 | test: cover Raw and Final bulk-upload permissions and verification states
+2026-11-06T08:45:03+08:00 | a46ca82 | test: use accession-level case for second verification lock
+2026-11-06T08:45:39+08:00 | f4d9e34 | security: block new Final records bypassing Raw locks; avoid batch refresh on all-skipped upload
+2026-11-06T08:46:46+08:00 | 0bbd322 | test: actual raw and final antibiotic upload endpoints skip protected accession
+2026-11-06T08:47:19+08:00 | 869f22c | test: exercise all four protected upload operations against verification locks
+2026-11-06T10:25:33+08:00 | 4faa539 | Merge pull request #8 from squarfie/security/referred-upload-validation
+2026-11-06T11:33:30+08:00 | 221e1e1 | security: check ownership and verification locks before deleting antibiotic results
+2026-11-06T11:34:17+08:00 | fac7263 | test: cover antibiotic deletion ownership, HTTP method, and verification locks
+2026-11-06T11:36:50+08:00 | d0e1d04 | security: permit admin override of antibiotic deletion locks
+2026-11-06T11:37:09+08:00 | c82c985 | test: admin override and non-admin protected deletion restrictions
+2026-11-06T12:55:19+08:00 | 891a898 | fix: secure destructive endpoints and protect verified records
+2026-11-06T13:06:04+08:00 | ae4163d | fix: enforce POST for individual site deletion
+2026-11-06T13:08:11+08:00 | d1e67a4 | Merge pull request #10 from squarfie/fix/secure-destructive-endpoints
+2026-11-06T13:21:21+08:00 | 37bf0d3 | fix: use foreign keys for safe batch deletion
+2026-11-06T13:43:29+08:00 | bca3f2e | fix: require confirmation for raw accession deletion
+2026-11-06T13:53:09+08:00 | c3fd7df | fix: secure accession and concordance deletion
+2026-11-06T14:05:08+08:00 | c75c137 | Merge pull request #11 from squarfie/fix/destructive-endpoints-followup
+2026-11-06T14:03:40+08:00 | 8c596be | fix: prevent internal error disclosure during final copy undo
+2026-11-06T14:09:02+08:00 | d0b3568 | Merge pull request #12 from squarfie/fix/undo-final-copy-error-logging
+2026-11-06T14:32:52+08:00 | ea6a8f4 | fix: enforce verification stage checks for admin review actions
+2026-11-06T14:33:17+08:00 | de6d117 | test: prevent admin verification stage bypasses
+2026-11-06T14:40:34+08:00 | e0ee07a | Merge pull request #13 from squarfie/fix/verification-stage-authorization
+2026-11-06T15:05:53+08:00 | 58cb2dd | fix: update verification workflow and template filters
+2026-11-06T15:09:29+08:00 | c57ad3e | fix: refine verification case detail template
+2026-11-06T15:15:51+08:00 | 3c907ef | Merge pull request #14 from squarfie/feature/local-verification-updates
+2026-11-09T07:25:19+08:00 | cbf166d | fix: require assigned verifier on raw endorsement and restrict reviewer comments
+2026-11-09T07:26:10+08:00 | 0f399a2 | fix: validate selected raw reviewer before creating verification case
+2026-11-09T07:26:20+08:00 | 9df07c5 | feat: provide eligible verifier choices in Raw batch table
+2026-11-09T07:26:36+08:00 | c0a267c | feat: add required Verifier dropdown to Raw endorsement modal
+2026-11-09T07:27:06+08:00 | 7376878 | test: require Raw verifier selection and enforce assigned reviewer visibility
+2026-11-09T07:27:30+08:00 | 3127245 | fix: keep Raw encoder distinct from Final checker signatory
+2026-11-09T07:38:18+08:00 | 477792a | test: reuse existing Verifier role group in assigned reviewer test
+2026-11-09T07:40:26+08:00 | fce04d7 | Merge pull request #15 from squarfie/feature/assign-raw-verifier
+2026-11-09T08:18:41+08:00 | 69739f4 | fix: update raw verification workflow and tests
+2026-11-09T08:20:39+08:00 | 772e6a0 | Merge remote-tracking branch 'origin/main' into feature/post-raw-verifier-updates
+2026-11-09T08:36:58+08:00 | 9d00f44 | Merge pull request #16 from squarfie/feature/post-raw-verifier-updates
+2026-11-09T09:01:22+08:00 | 241019e | fixed grouping of unbatched site
+2026-11-09T09:10:07+08:00 | 6e8b46c | chore: remove generated Excel files from repository
+2026-11-10T10:16:08+08:00 | a16fafb | fix: initialize changed Raw fields and add regression tests
+2026-11-10T10:20:06+08:00 | 83806ff | fix: flag copied Final records only on persisted Raw or antibiotic changes
+2026-11-10T10:20:33+08:00 | c3970ce | test: unchanged Raw saves do not flag Final; changed patient field does
+2026-11-10T10:31:23+08:00 | 62eecba | test: encode nullable Raw form fields as empty values for POST
+2026-11-10T10:36:20+08:00 | 1d71ffd | test: report persisted Raw differences on unexpected review flag
+2026-11-10T10:37:37+08:00 | c52e15f | fix: ignore NULL-to-empty text normalization when auditing Raw edits
+2026-11-10T12:13:25+08:00 | 5c93460 | Merge pull request #17 from squarfie/fix/raw-final-review-flag
+2026-11-10T13:50:50+08:00 | a8011bf | fix: protect released records from deletion across modules
+2026-11-10T13:59:45+08:00 | dabd1aa | fix: retain authorized WGS-page deletion regardless of verification release status
+2026-11-10T13:59:59+08:00 | 9fd0845 | fix: enable WGS-page record delete controls for authorized users
+2026-11-10T14:00:03+08:00 | e1d431c | fix: enable WGS-page record delete controls for authorized users
+2026-11-10T14:02:34+08:00 | bad7f31 | test: allow WGS-page Raw/Final deletion independently of release status
+2026-11-10T14:16:13+08:00 | a3fbb80 | feat: add conservative WGS accession reconciliation service
+2026-11-10T14:17:08+08:00 | 93af037 | fix: avoid merging distinct orphan sequencing runs during WGS reconciliation
+2026-11-10T14:17:40+08:00 | 2782cab | feat: reconcile WGS on Final reimport and clear stale custom match statuses on deletion
+2026-11-10T14:18:05+08:00 | 7b3cfe6 | feat: add dry-run capable WGS reconciliation management command
+2026-11-10T14:18:43+08:00 | 0d546a8 | test: preserve WGS data and reconcile matching after Final deletion and reimport
+2026-11-10T14:19:48+08:00 | 6322336 | fix: clear stale WGS match status for filename-based accession aliases
+2026-11-10T14:20:14+08:00 | c12c9dc | test: cover deleted WGS connectors and filename-based match status changes
+2026-11-10T14:20:30+08:00 | 4c815e0 | fix: relink custom WGS FK using Final accession key, not integer row ID
+2026-11-10T14:21:13+08:00 | 81836d7 | perf: limit Final accession lookup during single-accession WGS reconciliation
+2026-11-10T14:21:26+08:00 | dacfe8e | refactor: fetch indexed Final accession values in one database query
+2026-11-10T14:22:12+08:00 | 9141515 | fix: prevent orphan WGS relinking into an existing populated sequencing run
+2026-11-10T14:22:25+08:00 | 305b32b | chore: register WGS management command packages
+2026-11-10T14:22:29+08:00 | aaf5361 | chore: register WGS management command packages
+2026-11-10T14:23:11+08:00 | ec7d875 | docs: explain WGS deletion independence, orphan handling and reconciliation command
+2026-11-10T14:34:15+08:00 | 67ccfc4 | fix: preserve WGS projects when Final Data is deleted
+2026-11-10T14:37:31+08:00 | c61ebdd | feat: store independent original accession on WGS projects
+2026-11-10T14:37:45+08:00 | b1f527d | feat: backfill original WGS project accession without disturbing existing Final links
+2026-11-10T14:38:10+08:00 | 3cdba0d | feat: reconnect preserved WGS projects before reconciling orphan sequencing records
+2026-11-10T14:38:28+08:00 | 8a02c55 | feat: preserve WGS project original accession when linked or Final Data is deleted
+2026-11-10T14:38:51+08:00 | 142d700 | test: verify WGS projects and independent sequencing runs survive Final deletion and reimport
+2026-11-10T14:39:22+08:00 | 39e1b01 | docs: reflect SET_NULL Final-to-WGS project preservation and accession backfill
+2026-11-10T14:39:58+08:00 | d988a6b | fix: display original accession for WGS projects without Final Data
+2026-11-10T14:40:10+08:00 | a423102 | feat: show retained accession and unmatched status on WGS project listing
+2026-11-10T14:43:27+08:00 | 7f2adfb | fix: hide orphaned WGS projects from matched-project listing without deleting data
+2026-11-10T14:43:48+08:00 | b9158d4 | test: unmatched WGS projects remain stored but hidden from project listing
+2026-11-11T06:52:13+08:00 | dd47884 | Merge pull request #18 from squarfie/fix/disable-delete-released-raw
+2026-11-11T08:15:05+08:00 | 7c6f193 | docs: add Phase 2 living project history and decision registers (v0.2)
+2026-11-12T08:19:26+08:00 | 5412e08 | feat(receiving): initialize Secretariat receiving module
+2026-11-12T09:14:44+08:00 | bb1e02f | added receiving module
+2026-11-12T09:33:38+08:00 | 123dd33 | fix(auth): preserve safe QR scan destination after login
+2026-11-12T09:33:42+08:00 | c80c6a5 | fix(auth): carry scanned destination through login POST
+2026-11-12T09:39:02+08:00 | 7197237 | feat(receiving): restrict permanent deletion to administrators
+2026-11-12T09:39:05+08:00 | c9a037b | feat(receiving): route permanent deletion to confirmation view
+2026-11-12T09:39:07+08:00 | 96f07f2 | feat(receiving): add administrator-only irreversible batch deletion
+2026-11-12T09:39:40+08:00 | 040497f | feat(receiving): add permanent-deletion confirmation screen
+2026-11-12T09:40:06+08:00 | a0066fd | feat(receiving): show correct QR receiving action and administrator delete link
+2026-11-12T09:40:09+08:00 | ca1d4e9 | feat(receiving): improve mobile scan-to-acknowledge confirmation
+2026-11-12T09:40:41+08:00 | 5dc0687 | fix(receiving): avoid scan acknowledgment default preceding endorsement
+2026-11-12T09:40:44+08:00 | de3ef96 | fix(receiving): handle duplicate scans and premature confirmations
+2026-11-12T09:41:08+08:00 | bdb6042 | fix(receiving): correct midnight rollover on suggested laboratory receipt
+2026-11-12T09:41:47+08:00 | 05a7d8c | test(receiving): cover QR login, duplicate scans and permanent deletion
+2026-11-12T09:42:25+08:00 | b6fd705 | docs(phase2): record QR handoff and permanent deletion decisions
+2026-11-12T09:49:27+08:00 | c981ddc | fix(auth): retain next redirect on login GET and invalid submissions
+2026-11-12T09:49:30+08:00 | b38b921 | fix(receiving): render missing custody staff without template exception
+2026-11-12T09:49:34+08:00 | 68f3549 | test(receiving): isolate QR login redirects from production staff-link policy
+2026-11-12T09:55:23+08:00 | 9962610 | Merge pull request #19 from squarfie/phase2/qr-lab-acknowledgment
+2026-11-12T10:00:23+08:00 | 7fe970c | style(receiving): confirm permanent deletion inside existing detail-page modal
+2026-11-12T10:00:27+08:00 | 9c58db5 | fix(receiving): make delete endpoint POST-only and redirect errors to detail modal page
+2026-11-12T10:00:31+08:00 | fa174ce | test(receiving): cover modal, POST-only endpoint and permissions
+2026-11-12T10:00:52+08:00 | f15b642 | docs(phase2): record receiving delete-modal change request
+2026-11-12T10:02:15+08:00 | 6c6d8a5 | Merge pull request #20 from squarfie/phase2/receiving-delete-modal
+2026-11-12T10:06:41+08:00 | 5d9950d | fix(receiving): render deletion modal within content block instead of HTML title
+2026-11-12T10:06:55+08:00 | e6f14ee | test(receiving): ensure confirmation modal renders in document body
+2026-11-12T10:08:39+08:00 | 7ce716d | Merge pull request #21 from squarfie/fix/receiving-delete-modal-placement
+2026-11-12T10:39:10+08:00 | bef1ff2 | feat(receiving): support lab acknowledgment from dashboard without QR scan
+2026-11-12T10:39:14+08:00 | ad780b3 | feat(receiving): support lab acknowledgment from dashboard without QR scan
+2026-11-12T10:39:18+08:00 | 07433f8 | feat(receiving): support lab acknowledgment from dashboard without QR scan
+2026-11-12T10:39:42+08:00 | f121387 | test(receiving): manual acknowledgment navigation and role checks
+2026-11-12T10:46:42+08:00 | bb844e8 | fix(receiving): avoid misleading confirmation action text for non-lab users
+2026-11-12T10:57:50+08:00 | 97157f7 | Merge pull request #22 from squarfie/feature/receiving-manual-lab-acknowledgment
+2026-11-19T08:01:02+08:00 | c9cfab1 | Update concordance logic and local improvements
+2026-11-19T08:58:03+08:00 | ce8824f | updated concordance logic mixed culture and non viable
+2026-11-19T09:15:30+08:00 | 6362b47 | improved concordance logic
+2026-11-19T10:31:41+08:00 | 40b6d2f | Generate and validate four-digit batch reference on server
+2026-11-19T10:32:03+08:00 | 3d91ebb | Auto-display padded reference as batch totals change
+2026-11-19T10:32:25+08:00 | 1538e06 | Correct numeric validation for generated batch references
+2026-11-19T10:33:17+08:00 | 0ab9744 | pushing remaining edits
+2026-11-19T10:50:07+08:00 | 0957ce7 | Merge latest main into antibiotic deletion security branch; resolve handler and test conflicts
+2026-11-19T10:54:33+08:00 | fef0670 | Merge pull request #9 from squarfie/security/antibiotic-deletion-ownership-locks
+2026-11-19T10:58:43+08:00 | 0a26759 | Add regression tests for auto-generated four-digit batch reference
+2026-11-19T10:59:17+08:00 | 8ca5d75 | Require both batch count fields before generating reference
+2026-11-19T10:59:29+08:00 | 119b580 | Test required batch inputs and reference validation
+2026-11-19T11:00:36+08:00 | 51c0730 | Integrate current main into automatic batch reference feature
+2026-11-19T11:03:27+08:00 | 0da3a7d | Merge pull request #23 from squarfie/feature/auto-batch-reference-from-counts
+2026-11-19T13:57:31+08:00 | d13c873 | started laboratory receiving module
+2026-11-19T14:23:54+08:00 | d2fc6b5 | Define collaborative Raw edit and batch visibility capabilities separate from destructive management
+2026-11-19T14:24:54+08:00 | 4d9dfc2 | Enable collaborative Raw records viewing and editing while preserving delete restrictions
+2026-11-19T14:25:17+08:00 | 2f7131e | Permit cross-Encoder Raw uploads but retain antibiotic deletion ownership and Final protection
+2026-11-19T14:25:47+08:00 | e692173 | Keep destructive batch management owner-scoped for Encoders
+2026-11-19T14:26:02+08:00 | ed22aff | Allow DMU Encoders to see all Final batch records without expanding Final write permissions
+2026-11-19T14:26:32+08:00 | e7c26ff | Adjust regression test for shared Raw data access with unchanged Final ownership
+2026-11-19T14:27:06+08:00 | 1355123 | Add role regression tests for collaborative Raw access and protected settings/deletion
+2026-11-19T14:40:28+08:00 | 525f704 | Align Raw upload regression tests with collaborative DMU Encoder policy
+2026-11-19T14:40:55+08:00 | 8aac6b3 | Assert collaborative upload reports zero protected rows skipped
+2026-11-19T14:54:05+08:00 | 05eff8b | Merge pull request #24 from squarfie/feature/dmu-encoder-collaborative-raw-access
+2026-11-19T15:28:41+08:00 | c726b31 | edited sidenav visibility
+2026-11-19T15:39:52+08:00 | f8069f4 | Move range-linked organism inventory into laboratory receiving card and show batch fields in range table
+2026-11-19T15:45:24+08:00 | 97c2b9b | Merge pull request #25 from squarfie/feature/lab-workspace-inventory-layout
+2026-11-20T07:37:54+08:00 | 7934316 | Update laboratory receiving and collapsible sidebar
+2026-11-20T07:38:35+08:00 | 46b21b3 | Merge branch 'feature/lab-workspace-sidebar-updates'
+2026-11-20T07:47:56+08:00 | 3ce2b60 | permissions updated
+2026-11-20T07:48:34+08:00 | 08b7044 | Refactor role-aware sidebar navigation flags
+2026-11-20T07:48:36+08:00 | dba750d | Deduplicate sidebar navigation and apply role-aware visibility
+2026-11-20T07:48:55+08:00 | aca5348 | Add role-aware Receiving worklist tabs and counts
+2026-11-20T07:49:28+08:00 | 75c566b | Render Receiving tabbed queues with role-specific actions
+2026-11-20T07:49:44+08:00 | 1d20016 | Style role-aware Receiving tabs and compact worklist toolbar
+2026-11-20T07:50:29+08:00 | b89de80 | Test role-aware Receiving tabs and sidebar visibility
+2026-11-20T07:50:43+08:00 | cb66dca | Align WGS and concordance sidebar visibility to designated roles
+2026-11-20T07:50:46+08:00 | f6cf26d | Use dedicated concordance navigation permission
+2026-11-20T07:59:17+08:00 | c9e3b61 | Preserve legacy Receiving status filters alongside worklist tabs
+2026-11-20T07:59:44+08:00 | 9567f86 | Add regression coverage for legacy status filters and tab precedence
+2026-11-20T08:03:10+08:00 | 09b6df4 | Merge sidebar permissions and tabbed receiving interface
+2026-11-20T08:31:28+08:00 | b7f2e47 | Add safe accession edit/delete and organism matrix row save views
+2026-11-20T08:31:44+08:00 | a7a88d2 | Keep organism matrix saves atomic and avoid false duplicate validation
+2026-11-20T08:32:03+08:00 | 8ab0886 | Route accession corrections and organism matrix saves
+2026-11-20T08:32:58+08:00 | a57ae84 | Reorder lab workspace into four distinct steps with editable accession rows and fixed organism matrix
+2026-11-20T08:33:10+08:00 | b137e26 | Expose shared register organism headings to laboratory matrix
+2026-11-20T08:33:38+08:00 | ff27676 | Style fixed organism group headings and accession editing tables
+2026-11-20T08:34:09+08:00 | 60bd44c | Test four-step layout, accession edits/deletes, matrix saves and role protection
+2026-11-20T08:34:41+08:00 | 27420e8 | Cache-bust receiving styles for new laboratory matrix interface
+2026-11-20T09:09:14+08:00 | 05cc342 | Merge laboratory organism matrix and accession management
+2026-11-20T09:20:13+08:00 | 81f2f02 | Add read-only preview of duplicate batch and accession conflicts
+2026-11-20T09:20:26+08:00 | e417c80 | Precompute pending accession conflict previews in laboratory workspace
+2026-11-20T09:20:48+08:00 | eb59b5f | Show accessible hover warning and disable known-conflicting batch generation
+2026-11-20T09:21:03+08:00 | 9e810ec | Style keyboard-focusable batch conflict tooltip
+2026-11-20T09:21:28+08:00 | 2fa1cf9 | Test conflict tooltip for existing accession, duplicate batch and clear range
+2026-11-20T09:21:49+08:00 | f69a12c | Fix nested template tag and refresh stylesheet for conflict warning
+2026-11-20T09:22:00+08:00 | 21d260e | Provide full conflict details for native hover tooltip
+2026-11-20T09:22:06+08:00 | 94e76ff | Display exact conflicts on native hover tooltip as fallback
+2026-11-20T09:25:53+08:00 | 79f2ec5 | Fix NULL batch ID filter hiding existing accession conflicts in preview and creation
+2026-11-20T09:26:09+08:00 | 69cee5f | Cover occupied accession with nonempty Batch_Code and NULL Batch_id
+2026-11-20T09:30:11+08:00 | 31cbec4 | Lock only Raw Data rows when checking nullable batch relations
+2026-11-20T09:31:18+08:00 | 4c0339c | Fix syntax error in batch conflict row locking
+2026-11-20T09:38:17+08:00 | dbcd67c | Merge automatic batch conflict detection
+2026-11-20T09:46:00+08:00 | f9aeeaf | Render batch conflict tooltip outside scrollable table using Bootstrap body container
+2026-11-20T09:46:14+08:00 | 6f03bb1 | Retain meaningful accessible warning text and regression assertion
+2026-11-20T09:46:25+08:00 | 183db52 | Style elevated body-mounted tooltip and focusable warning button
+2026-11-20T09:49:10+08:00 | 8097e4d | Merge batch conflict tooltip layering fix
+2026-11-20T10:11:02+08:00 | 50f4be8 | Recognize Laboratory Staff role independently from LAB Encoder
+2026-11-20T10:12:06+08:00 | a063e4d | Add accession-level laboratory isolate, ID result and biobank models
+2026-11-20T10:12:22+08:00 | 6883217 | Define distinct laboratory testing, review, and biobank permissions
+2026-11-20T10:13:27+08:00 | 50441fd | Implement ID laboratory worklist, handoffs, manual and file results, biobank records and stickers
+2026-11-20T10:14:06+08:00 | 93846df | Expose laboratory worklist, testing handoff, ID upload and biobank pages
+2026-11-20T10:15:35+08:00 | 5763b2d | Add laboratory testing, import, biobank and sticker pages
+2026-11-20T10:15:38+08:00 | c3df463 | Add laboratory testing, import, biobank and sticker pages
+2026-11-20T10:15:40+08:00 | 92f6c22 | Add laboratory testing, import, biobank and sticker pages
+2026-11-20T10:15:42+08:00 | f3cf44c | Add laboratory testing, import, biobank and sticker pages
+2026-11-20T10:16:13+08:00 | fa747cb | Add role-scoped laboratory ID and biobank navigation
+2026-11-20T10:16:33+08:00 | 28fa44a | Protect endorsed accession ranges against edit/delete and load isolate handoffs
+2026-11-20T10:16:53+08:00 | 051cfb4 | Add accession endorsement for identification and status links in receiving workspace
+2026-11-20T10:17:44+08:00 | 6939f24 | Test laboratory staff handoff, ID review, CSV import, biobank sticker and accession protection
+2026-11-20T10:18:04+08:00 | ee5518d | Correct CSV fixture newlines for uploaded ID testing results
+2026-11-20T10:18:32+08:00 | 579c618 | Add dedicated searchable laboratory biobank inventory page
+2026-11-20T10:18:51+08:00 | e7924df | Create searchable biobank inventory listing page
+2026-11-20T10:19:06+08:00 | e4f7878 | Route biobank inventory list
+2026-11-20T10:19:08+08:00 | 33a6d15 | Show biobank inventory page in laboratory navigation
+2026-11-20T10:20:04+08:00 | 70e27ed | Add read-only admin visibility for ID results and biobank audit records
+2026-11-20T10:21:19+08:00 | 818ad2d | Add migration for accession-level ID testing and biobank tables
+2026-11-20T10:21:49+08:00 | b52be14 | Limit streamed spreadsheet parsing to prevent excessive row ingestion
+2026-11-20T10:22:24+08:00 | 3f8f398 | Create Laboratory Staff group during laboratory workflow migration
+2026-11-20T10:23:08+08:00 | 4bc637d | Require identical validated file preview before identification results import
+2026-11-20T10:24:29+08:00 | 6fd73f1 | Capture paper-form lyophilization and supplementary biobank storage fields
+2026-11-20T10:24:42+08:00 | 3e7987c | Include full isolate banking tracking columns in initial schema migration
+2026-11-20T10:25:01+08:00 | 5f6a53a | Validate and save all lyophilization and supplementary storage fields
+2026-11-20T10:25:40+08:00 | b69f14b | Align biobank entry page to separate lyophilization and supplementary storage form sections
+2026-11-20T10:26:10+08:00 | a97ddeb | Reject invalid Excel identification uploads without server error
+2026-11-20T10:26:57+08:00 | 06ee2d6 | Cover paper-form biobank fields and invalid Excel upload handling
+2026-11-20T10:48:16+08:00 | acabeb8 | Allow ARSP Staff form to assign Laboratory Staff role
+2026-11-20T10:48:38+08:00 | f6422d6 | Expose Laboratory Staff as ARSP staff model role choice
+2026-11-20T10:49:12+08:00 | 84916dc | Accept Laboratory Staff in ARSP staff spreadsheet import and role validation
+2026-11-20T10:49:22+08:00 | 3592aee | Update ARSP Staff role choices for Laboratory Staff
+2026-11-20T10:49:45+08:00 | 1cf84df | Test Laboratory Staff selection and linked ARSP staff role recognition
+2026-11-20T10:51:44+08:00 | 2c5d098 | Sequence Laboratory Staff role migration after existing home 0044
+2026-11-20T10:51:57+08:00 | 3253dec | Remove duplicate home 0044 migration leaf
+2026-11-20T11:49:48+08:00 | a402f86 | Merge laboratory identification and biobank workflow
+2026-11-20T12:01:32+08:00 | c865d16 | Add separate receiving navigation and laboratory access to WGS Data and Running TAT
+2026-11-20T12:02:07+08:00 | 1a17dbf | Provide separate Secretariat and Laboratory Receiving worklist endpoints
+2026-11-20T12:02:17+08:00 | ced7485 | Allow authorized Admin accounts to open Laboratory Receiving queue
+2026-11-20T12:02:25+08:00 | 9ffbf46 | Add distinct Secretariat and Laboratory Receiving dashboard URLs
+2026-11-20T12:02:35+08:00 | f4e0534 | Label dedicated Receiving queues and keep tab links within each queue
+2026-11-20T12:03:18+08:00 | a5d9d81 | Group WGS and data tools, separate Secretariat and Lab Receiving, retain standalone Verification and Running TAT
+2026-11-20T12:03:42+08:00 | 4f12cfd | Style collapsible sidebar workspace groups and icon-only rail integration
+2026-11-20T12:03:57+08:00 | a3cf2ed | Add persistent accessible sidebar workspace toggles with active group expansion
+2026-11-20T12:04:18+08:00 | 40e2b53 | Load grouped sidebar behavior and cache-bust combined sidebar styling
+2026-11-20T12:04:42+08:00 | 0c38094 | Test grouped sidebar labels, role visibility, WGS access and standalone TAT and Verification
+2026-11-20T12:05:09+08:00 | fb3eb1c | Test separate Receiving dashboard authorization and Laboratory Staff WGS/TAT read access
+2026-11-20T12:05:40+08:00 | 1fd71ac | Scope Receiving action buttons to their respective Secretariat or Lab queue
+2026-11-20T12:06:04+08:00 | 619fcb7 | Verify each Receiving dashboard preserves its own tab URL
+2026-11-20T12:16:55+08:00 | aabd41f | Update Receiving regression tests for separate role-specific worklists without losing multi-role capabilities
+2026-11-20T12:22:49+08:00 | 84fbe1d | Merge grouped collapsible sidebar navigation
+2026-11-20T13:12:27+08:00 | 25e0579 | fixed sidenav layout
+2026-11-20T13:22:46+08:00 | 83634ab | Extend isolate lifecycle with revival, ID return, lyophilization, biobank states and audit fields
+2026-11-20T13:24:11+08:00 | a6c1414 | Track unsuccessful revival as Revival failed or Non-viable with a reason
+2026-11-20T13:26:17+08:00 | c7c28ba | Migrate legacy isolate states conservatively and add revival and biobank audit fields
+2026-11-20T13:26:31+08:00 | 54ca1a6 | Allow authorized laboratory worksheet reads and biobank saves while retaining stage-specific writes
+2026-11-20T13:27:11+08:00 | 7e3c429 | Generate compact QR stickers individually or as a batch sheet in accession order
+2026-11-20T13:27:22+08:00 | 034665d | Expose batch sticker sheet for every laboratory accession range
+2026-11-20T13:27:42+08:00 | 906a59c | Implement compact multi-sticker print layout with WHONET code, accession-only QR and mm/dd/yyyy harvest date
+2026-11-20T13:28:17+08:00 | 6e3c8df | Implement atomic revival, Main Lab handoff, lyophilization, and position-gated biobanking transitions
+2026-11-20T13:28:35+08:00 | 45c4151 | Expose Laboratory Receiving workspace navigation to Laboratory Staff
+2026-11-20T13:29:04+08:00 | 1451d9c | Wire revival outcomes, Main Lab handoff, lyophilization and gated biobank endpoints
+2026-11-20T13:29:17+08:00 | e260cac | Expose validated revival batch actions, isolate failure and lyophilization routes
+2026-11-20T13:29:48+08:00 | c06011e | Separate Secretariat and laboratory receipt pages, enforce worksheet read/write boundaries, and summarize revival batches
+2026-11-20T13:29:58+08:00 | 53f9c5c | Add separate Laboratory Receiving receipt detail URL
+2026-11-20T13:30:18+08:00 | ba255ea | Redirect successful Laboratory custody confirmation directly to worksheet
+2026-11-20T13:30:55+08:00 | e046bbd | Show revival outcomes, lyophilization gate and stage-controlled biobank controls on isolate detail
+2026-11-20T13:31:35+08:00 | 545ccbe | Add per-range revival stages, guarded transitions and batch sticker printing to worksheet
+2026-11-20T13:31:47+08:00 | 2fb0068 | Route Laboratory Receiving Open to lab-only detail and show worksheet to lab staff
+2026-11-20T13:34:06+08:00 | 18990d0 | Keep Secretariat and Laboratory receipt details in their own navigation flows
+2026-11-20T13:34:20+08:00 | 5d2f0c9 | Correct process-specific Back and Cancel navigation for apps/templates/receiving/receipt_form.html
+2026-11-20T13:34:23+08:00 | 8fcdf2e | Correct process-specific Back and Cancel navigation for apps/templates/receiving/lab_receipt_form.html
+2026-11-20T13:34:25+08:00 | 126fb37 | Correct process-specific Back and Cancel navigation for apps/templates/receiving/lab_worklist.html
+2026-11-20T13:34:54+08:00 | 9824e11 | Route legacy receipt details by role and keep delete and accession redirects in correct Receiving workspaces
+2026-11-20T13:35:37+08:00 | f790b3f | Add Secretariat/Laboratory button navigation and route separation regression tests
+2026-11-20T13:36:13+08:00 | a65f927 | Keep legacy Receiving dashboard in lab queue for Laboratory Staff accounts
+2026-11-20T13:36:36+08:00 | 5e8e08b | Keep sidebar active states aligned with Secretariat and Laboratory Receiving detail, confirmation and worksheet pages
+2026-11-20T13:37:15+08:00 | f99d366 | Hide laboratory monthly inventory action on Secretariat Receiving dashboard
+2026-11-20T13:37:26+08:00 | 618ce49 | Return laboratory monthly inventory to Laboratory Receiving instead of generic queue
+2026-11-20T13:37:35+08:00 | b4c1531 | Restrict laboratory monthly inventory pages and PDFs to laboratory roles
+2026-11-20T13:38:10+08:00 | 68b528e | Test legacy lab navigation, laboratory-only register and Secretariat receipt Back/Cancel links
+2026-11-20T13:38:36+08:00 | 21b19b5 | Align ID return and biobank sticker buttons with new isolate workflow stages
+2026-11-20T13:38:38+08:00 | 0d9aff1 | Align ID return and biobank sticker buttons with new isolate workflow stages
+2026-11-20T13:39:14+08:00 | 620bb78 | Update Admin Receiving permission test to reflect approved cross-process support rights
+2026-11-20T13:39:40+08:00 | 70ced65 | Add explicit Back to Laboratory Receiving button in laboratory worksheet
+2026-11-20T13:41:38+08:00 | 631670a | Track revival retry count and latest retrial actor while keeping failure history
+2026-11-20T13:41:50+08:00 | 77b31e5 | Include revival retrial audit columns in unapplied 0006 migration
+2026-11-20T13:42:20+08:00 | d0f061e | Implement audited retry and isolate-level completion for revival failure; retain non-viable closure
+2026-11-20T13:42:57+08:00 | 9b4191b | Allow revival retry beside already revived isolates and require WHONET code before label stage
+2026-11-20T13:43:09+08:00 | e3ec173 | Expose audited POST-only retry and completion handlers for failed revival
+2026-11-20T13:43:19+08:00 | d4657c6 | Register revival retry and per-isolate completion routes
+2026-11-20T13:43:34+08:00 | 6fa58a5 | Add guarded retry revival and retried-isolate completion buttons
+2026-11-20T13:44:06+08:00 | 2b3da66 | Fix all remaining ID testing and returned-state references to migrated statuses
+2026-11-20T13:45:33+08:00 | 8118f11 | Replace outdated isolate handoff test with full revived-ID-biobank flow and add failure, retry and batch sticker tests
+2026-11-20T13:46:17+08:00 | e816c47 | Update CSV, biobank and worksheet regressions for staged workflow with mandatory box position and date validation
+2026-11-20T13:46:52+08:00 | c07b4d3 | Align Secretariat custody confirmation test with process-specific notice
+2026-11-20T13:47:23+08:00 | a9c68e2 | Allow finishing remaining revived batch isolates after a successful individual retry without overwriting audit history
+2026-11-20T13:47:33+08:00 | 6e65e44 | Offer batch completion after retry while preserving already revived isolate audit
+2026-11-20T13:47:48+08:00 | 3fb20d4 | Verify retry recovery completes remaining batch isolates without erasing prior revival audit
+2026-11-20T13:48:47+08:00 | cb4e8da | Match compact label reference: centered accession, QR left, WHONET code right, harvest date below; fit A4 sheet
+2026-11-20T13:50:22+08:00 | edbac5a | Add workflow skip-denial, authorization, POST-only and legacy migration preservation tests
+2026-11-20T13:50:51+08:00 | be12aae | Lock manual ID writes against concurrent returns and prevent storage forms from rewriting WHONET code
+2026-11-20T13:51:04+08:00 | d7a9463 | Protect harvest, lyophilization and approved WHONET code from subsequent biobank storage edits
+2026-11-20T13:51:18+08:00 | 388f65b | Make WHONET code read-only in storage form; code is approved at lyophilization
+2026-11-20T13:52:18+08:00 | 24397ae | Prove QR payload contains only accession and reject subsequent WHONET identity changes
+2026-11-20T13:53:35+08:00 | 85a062d | Validate revival failure reason length on server, not only in HTML
+2026-11-20T13:54:01+08:00 | 0e35c48 | Test conservative migration of ambiguous reviewed records and lyophilized-but-unbanked legacy data
+2026-11-20T13:55:00+08:00 | 2edf22e | Display saved biobank box position from main, lyophilization or supplementary storage
+2026-11-20T13:55:25+08:00 | 04014f8 | Update sidebar regression: Laboratory Staff may view Laboratory Receiving worksheet
+2026-11-20T13:55:54+08:00 | 708716a | Document finalized revival failure, box position and compact batch QR sticker requirements with validation gates
+2026-11-20T14:06:56+08:00 | ad720c8 | Fix worksheet rendering: convert Counter to dict before Django template .items lookup
+2026-11-20T14:07:26+08:00 | c8b3a8a | Update QR handoff tests for laboratory-specific receipt details and Secretariat deletion return
+2026-11-20T14:07:47+08:00 | 9b62c90 | Read laboratory-specific detail in pre-endorsement QR confirmation test
+2026-11-20T14:08:09+08:00 | ed3369d | Test authorized Admin or LAB Encoder lab confirmation and correct total Secretariat navigation links
+2026-11-20T14:08:35+08:00 | d13f126 | Assert two-step QR login redirect preserves original next and then routes laboratory users to proper detail
+2026-11-20T14:30:06+08:00 | 85b8b88 | Merge laboratory revival, ID, lyophilization and biobank workflow
+2026-11-20T14:43:08+08:00 | 2c5acd9 | Add reusable organism lookup and canonical WHONET code/name resolver
+2026-11-20T14:44:00+08:00 | 1cfdd2d | Provide authenticated organism search and canonical code/name validation for laboratory forms
+2026-11-20T14:44:42+08:00 | a66d19f | Expose role-protected search endpoint for organism code/name selector
+2026-11-20T14:45:15+08:00 | 5ed3e17 | Add searchable shared WHONET organism selector assets
+2026-11-20T14:45:17+08:00 | 771ebc9 | Add searchable shared WHONET organism selector assets
+2026-11-20T14:45:49+08:00 | dcc2690 | Use searchable organism code/name widget in instrument ID, ID review and lyophilization forms
+2026-11-20T14:46:59+08:00 | 8ee2c18 | Reject stickers with WHONET code inconsistent with approved organism identification
+2026-11-20T14:47:37+08:00 | 18537ec | Add organism code/name search, access controls, UI and mismatch regression tests
+2026-11-20T14:48:19+08:00 | 9a8ac0c | Preserve layout JavaScript dependencies while loading organism picker
+2026-11-20T14:49:05+08:00 | 77784e0 | Canonicalize ID CSV/XLSX organism names using optional WHONET organism_code column
+2026-11-20T14:49:31+08:00 | 10b3617 | Document optional WHONET organism_code in laboratory ID bulk import
+2026-11-20T14:50:16+08:00 | 0f33459 | Exercise ID organism selector only at ID testing stage in regression test
+2026-11-20T14:50:45+08:00 | fc53b13 | Allow clearly marked unlisted organism names for instrument and review while requiring reference code for stickers
+2026-11-20T14:50:58+08:00 | 3590c63 | Permit unlisted instrument or reviewed taxa but require catalog WHONET code for label approval
+2026-11-20T14:51:50+08:00 | 782d000 | Persist approved WHONET organism code alongside reviewed isolate organism name
+2026-11-20T14:52:05+08:00 | 3a914eb | Add approved code migration and preserve existing biobank WHONET values
+2026-11-20T14:52:23+08:00 | 31cadb2 | Save canonical WHONET code during identification review
+2026-11-20T14:52:38+08:00 | 75b996b | Enforce approved identification WHONET code when completing lyophilization
+2026-11-20T14:53:13+08:00 | fe2a420 | Prefill lyophilization organism picker with reviewed WHONET code and full name
+2026-11-20T14:53:39+08:00 | f97e8cd | Persist reported WHONET code separately from full instrument organism name
+2026-11-20T14:53:48+08:00 | 5299ddc | Extend 0007 migration with persisted ID-result WHONET code
+2026-11-20T14:54:02+08:00 | 07dd936 | Save organism code with manual and bulk ID entries while keeping organism name in its own field
+2026-11-20T14:54:14+08:00 | a008685 | Show WHONET code and organism name together in identification results and approved review
+2026-11-20T14:54:40+08:00 | c441942 | Test persisted organism codes for manual ID, reviewed approval, harvest and legacy migration backfill
+2026-11-20T14:55:49+08:00 | 5b7de60 | Test CSV import rejection for WHONET code and organism name mismatches
+2026-11-20T14:56:15+08:00 | 8b8a403 | Support keyboard Enter and arrow navigation for organism lookup results
+2026-11-20T15:09:25+08:00 | d095258 | Reorder laboratory workflow: accessioned isolate ID handoff, cassette return, then revival batch transitions
+2026-11-20T15:10:00+08:00 | 1aabebb | Endorse isolates directly for ID, require cassette reference on return, and review only after revival
+2026-11-20T15:10:15+08:00 | 87b9a41 | Compute worksheet buttons from ID handoff, cassette return, then revival eligibility
+2026-11-20T15:10:55+08:00 | c9d5a46 | Put Main Laboratory ID and cassette return before revival in receiving worksheet controls
+2026-11-20T15:12:15+08:00 | 3fe1d42 | Display Main Lab testing and cassette return before revival and reviewed identification in isolate detail
+2026-11-20T15:12:31+08:00 | 3475090 | Default newly accessioned isolates to Main Laboratory ID pending rather than revival queued
+2026-11-20T15:12:54+08:00 | d0750fe | Change isolate default to ID pending and conservatively reconcile untouched pre-ID revival queues
+2026-11-20T15:13:58+08:00 | 51063fe | Adapt integration tests to ID-first, cassette-return, revival, review and biobank stages
+2026-11-20T15:14:26+08:00 | 6f8b9b9 | Rewrite stage-order regression tests to block revival before returned ID cassettes
+2026-11-20T15:15:22+08:00 | b67f98e | Test cassette return gating and require revival completion before organism approval
+2026-11-20T15:15:56+08:00 | 325287c | Remove obsolete queue_for_revival import after ID-first transition refactor
+2026-11-20T15:16:59+08:00 | 4f06c98 | Update LAB Staff permission test and add audit-gated revival plus conservative 0008 migration regressions
+2026-11-20T15:18:08+08:00 | 47daf3a | Supersede early revival design with ID-first cassette-return-gated laboratory workflow and migration notes
+2026-11-20T15:19:45+08:00 | 9f1be6d | Preserve legacy revival queues with any ID evidence or prior revival activity during 0008 migration
+2026-11-20T15:46:00+08:00 | 9793409 | Correct organism picker visibility test to use Main Lab Staff for ID and LAB Encoder for review
+2026-11-20T15:52:32+08:00 | b7aa4ed | Merge searchable WHONET organism lookup and ID-first laboratory workflow
+2026-11-20T19:26:01+08:00 | 445b4ff | Redirect specimen uploads to Settings Specimen Types instead of missing template
+2026-11-20T19:26:16+08:00 | 4f3acb1 | Correct specimen-upload confirmation to match skip-duplicate import behavior
+2026-11-20T19:26:42+08:00 | d2cb206 | Test GET and invalid POST specimen upload return to Settings tab without missing template
+2026-11-20T19:33:16+08:00 | 5e5f1f2 | Return invalid specimen uploads to Settings Specimen Types tab instead of upload URL
+2026-11-20T19:44:26+08:00 | 3385fdb | Merge specimen upload settings navigation fix
+2026-11-20T19:49:56+08:00 | 6c134f7 | Validate specimen spreadsheet cells, skip blank codes, resolve groups safely and roll back failed imports
+2026-11-20T19:51:30+08:00 | 3a0f807 | Add real CSV regression tests for existing BL group, forward group references, duplicates and atomic validation
+2026-11-20T19:52:51+08:00 | e9a9030 | Fix CSV fixture newline escapes in specimen group-code regression tests
+2026-11-20T19:53:26+08:00 | c8a28b3 | Add regression for nonduplicate specimen CSV with self-referencing BL group code
+2026-11-20T19:59:20+08:00 | 6da7b7e | Use independent CSV streams in upload test mock and expose actual import error messages
+2026-11-20T20:00:22+08:00 | 9a2790a | Clarify expected-success test assertions and preserve validation-error case
+2026-11-20T20:06:30+08:00 | 8e42455 | Merge specimen import group-code collision and validation fixes
+2026-11-20T20:18:38+08:00 | 98a0d2c | Add isolate-level Main Lab returns tab, persisted return audit, search and pagination to Laboratory Receiving dashboard
+2026-11-20T20:19:06+08:00 | 94c2596 | Display returned ID isolates in dedicated Laboratory Receiving tab with audit, stage and worksheet links
+2026-11-20T20:19:59+08:00 | 8648f93 | Test returned Main Lab isolate tab, audit, search, post-revival history and role isolation
+2026-11-20T20:23:34+08:00 | eb57681 | Authorize Admin and Secretariat for guarded permanent deletion of receiving mistakes
+2026-11-20T20:24:36+08:00 | 1c6f1d8 | Guard Admin and Secretariat receipt deletion by custody stage and accession dependencies
+2026-11-20T20:25:07+08:00 | 4b17e06 | Show guarded delete permission in Secretariat receipt pages and support safe removal of test records
+2026-11-20T20:25:27+08:00 | 9ad330b | Add typed-confirmation Delete button for eligible Secretariat Receiving records
+2026-11-20T20:26:20+08:00 | 95d5e48 | Test Secretariat and Admin deletion permissions, confirmations and accession protection
+2026-11-20T20:43:01+08:00 | ab3a731 | Align legacy QR deletion tests with guarded Secretariat and Admin deletion permissions
+2026-11-20T20:53:43+08:00 | 4198875 | Merge Main Laboratory returns monitoring and guarded receiving deletion
+2026-11-20T21:13:08+08:00 | f4296f7 | Allow per-isolate revival after documented cassette return without blocking on sibling isolates
+2026-11-20T21:28:39+08:00 | a02312a | Group Main Lab ID worklist by accession batch, add batch detail and adjacent isolate navigation
+2026-11-20T21:29:14+08:00 | 2ee30b9 | Add batch-grouped ID worklist details and safe isolate revival action routes
+2026-11-20T21:29:40+08:00 | e412ec6 | Show ID worklist as grouped accession batches with return, review and biobank counts
+2026-11-20T21:30:13+08:00 | c067929 | Create batch detail page for laboratory identification and sequential isolate processing
+2026-11-20T21:30:38+08:00 | 8ba2274 | Add previous/next isolate navigation and independent revival controls on batch isolate detail
+2026-11-20T21:30:54+08:00 | c613384 | Keep Create Batch available after ID handoff; rely on server-side accession conflict checks
+2026-11-20T21:31:52+08:00 | f6b9493 | Add batch navigation and end-to-end returned-cassette revival to biobank regression tests
+2026-11-20T21:32:42+08:00 | 15545a8 | Add previous and next isolate controls below long identification and biobank form
+2026-11-20T21:45:09+08:00 | 34fd5c8 | Restore Create Batch action after isolate handoff to Main Laboratory
+2026-11-20T21:47:09+08:00 | a92e5d4 | Fix Step 5 Create Batch visibility after Main Laboratory ID handoff
+2026-11-20T21:55:26+08:00 | cf502db | Merge laboratory batch-grouped ID worklist and independent revival-to-biobank fixes
+2026-11-21T04:54:14+08:00 | bc1fc7b | Allow RIS-only antibiotic results in raw and final encoding
+2026-11-21T05:01:38+08:00 | 0fb2c27 | Document laboratory workflow UX implementation plan
+2026-11-21T05:08:33+08:00 | 2c76b91 | Guide laboratory actions and consolidate confirmed workflow submissions
+2026-11-21T05:08:34+08:00 | 13544ba | Organize laboratory queues and show one current isolate action
+2026-11-21T05:08:48+08:00 | f285409 | Record verification results and normalize laboratory partial formatting
+2026-11-21T05:31:23+08:00 | 11a683b | Add compact A4 PDF stickers and visible whole-batch printing
+2026-11-21T05:37:05+08:00 | e5fc56f | Separate laboratory workflow tabs and summary counts from courier receiving
+2026-11-21T06:00:37+08:00 | 7eede2a | Extract laboratory processes and templates into dedicated Django app
+2026-11-21T06:05:57+08:00 | ada812d | Remove obsolete receiving laboratory wrappers and update direct imports
+2026-11-21T06:20:37+08:00 | da7080d | Add pending batch creation queue recognizing laboratory and DMU batches
+2026-11-21T06:31:05+08:00 | eb3ac58 | Place pending batch creation immediately before workflow complete
+2026-11-21T08:04:39+08:00 | 2254df8 | added labelling improvements
+2026-11-21T12:35:34+08:00 | cf6f09c | reconstruct generic pages
+2026-11-21T13:41:48+08:00 | 577657d | reconstruct generic pages
+2026-11-21T17:51:34+08:00 | 08986c2 | improved qr receiving flow and more
+2026-11-22T15:17:48+08:00 | cf98175 | improve layout of biobank inventory
+2026-11-22T18:08:12+08:00 | 86e039b | batch and process correction
+2026-11-22T18:17:42+08:00 | 3251740 | Merge pull request #33 from squarfie/feature/pending-batch-creation-tab
+2026-11-22T18:19:35+08:00 | b8f6e6a | Keep Site ID banking temporary and allow later Main Lab queue
+2026-11-22T18:19:46+08:00 | 1d22c6c | Add distinguishable temporary Site ID banking state and audit snapshot
+2026-11-22T18:19:57+08:00 | 9394720 | Migrate existing Site ID banking records to temporary state
+2026-11-22T18:20:06+08:00 | f8bb429 | Keep optional site lyophilization compatible with holding status
+2026-11-22T18:20:22+08:00 | 58a6fa5 | Reflect temporary Site ID holding and pending Main Lab ID in queues
+2026-11-22T18:20:25+08:00 | 44b4138 | Reflect temporary Site ID holding and pending Main Lab ID in queues
+2026-11-22T18:20:28+08:00 | ecb3a44 | Reflect temporary Site ID holding and pending Main Lab ID in queues
+2026-11-22T18:20:53+08:00 | 99bbda4 | Expose Main Lab queue action after temporary Site ID banking
+2026-11-22T18:21:18+08:00 | 57fd4cf | Add regression coverage for temporary Site ID storage and Main Lab requeue
+2026-11-22T18:21:39+08:00 | ab481e2 | Update workflow completion tests to require scientific milestones
+2026-11-22T18:22:05+08:00 | 0f62214 | Allow Lab Receiving to queue Site ID isolates while reserving endorsement for Main Lab
+2026-11-22T18:22:08+08:00 | 9021cbb | Allow Lab Receiving to queue Site ID isolates while reserving endorsement for Main Lab
+2026-11-22T18:22:12+08:00 | ff094b3 | Allow Lab Receiving to queue Site ID isolates while reserving endorsement for Main Lab
+2026-11-22T18:22:15+08:00 | a6f081a | Allow Lab Receiving to queue Site ID isolates while reserving endorsement for Main Lab
+2026-11-22T18:22:29+08:00 | b440bea | Show temporary storage queue control to LAB Encoders
+2026-11-22T18:22:50+08:00 | 715f434 | Require verified Main Lab identification before workflow-completing biobank
+2026-11-22T18:23:02+08:00 | b9dffec | Require final banking timestamp for completed receipt dashboard
+2026-11-22T18:23:11+08:00 | 96ec047 | Synchronize final-storage completion criteria and regression fixtures
+2026-11-22T18:23:14+08:00 | 0163b16 | Synchronize final-storage completion criteria and regression fixtures
+2026-11-22T18:27:51+08:00 | c2b1fba | Require atomic whole-batch Main Lab endorsement after revival and Site ID validation
+2026-11-22T18:28:38+08:00 | 856a41c | Make courier Receiving role-neutral and available to authenticated users
+2026-11-22T18:28:41+08:00 | f292f9c | Make courier Receiving role-neutral and available to authenticated users
+2026-11-22T18:28:43+08:00 | 3455414 | Make courier Receiving role-neutral and available to authenticated users
+2026-11-22T18:28:47+08:00 | 9f53471 | Make courier Receiving role-neutral and available to authenticated users
+2026-11-22T18:29:50+08:00 | 20fbe35 | Use role-neutral Receiving terminology while retaining custody handoff distinctions
+2026-11-22T18:29:54+08:00 | 3b441f0 | Use role-neutral Receiving terminology while retaining custody handoff distinctions
+2026-11-22T18:29:57+08:00 | 3701672 | Use role-neutral Receiving terminology while retaining custody handoff distinctions
+2026-11-22T18:30:01+08:00 | d799836 | Use role-neutral Receiving terminology while retaining custody handoff distinctions
+2026-11-22T18:30:05+08:00 | aec89ea | Use role-neutral Receiving terminology while retaining custody handoff distinctions
+2026-11-22T18:30:09+08:00 | c8ace69 | Use role-neutral Receiving terminology while retaining custody handoff distinctions
+2026-11-22T18:30:26+08:00 | c6c0900 | Endorse Main Lab ID batches atomically; remove per-isolate endorsement controls
+2026-11-22T18:30:29+08:00 | f531bb6 | Endorse Main Lab ID batches atomically; remove per-isolate endorsement controls
+2026-11-22T18:30:33+08:00 | 9b8b8b8 | Endorse Main Lab ID batches atomically; remove per-isolate endorsement controls
+2026-11-22T18:30:45+08:00 | f5d9885 | Gate Main Lab batch endorsement on all isolates and Site ID readiness
+2026-11-22T18:30:56+08:00 | 4dd8775 | Remove redundant ID testing and revival sidebar entries; keep workflow screens contextual
+2026-11-22T18:31:58+08:00 | 8e2a796 | Require explicit recorded Site ID on every viable isolate before Main Lab batch endorsement
+2026-11-22T18:32:07+08:00 | 050a909 | Make batch readiness require both Site ID code and organism name
+2026-11-22T18:33:12+08:00 | 77197cd | Present one Laboratory entry and contextual whole-batch Main Lab endorsement
+2026-11-22T18:33:18+08:00 | 588a7ef | Present one Laboratory entry and contextual whole-batch Main Lab endorsement
+2026-11-22T18:33:21+08:00 | a8639d3 | Present one Laboratory entry and contextual whole-batch Main Lab endorsement
+2026-11-22T18:33:26+08:00 | 1a2fa26 | Present one Laboratory entry and contextual whole-batch Main Lab endorsement
+2026-11-22T18:33:51+08:00 | 88d25f0 | Update receiving permission tests for all signed-in roles
+2026-11-22T18:34:22+08:00 | 9d3cafb | Adapt navigation regression tests for contextual lab workflow pages
+2026-11-22T18:34:54+08:00 | a1a8b89 | Test one atomic Main Lab endorsement only after complete revival and Site ID encoding
+2026-11-22T18:35:23+08:00 | 960ddf5 | Keep site-source storage tests pending instead of incorrectly finalized
+2026-11-22T18:35:29+08:00 | 8691aab | Track role-neutral Receiving field labels in migrations
+2026-11-22T18:35:50+08:00 | 7c51836 | Persist matching Site ID snapshot when choosing temporary banking
+2026-11-22T18:36:14+08:00 | fe3ec16 | Make initial endorsement explicitly to Laboratory Receiving
+2026-11-22T18:36:45+08:00 | 7bd7545 | Track explicit Laboratory Receiving endorsement labels in schema state
+2026-11-22T18:37:06+08:00 | 032d05b | Verify recorded Site ID is preserved through temporary banking and queueing
+2026-11-22T18:37:41+08:00 | 5fd43e5 | Prove non-Secretariat roles may receive and endorse without Laboratory permissions
+2026-11-22T18:38:08+08:00 | fcb660a | Remove obsolete Secretariat-specific wording from shared receiving flow
+2026-11-22T18:38:13+08:00 | 46e05a5 | Remove obsolete Secretariat-specific wording from shared receiving flow
+2026-11-22T18:38:16+08:00 | 12244fb | Remove obsolete Secretariat-specific wording from shared receiving flow
+2026-11-22T18:38:37+08:00 | 0b8deb1 | Keep temporary Site ID banking in processing until Main Lab queueing
+2026-11-22T18:38:53+08:00 | 6395289 | Test batch-level endorsement blocked until all queued isolates have encoded Site IDs
+2026-11-22T18:39:52+08:00 | 90b2f82 | Update shared Receiving tests for all authenticated users and restricted deletion
+2026-11-22T18:40:05+08:00 | 494d954 | Update integration fixture to encode all Site IDs before whole-batch Main Lab endorsement
+2026-11-22T18:40:29+08:00 | 2bd0fcf | Distinguish Laboratory Receiving custody from later Main Laboratory ID testing
+2026-11-22T18:40:32+08:00 | 39c8723 | Distinguish Laboratory Receiving custody from later Main Laboratory ID testing
+2026-11-22T18:40:35+08:00 | 1a9d3d7 | Distinguish Laboratory Receiving custody from later Main Laboratory ID testing
+2026-11-22T18:40:44+08:00 | b8c0ffd | Keep Receiving status and event display migration consistent
+2026-11-22T18:40:57+08:00 | 29d1c03 | Document shared Receiving access without implying Laboratory permissions
+2026-11-22T18:44:17+08:00 | 7cd1da0 | Add independent Main Laboratory identification dashboard and isolate workspace
+2026-11-22T18:44:41+08:00 | 542f6e7 | Add focused Main Lab dashboard and ID case templates
+2026-11-22T18:44:43+08:00 | b68a911 | Add focused Main Lab dashboard and ID case templates
+2026-11-22T18:45:00+08:00 | 365969d | Wire distinct Bench A and Main Laboratory navigation and monitoring dashboards
+2026-11-22T18:45:04+08:00 | 0faaa46 | Wire distinct Bench A and Main Laboratory navigation and monitoring dashboards
+2026-11-22T18:45:09+08:00 | 837ad16 | Wire distinct Bench A and Main Laboratory navigation and monitoring dashboards
+2026-11-22T18:45:12+08:00 | da053f4 | Wire distinct Bench A and Main Laboratory navigation and monitoring dashboards
+2026-11-22T18:45:17+08:00 | 4ec419e | Wire distinct Bench A and Main Laboratory navigation and monitoring dashboards
+2026-11-22T18:45:34+08:00 | ebeff1b | Separate instrument ID entry from Bench A isolate processing page
+2026-11-22T18:45:55+08:00 | 3d79aca | Define dedicated Main Laboratory access separate from Bench A roles
+2026-11-22T18:46:05+08:00 | d9cda88 | Secure dedicated Main Lab pages to Main Lab staff and administrators
+2026-11-22T18:46:28+08:00 | 4c635bf | Use Main Lab-only permissions and return to Main Lab case after ID actions
+2026-11-22T18:46:41+08:00 | 00f7084 | Keep Bench A and Main Laboratory screens, QR and custody permissions separate
+2026-11-22T18:46:44+08:00 | 73c2421 | Keep Bench A and Main Laboratory screens, QR and custody permissions separate
+2026-11-22T18:46:47+08:00 | 902a1e2 | Keep Bench A and Main Laboratory screens, QR and custody permissions separate
+2026-11-22T18:46:50+08:00 | d7535ae | Keep Bench A and Main Laboratory screens, QR and custody permissions separate
+2026-11-22T18:47:08+08:00 | 38cab95 | Restrict Bench A dashboards to Bench A encoders and admins
+2026-11-22T18:47:25+08:00 | a21155f | Expose Bench A and Main Laboratory menus only to their authorized roles
+2026-11-22T18:47:28+08:00 | dfeab4a | Expose Bench A and Main Laboratory menus only to their authorized roles
+2026-11-22T18:47:48+08:00 | 698bba1 | Keep Bench A queued work distinct from cases physically endorsed to Main Lab
+2026-11-22T18:48:11+08:00 | 1bac829 | Align Main Lab upload/navigation and template compilation tests with separate workspaces
+2026-11-22T18:48:14+08:00 | 9374456 | Align Main Lab upload/navigation and template compilation tests with separate workspaces
+2026-11-22T18:48:34+08:00 | 0ab5922 | Add Bench A versus Main Lab access and queue isolation tests
+2026-11-22T18:49:06+08:00 | 509dee7 | Redirect legacy mixed worklists and isolate pages to Main Lab for Main Lab-only users
+2026-11-22T18:49:21+08:00 | 98510d7 | Test Main Lab-only acknowledgment and legacy path routing
+2026-11-22T19:51:14+08:00 | 3c505e4 | Merge pull request #34 from squarfie/fix/site-id-temporary-banking-workflow
+2026-11-22T20:16:50+08:00 | f1c9534 | Fix laboratory workflow compatibility and polish receiving actions
+2026-11-22T20:23:12+08:00 | feca332 | Fix crowded action buttons across receiving and laboratory pages
+2026-11-22T20:38:02+08:00 | 09490d6 | Separate temporary and final biobank inventory workflow tabs
+2026-11-22T20:52:02+08:00 | 17a9472 | Fix mixed-batch Main Lab endorsement and expose handoff actions
+2026-11-22T20:58:53+08:00 | c732dfa | Keep isolate queueing separate from batch endorsement controls
+2026-11-22T21:10:08+08:00 | 2fff5c4 | Add isolate count badges to missing laboratory dashboard tabs
+2026-11-22T21:17:39+08:00 | ef5a42d | Group Main Laboratory accessions into site batch accordions
+2026-11-23T10:01:44+08:00 | 49c96be | simplified process from lab receiving to main lab
+2026-11-23T10:07:42+08:00 | de0f1db | Require real Main Lab acknowledgment or retrieval before ID completion
+2026-11-23T10:08:05+08:00 | d1fae92 | Test that physical acknowledgment is mandatory before Main Lab results
+2026-11-23T10:08:16+08:00 | 9d3cc9e | Show only retrievable stored isolates in Main Lab temporary inventory
+2026-11-23T10:08:49+08:00 | ea746b7 | Keep physical cassette return independent of scientific ID completion
+2026-11-23T10:09:01+08:00 | d0d0073 | Regress physical cassette return independence from ID completion
+2026-11-23T10:09:18+08:00 | 954dfdf | Test atomic rollback when an ID import cannot complete every row
+2026-11-23T10:09:40+08:00 | 5d8dcad | Use actual line delimiters in atomic CSV import regression test
+2026-11-23T10:09:51+08:00 | 46ba241 | Make import rollback regression exercise a genuinely conflicting second ID result
+2026-11-23T10:10:24+08:00 | 0dae74b | Show first-time Site ID entry or audited correction, not both simultaneously
+2026-11-23T10:10:55+08:00 | 4ad2268 | Update legacy ID UI regressions to record actual Main Lab acknowledgment
+2026-11-23T10:21:23+08:00 | c4e3025 | Permit storage-only corrections to historical completed isolates without fabricated scientific dates
+2026-11-23T10:21:34+08:00 | 928eb60 | Preserve unsubmitted storage fields in authorized inventory corrections
+2026-11-23T10:21:46+08:00 | bcc4efe | Align legacy regressions with new scientific states, role labels and acknowledgment evidence
+2026-11-23T10:21:50+08:00 | c9d81e9 | Align legacy regressions with new scientific states, role labels and acknowledgment evidence
+2026-11-23T10:21:53+08:00 | 27d601f | Align legacy regressions with new scientific states, role labels and acknowledgment evidence
+2026-11-23T10:21:57+08:00 | 9445cf0 | Align legacy regressions with new scientific states, role labels and acknowledgment evidence
+2026-11-23T10:22:17+08:00 | b907773 | Show Bench A temporary storage status before next-team permission gate
+2026-11-23T10:22:41+08:00 | 3fec78d | Regress partial storage changes preserving other historic box locations
+2026-11-23T10:33:49+08:00 | 90e75af | Validate only supplied biobank field lengths for partial updates
+2026-11-23T10:33:53+08:00 | f3bcd08 | Fix literal newline syntax error in biobank regression fixture
+2026-11-23T10:34:10+08:00 | 6f30255 | Preserve existing remarks when partial storage updates omit remarks
+2026-11-23T10:34:18+08:00 | 1889adc | Verify partial inventory update retains remarks as well as other boxes
+2026-11-23T11:01:13+08:00 | 28ae337 | Merge pull request #35 from squarfie/feature/simplified-lab-workflow
+2026-11-23T11:05:46+08:00 | 9593f8f | Shorten Bench A dashboard card and tab labels without changing workflow statuses
+2026-11-23T11:06:29+08:00 | 049b40a | Consolidate Bench A workflow into four tabs, four cards and task filters
+2026-11-23T11:06:47+08:00 | 03b5336 | Render four Bench A tabs and cards, focused task filters and independent batch reminder
+2026-11-23T11:07:10+08:00 | e10e7fb | Update Bench A dashboard regression coverage for four tabs and independent batch tasks
+2026-11-23T11:07:33+08:00 | 695fb72 | Clarify Bench A worklist sections and empty-state labels
+2026-11-23T11:07:41+08:00 | ce82a13 | Prevent horizontal scrolling for simplified Bench A tabs and task filters
+2026-11-23T11:07:57+08:00 | 16806d6 | Make Bench A dashboard heading concise with clear Laboratory Receiving context
+2026-11-23T11:18:46+08:00 | 81ff998 | Merge pull request #36 from squarfie/ui/concise-bench-a-dashboard-labels
+2026-11-23T11:24:17+08:00 | c6da083 | Provide per-task Bench A counts independent of search and pagination
+2026-11-23T11:24:28+08:00 | a3d2aa7 | Display visible task counts on Bench A stage filters
+2026-11-23T11:24:39+08:00 | 0d4ff27 | Test Bench A stage badge counts across search and workflow transitions
+2026-11-23T11:24:49+08:00 | f858842 | Distinguish pending task badges from zero-count task filters
+2026-11-23T11:24:56+08:00 | a6ac095 | Style pending Bench A task badges clearly while de-emphasizing zeros
+2026-11-23T11:34:48+08:00 | 4da6c1f | Remove redundant organism selection from Bench A lyophilization form
+2026-11-23T11:35:06+08:00 | 26cbee6 | Derive lyophilization label organism from Main Lab result and reject overrides
+2026-11-23T11:35:19+08:00 | 56bb554 | Stop resolving or accepting organism choices in lyophilization endpoint
+2026-11-23T11:35:41+08:00 | 9c91541 | Test Main Lab ID auto-population and prohibit selecting a new lyophilization organism
+2026-11-23T11:35:55+08:00 | 7b6f7e2 | Keep lyophilization instructions accurate for historic and Site ID records
+2026-11-23T11:39:02+08:00 | 16d76f5 | Remove unnecessary reason field from Bench A Site ID correction form
+2026-11-23T11:39:11+08:00 | 8dc7549 | Allow Site ID corrections without reason while retaining accurate audit history
+2026-11-23T11:39:17+08:00 | 51a23c4 | Clarify correction success notice without suggesting Site ID reason is required
+2026-11-23T11:39:28+08:00 | 842059f | Test reason-free Site ID correction and retained Final ID audit requirement
+2026-11-23T11:40:36+08:00 | 9faac9f | Cover full Bench A temporary storage to Main Lab retrieval path
+2026-11-23T11:40:47+08:00 | 24f1695 | Clarify that Main Lab retrieves previously revived isolates from temporary storage
+2026-11-23T11:40:49+08:00 | 34e6baf | Clarify that Main Lab retrieves previously revived isolates from temporary storage
+2026-11-23T11:40:52+08:00 | fddb1ce | Clarify that Main Lab retrieves previously revived isolates from temporary storage
+2026-11-23T11:45:20+08:00 | f645718 | Record Main Lab-owned Final ID alongside instrument result before Bench A lyophilization
+2026-11-23T11:45:39+08:00 | 8ab3308 | Use Main Lab-confirmed Final ID for banking without Bench A reconfirmation
+2026-11-23T11:45:53+08:00 | fe55eb1 | Give Main Lab a distinct Final ID selector at instrument result entry
+2026-11-23T11:46:05+08:00 | 0e8f6e8 | Accept Main Lab Final ID on manual entry and imports; preserve legacy coded uploads
+2026-11-23T11:46:44+08:00 | 45501d8 | Use Main Lab Final ID during Bench A lyophilization
+2026-11-23T11:46:53+08:00 | 2db1c74 | Remove Bench A Final ID selector from banking form
+2026-11-23T11:47:02+08:00 | 800e686 | Show Main Lab Final ID as read-only organism on lyophilization screen
+2026-11-23T11:47:13+08:00 | d64f5b4 | Reserve new Final ID corrections for Main Lab while preserving legacy correction access
+2026-11-23T11:47:46+08:00 | 42fcc3b | Hide Final ID correction in Bench A for newly completed Main Lab cases
+2026-11-23T11:47:56+08:00 | ec2e4dd | Show Main Lab Final ID history and correction within Main Lab workspace
+2026-11-23T11:48:03+08:00 | 717e9af | Rename Bench A final stage to storage-only after Main Lab Final ID
+2026-11-23T11:48:15+08:00 | 1ab660d | Show Main Lab-recorded Final ID before Bench A lyophilization
+2026-11-23T11:48:46+08:00 | 7ddaf13 | Update simplified workflow tests for Main Lab-owned Final ID and Bench A storage only
+2026-11-23T11:49:01+08:00 | f448b4b | Document Final ID fields and show final organism in Main Lab import preview
+2026-11-23T11:49:22+08:00 | 48f51f1 | Add regression tests for Main Lab Final ID on direct handoff and temporary retrieval
+2026-11-23T11:50:12+08:00 | 24807c5 | Clarify Main Lab Final ID ownership throughout laboratory pages
+2026-11-23T11:50:15+08:00 | 5f9acae | Clarify Main Lab Final ID ownership throughout laboratory pages
+2026-11-23T11:50:18+08:00 | 3ca848b | Clarify Main Lab Final ID ownership throughout laboratory pages
+2026-11-23T11:50:46+08:00 | d0619ff | Test Main Lab bulk import with distinct instrument and Final IDs
+2026-11-23T11:51:16+08:00 | 9f9bfb4 | Use real CSV line separators in Final ID import test
+2026-11-23T11:51:40+08:00 | ca72397 | Distinguish temporary Site ID storage from Main Lab Final ID banking
+2026-11-23T12:14:02+08:00 | 3e9987f | Derive Bench A worksheet step and isolate readiness from saved laboratory workflow
+2026-11-23T12:14:26+08:00 | 9639ccf | Embed Bench A final processing with real readiness badges and inline lyophilization/banking actions
+2026-11-23T12:15:43+08:00 | 9a16cf0 | Update lab encoder default worklist test for four-tab Needs Action dashboard
+2026-11-23T12:16:14+08:00 | 510d3a5 | Fix legacy receiving tests for four-tab default and storage-only label
+2026-11-23T12:16:24+08:00 | bc212e7 | Return Bench A inline processing actions to their worksheet instead of opening isolate pages
+2026-11-23T12:16:28+08:00 | 967a1ab | Return Bench A inline processing actions to their worksheet instead of opening isolate pages
+2026-11-23T12:16:50+08:00 | eb048ec | Distinguish lyophilization in progress from ready-to-start and ready-to-bank states
+2026-11-23T12:17:00+08:00 | 2818bb1 | Show separate ready, in-progress, and completed counts on Bench A Final Processing card
+2026-11-23T12:17:20+08:00 | 7d779f6 | Test Bench A progress badges, inline Final ID display, and worksheet-preserving action redirects
+2026-11-23T12:18:20+08:00 | d7483d9 | Use unique lyophilization date field IDs when multiple isolates expand in Bench A worksheet
+2026-11-23T12:29:03+08:00 | 2dc7a3a | Align six receiving regressions with four-tab Bench A dashboard and Main Lab-owned organism handling
+2026-11-23T12:29:28+08:00 | f4af915 | Strengthen legacy regression: lyophilization saves using approved ID without organism input
+2026-11-23T13:13:12+08:00 | bf718e4 | Fix final two regression fixtures for worksheet heading order and approved reviewed ID
+2026-11-23T13:21:45+08:00 | 26e0178 | Merge pull request #37 from squarfie/ui/bench-a-task-count-badges
+2026-11-23T13:27:54+08:00 | 4bbe8a9 | Replace Bench A progress cards with server-filtered Step 5 status tabs
+2026-11-23T13:28:10+08:00 | ec88cff | Remove redundant worksheet monitoring cards and add categorized Step 5 status tabs
+2026-11-23T13:28:34+08:00 | 1dc8d81 | Test Step 5 tabs, counts, missing Final ID gating and categorized isolate actions
+2026-11-23T13:28:49+08:00 | bbf1882 | Provide state-aware worksheet redirects after final-processing transitions
+2026-11-23T13:28:57+08:00 | 45741c7 | Move isolate to its next Step 5 tab after each inline action
+2026-11-23T13:29:07+08:00 | 2a8c61e | Assert Final Processing transition forms route back to the appropriate status tabs
+2026-11-23T13:32:02+08:00 | d759e13 | Restrict Manage Revival worklist and batch to pre-Main Lab isolates only
+2026-11-23T13:32:13+08:00 | 389e4e0 | Count Step 4 outstanding revival/Site ID work rather than all batch isolates
+2026-11-23T13:32:24+08:00 | bd65789 | Hide Manage Revival for already processed batches; show outstanding pre-handoff count
+2026-11-23T13:32:35+08:00 | 71c5651 | Clarify Manage Revival as pre-endorsement queue and point downstream work to Step 5
+2026-11-23T13:32:49+08:00 | 6c35c82 | Regress mixed-batch revival queue excludes Main Lab, banking and temporary storage states
+2026-11-23T13:33:15+08:00 | 706680d | Keep whole-batch handoff validation intact when displaying filtered revival queue
+2026-11-23T13:33:27+08:00 | 4f9653a | Keep Revival worklist badge counts consistent with pre-endorsement filter
+2026-11-23T13:44:27+08:00 | c1e7488 | Group pre-Main Lab statuses as record, failed/retry and ready for handoff
+2026-11-23T13:44:37+08:00 | 4b11788 | Categorize Manage Revival into To Record, Failed/Retry and Ready for Handoff tabs
+2026-11-23T13:44:49+08:00 | 02a5f38 | Use same pre-handoff categories for Step 4 counts and readiness
+2026-11-23T13:45:00+08:00 | aae3975 | Add clear pre-Main Lab task tabs and distinguish referral Site ID from confirmatory Final ID
+2026-11-23T13:45:17+08:00 | 1560479 | Simplify Step 4 status badges around record, failed/retry, and ready for handoff
+2026-11-23T13:45:37+08:00 | 167c7cf | Use staff-friendly pre-handoff labels instead of technical revival states
+2026-11-23T13:45:53+08:00 | 8c0571c | Test pre-Main Lab categories, manual Site ID readiness and failed-revival exception queue
+2026-11-23T13:46:19+08:00 | 23d51c6 | Require recorded revival dates as well as Site ID before marking ready for handoff
+2026-11-23T13:46:33+08:00 | 70d16c2 | Include actual revival timestamps in ready-handoff regression fixtures
+2026-11-23T13:46:57+08:00 | 4fc907f | Guard against marking revival ready before actual revival dates are recorded
+2026-11-23T13:50:31+08:00 | 55cecf5 | Merge pull request #38 from squarfie/ui/bench-a-final-processing-tabs
+2026-11-23T13:54:29+08:00 | 7b08f0d | Explain each pending Bench A prerequisite and link to relevant review or preparation screen
+2026-11-23T13:54:39+08:00 | 206aa45 | Replace generic Step 5 Pending message with owner-aware actionable navigation
+2026-11-23T13:55:20+08:00 | b43155e | Allow audited Main Lab recovery of historically missing Final ID, never Bench A override
+2026-11-23T13:55:30+08:00 | 084a69c | Show audited missing-Final-ID reconciliation action in Main Lab case
+2026-11-23T13:55:54+08:00 | c77ff15 | Preserve existing query string when navigating back to upstream task
+2026-11-23T13:56:07+08:00 | 3e4362b | Clarify missing Final ID action and prevent false completion notice
+2026-11-23T13:56:10+08:00 | 876891e | Clarify missing Final ID action and prevent false completion notice
+2026-11-23T13:56:28+08:00 | 8e527cf | Identify historical missing Final ID explicitly and route authorized staff to Main Lab reconciliation
+2026-11-23T13:56:44+08:00 | df2ff67 | Test audited Main Lab recovery of missing historic Final IDs and forbid unsupported or Bench A changes
+2026-11-23T13:56:59+08:00 | 48fc103 | Authorize Main Lab, not Bench A, to reconcile missing Final ID on historical returned cases
+2026-11-23T13:57:13+08:00 | b20019b | Regress Step 5 pending links to actual upstream Bench A revival actions
+2026-11-23T13:57:27+08:00 | 4dc4a61 | Import identification fixture for pending historical revival regression
+2026-11-23T14:03:24+08:00 | 1021c0f | Prioritize historical missing revival before general pending action and prevent false Ready state
+2026-11-23T14:03:35+08:00 | e54398f | Regression test guards missing revival from showing Ready despite existing Main Lab Final ID
+2026-11-23T14:10:18+08:00 | 8d5b8cc | Align Final Processing test fixtures with recorded revival and assert row state rather than unrelated page text
+2026-11-23T14:10:29+08:00 | cc743ba | Use explicit timedelta import for realistic revival test fixtures
+2026-11-23T14:10:32+08:00 | 063685d | Update processing badge regression to count only pre-Main Lab isolates
+2026-11-23T14:23:48+08:00 | 5e67418 | Isolate missing-Final-ID regression from missing-revival prerequisite
+2026-11-23T14:30:04+08:00 | b942ffb | Merge pull request #39 from squarfie/fix/bench-a-pending-next-action-guidance
+2026-11-23T14:33:25+08:00 | d8ec319 | Remove manual correction reason field from all identification correction forms
+2026-11-23T14:33:37+08:00 | db7504e | Remove server-side free-text reason requirement while preserving automatic audit records
+2026-11-23T14:33:56+08:00 | 9be770f | Update correction tests to require no manual reason and retain automatic audit trail
+2026-11-23T14:40:50+08:00 | 52d7007 | Separate Biobank tab from lyophilization work and update stage redirects
+2026-11-23T14:41:10+08:00 | 648b8d5 | Replace inline final storage fields with direct Open Biobanking link
+2026-11-23T14:41:56+08:00 | 5181106 | Test dedicated Biobank tab and full-storage navigation instead of inline fields
+2026-11-23T14:51:04+08:00 | 58be0f8 | Fix stale correction audit test to assert automatic label without manual reason
+2026-11-23T14:51:42+08:00 | 4d4b365 | Remove Reason column from identification correction history while keeping audit metadata
+2026-11-23T14:51:56+08:00 | 1a64e7c | Verify correction history without visible Reason column and assert stored audit label
+2026-11-23T16:44:40+08:00 | 983168d | Merge pull request #40 from squarfie/ui/remove-identification-correction-reason
+2026-11-23T17:12:24+08:00 | cfe6b61 | Add permission-checked, audited corrections for completed revival records
+2026-11-23T17:12:39+08:00 | ed83930 | Expose protected revival correction POST and detail form context
+2026-11-23T17:12:49+08:00 | 73d5d38 | Route revival correction as protected POST-only endpoint
+2026-11-23T17:13:10+08:00 | 3955d50 | Add edit-saved-revival form to isolate detail for authorized Bench A staff
+2026-11-23T17:13:47+08:00 | 366ac91 | Link Step 4 to saved revival history even after Bench A preparation is complete
+2026-11-23T17:14:02+08:00 | 38d3fd0 | Correct HTML datetime-local formatting for saved revival timestamps
+2026-11-23T17:14:43+08:00 | 6f1f522 | Add regression tests for revival corrections, permissions, audit, and completed-batch navigation
+2026-11-23T17:14:59+08:00 | 853de19 | Exercise completed Bench A preparation when checking saved revival navigation
+2026-11-23T17:15:29+08:00 | 2129c16 | Supply per-isolate revival correction audit events to detail view
+2026-11-23T17:15:41+08:00 | 2053c11 | Show saved revival correction audit history on isolate detail
+2026-11-23T17:15:59+08:00 | b55f0e0 | Verify correction history is visible to Bench A on isolate detail
+2026-11-23T17:16:34+08:00 | 5be7b7d | Keep revival outcome locked after queuing for Main Lab endorsement
+2026-11-23T17:16:37+08:00 | b898dda | Keep revival outcome locked after queuing for Main Lab endorsement
+2026-11-23T17:24:11+08:00 | 9520465 | Combine direct Bench A endorsements and temporary retrieval into Main Lab For Testing queue
+2026-11-23T17:24:30+08:00 | ab15e9e | Use one Main Lab Final ID selector, with optional distinct instrument result
+2026-11-23T17:24:46+08:00 | adc40ad | Default instrument result to confirmed Final ID when optional distinct result is omitted
+2026-11-23T17:25:31+08:00 | 690b099 | Rename incoming Main Lab queue to For Testing and distinguish storage retrieval from direct handoff
+2026-11-23T17:25:55+08:00 | d2d064a | Test combined Main Lab For Testing queue and single-result ID workflow
+2026-11-23T17:26:49+08:00 | 49e55a7 | Preserve unlisted instrument names without WHONET code in optional result
+2026-11-23T17:31:44+08:00 | 008de15 | Fix Django distinct queryset union in combined Main Lab For Testing dashboard
+2026-11-23T17:34:56+08:00 | 9ab4962 | Align Main Lab dashboard tab-count tests with combined For Testing queue
+2026-11-23T17:37:55+08:00 | 141dfc3 | Update Main Lab separation regression for combined For Testing queue
+2026-11-23T17:44:04+08:00 | 487f157 | Merge pull request #41 from squarfie/feature/edit-saved-revival-records
+2026-11-24T10:22:59+08:00 | 54d4f98 | improved css layout and styles
+2026-11-24T10:45:04+08:00 | 6420dac | improved layout and styling
+2026-11-24T13:30:43+08:00 | f1f4049 | corrected batch create accession range generation
+2026-11-24T13:44:28+08:00 | 392c090 | corrected batch generation of ref no
+2026-11-24T13:52:38+08:00 | 64060e5 | test: align sidebar navigation assertions with direct DMU links
+2026-11-24T14:12:52+08:00 | 35ac463 | feat: filter Secretariat receiving dashboard by receiving year
+2026-11-24T14:13:03+08:00 | 2a8ff99 | feat: add year selector to Secretariat receiving worklist
+2026-11-24T14:13:20+08:00 | c640ac5 | feat: allow bounded page sizes in Secretariat receiving worklist
+2026-11-24T14:13:28+08:00 | 9927745 | feat: retain year and page-size filters across tabs and pagination
+2026-11-24T14:13:50+08:00 | 8d440ed | test: cover Secretariat receiving year filters and bounded pagination
+2026-11-24T14:16:10+08:00 | 26d4ad6 | test: assert rendered receiving query links with literal ampersands
+2026-11-24T14:19:38+08:00 | 5c6660c | test: align receiving labels and manual batch reference input expectations
+2026-11-24T15:01:30+08:00 | 3dc8293 | improved receiving dashboard appearance
+2026-11-24T15:08:05+08:00 | da93bd7 | improved css
+2026-11-24T15:09:38+08:00 | 05adff2 | feat: add year-scoped counts and bounded pagination to Bench A dashboard
+2026-11-24T15:09:51+08:00 | 1d8d05a | feat: reuse receiving filters on Bench A and preserve worklist query state
+2026-11-24T15:10:09+08:00 | ba93e59 | test: cover Bench A year filtering, row limits and task navigation
+2026-11-24T15:12:08+08:00 | a0fc745 | test: match HTML-escaped query strings in Bench A navigation assertions
+2026-11-24T15:52:06+08:00 | 55cf7ed | improved layouts for both receiving and laboratory pages
+2026-11-25T07:05:51+08:00 | fd2c63e | feat: define independent audited batch custody and endorsement models
+2026-11-25T07:05:59+08:00 | bd6efc0 | feat: migrate batch custody and audit event tables
+2026-11-25T07:06:13+08:00 | dc7b9b6 | feat: add locked role-aware endorse confirm and undo custody transitions
+2026-11-25T07:06:38+08:00 | f00c256 | fix: require rationale for out-of-sequence handoffs and protect released batches
+2026-11-25T07:06:46+08:00 | 8167f8a | feat: initialize Bench A custody when laboratory creates batch
+2026-11-25T07:06:55+08:00 | f0065a9 | feat: initialize custody when creating exceptional DMU batches
+2026-11-25T07:07:24+08:00 | 513f604 | feat: implement role-scoped unified batch receiving worklist and transition endpoints
+2026-11-25T07:07:41+08:00 | 86a082a | feat: add five-tab unified batch receiving dashboard using receiving.css
+2026-11-25T07:07:49+08:00 | fb9032c | feat: render chronological custody activity history
+2026-11-25T07:08:00+08:00 | b632e92 | feat: register unified receiving and handoff routes
+2026-11-25T07:08:40+08:00 | e720686 | feat: link role workflow to Received tab for endorsements
+2026-11-25T07:08:42+08:00 | 6f186f9 | feat: link role workflow to Received tab for endorsements
+2026-11-25T07:08:45+08:00 | a4dab3e | feat: link role workflow to Received tab for endorsements
+2026-11-25T07:08:49+08:00 | 184639a | feat: link role workflow to Received tab for endorsements
+2026-11-25T07:08:52+08:00 | d3f1791 | feat: link role workflow to Received tab for endorsements
+2026-11-25T07:08:55+08:00 | 2f9520a | feat: link role workflow to Received tab for endorsements
+2026-11-25T07:09:04+08:00 | 2dae44d | feat: add Endorse shortcut to verification worklist
+2026-11-25T07:09:25+08:00 | 3c8b8ea | feat: recognize head-signed and released verification cases as completed
+2026-11-25T07:09:33+08:00 | 0336250 | feat: route unified Receiving sidebar entry to cross-role worklist
+2026-11-25T07:09:51+08:00 | 7524168 | test: cover scoped endorse confirm undo and approval isolation
+2026-11-25T07:10:11+08:00 | 340acd4 | feat: assemble historical courier, custody and verification activity for batch tracking
+2026-11-25T07:10:20+08:00 | d2baec3 | feat: show linked custody, courier and verification milestones in unified history
+2026-11-25T07:10:36+08:00 | ead0cbb | feat: allow Main Laboratory Staff to participate in optional custody routing
+2026-11-25T07:11:38+08:00 | 06bd220 | ui: call Raw and Final verification transfer actions Endorse
+2026-11-25T07:11:41+08:00 | f95bc0c | ui: call Raw and Final verification transfer actions Endorse
+2026-11-25T07:11:54+08:00 | 38306b9 | test: expect unified Receiving sidebar route while preserving lab nav
+2026-11-25T07:12:22+08:00 | 858dfae | feat: synchronize existing Raw and Final verification submission with pending custody handoff
+2026-11-25T07:12:31+08:00 | 83918da | fix: recognize the designated ARSRL Head staff profile for handoffs
+2026-11-25T07:12:40+08:00 | ce7affa | fix: prevent verification and custody desync on send and undo
+2026-11-25T07:13:47+08:00 | 6a76b19 | fix: avoid adding new PROTECT restrictions to existing batch deletion
+2026-11-25T07:13:50+08:00 | d2dabdf | fix: avoid adding new PROTECT restrictions to existing batch deletion
+2026-11-25T07:22:59+08:00 | 1f9e5b1 | test: align Receiving sidebar assertions with unified workflow route
+2026-11-25T07:23:08+08:00 | 0b9a14d | fix: capture receiving choice label changes in migration state
+2026-11-25T07:37:16+08:00 | 62bab86 | fix: retain established inline Receiving tab and filter layout in unified workflow
+2026-11-25T07:37:23+08:00 | 7d4bf80 | test: protect established inline Receiving filter layout from regression
+2026-11-25T07:44:30+08:00 | 9596b58 | feat: include physical Secretariat and LAB receiving queues in unified role-aware Receiving tabs
+2026-11-25T07:44:42+08:00 | d063b75 | feat: reuse Bench A physical receipt table and confirmation actions in unified Receiving without changing layout
+2026-11-25T07:45:05+08:00 | cf08465 | test: ensure unified Receiving shows existing LAB receipt acknowledgments and role scoping
+2026-11-25T07:45:29+08:00 | 4447f84 | fix: retain past Secretariat endorsements and distinguish Admin current receipts
+2026-11-25T07:45:37+08:00 | fc9c8a7 | ui: keep single Receiving entry and display only relevant receipt or batch sections
+2026-11-25T07:46:55+08:00 | 50b52cf | feat: Bench A begins at pending accessioning only after laboratory receipt confirmation
+2026-11-25T07:47:16+08:00 | ccc208f | feat: after lab receipt confirmation route to pending Bench A accessioning dashboard
+2026-11-25T07:47:28+08:00 | de5c5b5 | fix: close batch pagination before optional unified Receiving empty state
+2026-11-25T07:47:35+08:00 | 7a9f13c | test: reflect centralized physical receipt confirmation and Bench A pending accessioning
+2026-11-25T07:47:59+08:00 | 5047cfc | feat: keep laboratory receipt confirmation controls exclusively in central Receiving
+2026-11-25T07:48:01+08:00 | 5fd00b3 | feat: keep laboratory receipt confirmation controls exclusively in central Receiving
+2026-11-25T07:48:11+08:00 | 7098653 | test: move laboratory confirmation controls to Receiving and exclude unconfirmed Bench A rows
+2026-11-25T07:48:19+08:00 | 02fcee9 | test: assert receipt moves from unified Pending to Bench A accessioning after confirmation
+2026-11-25T07:48:35+08:00 | 6442e2c | ui: describe Bench A as post-receipt processing without redesigning dashboard
+2026-11-25T07:54:39+08:00 | ab28a70 | test: verify all lab receipt confirmations live in unified Receiving, not Bench A
+2026-11-25T07:54:46+08:00 | 96affb7 | ui: point laboratory acknowledgment guidance to central Receiving Pending tab
+2026-11-25T08:01:56+08:00 | 1a62b99 | ui: keep unified Receiving custody-only; remove worksheet processing actions
+2026-11-25T08:02:04+08:00 | 4989847 | refactor: remove now-unused worksheet presentation flag from custody dashboard
+2026-11-25T08:02:12+08:00 | fd1f0e3 | test: centralized Receiving must not link to Bench A worksheet processing
+2026-11-25T08:03:24+08:00 | ba5c9bf | fix: Completed Receiving tab lists released batches only, never laboratory work completion
+2026-11-25T08:03:37+08:00 | 758cf05 | ui: mark Completed tab rows Released and explain final release criterion
+2026-11-25T08:03:47+08:00 | be173fa | test: Completed worklist excludes Head-signed records until final release
+2026-11-25T08:03:56+08:00 | 79baa0d | test: received by Laboratory is not sufficient for final Released tab
+2026-11-25T08:31:28+08:00 | d3a8a28 | feat: aggregate real courier, isolate, biobank, Main Lab, batch and verification milestones into read-only receiving history
+2026-11-25T08:31:36+08:00 | 041d634 | feat: expose linked cross-process activity in the existing Receiving detail view
+2026-11-25T08:31:48+08:00 | 3c07903 | ui: reuse established Receiving Details timeline to show linked multi-process history
+2026-11-25T08:32:06+08:00 | 79f28a8 | test: verify receipt history aggregates linked laboratory, custody and verification events without cross-shipment leakage
+2026-11-25T08:40:48+08:00 | 36074a6 | test: anchor chronological receipt event assertion to stable activity section ID
+2026-11-25T08:46:55+08:00 | 0cda0ed | fix: restrict Confirm Receipt to Pending and Endorse to Received; keep history actions separate
+2026-11-25T08:47:09+08:00 | ff22e78 | feat: show permitted linked batch endorsement options within existing Receiving Details
+2026-11-25T08:47:17+08:00 | ed70656 | fix: use canonical laboratory encoder role for receipt endorsement display
+2026-11-25T08:47:27+08:00 | 7b6b7be | ui: open role-specific endorsement actions from Received receipt list
+2026-11-25T08:47:39+08:00 | 81fdcb1 | ui: add destination selection and authorized batch endorsement within existing Receiving Details
+2026-11-25T08:47:52+08:00 | 2e4df17 | fix: submit canonical LAB Encoder role in courier endorsement form
+2026-11-25T08:48:03+08:00 | 609b35b | feat: expose authorized Endorse action in batch detail regardless source tab
+2026-11-25T08:48:13+08:00 | 25baea6 | ui: add existing-style Endorse form to batch tracking Details with destination selection
+2026-11-25T08:48:26+08:00 | 218f1d2 | fix: validate courier endorsement department against valid laboratory destination
+2026-11-25T08:48:39+08:00 | 50f5373 | test: only Pending confirms, Received endorses, Details persists and invalid courier destinations are blocked
+2026-11-25T08:49:01+08:00 | d29ad35 | fix: preserve unified Receiving tab when returning from receipt Details
+2026-11-25T08:49:09+08:00 | 1e7aacc | ui: return to unified Receiving instead of legacy Secretariat dashboard
+2026-11-25T08:49:16+08:00 | 82200b1 | fix: carry Receiving worklist tab through receipt Details and Endorse links
+2026-11-25T08:49:32+08:00 | 6b6d4f9 | test: protect unified Receiving back navigation and tab-preserving Details links
+2026-11-25T08:49:54+08:00 | dbe0bce | ui: return New Receipt form Back and Cancel to unified Receiving
+2026-11-25T08:50:03+08:00 | 88d859e | test: New Receipt navigation stays in unified dashboard
+2026-11-25T08:54:03+08:00 | 075f09a | fix: default LAB Encoder endorsed receipt Details back to Pending queue
+2026-11-25T08:54:13+08:00 | dba4485 | test: inbound LAB receipt belongs to Pending, not sender's Endorsed tab
+2026-11-25T09:01:06+08:00 | 3129585 | feat: move confirmed laboratory receipts and active batches to Processing until official release
+2026-11-25T09:01:53+08:00 | 0982da5 | fix: show Endorse only for actionable linked batches; move fully released shipments from Processing to Completed
+2026-11-25T09:02:02+08:00 | c175eca | fix: receipt Details cannot advertise a handoff without a transferable batch
+2026-11-25T09:02:17+08:00 | 0ac017f | ui: label active receiving shipments Processing and fully released shipments Released
+2026-11-25T09:02:29+08:00 | f242621 | test: received physical shipments enter Processing; no Endorse without an actionable batch
+2026-11-25T09:02:41+08:00 | 75fa82c | test: move generated batch worklist checks to Processing tab and use keyed Completed counts
+2026-11-25T09:03:01+08:00 | 4edb046 | fix: receipt Details returns laboratory-confirmed shipments to Processing
+2026-11-25T09:03:12+08:00 | e81edcc | test: only actionable generated batches offer Endorse; shipment progresses to Completed after actual release
+2026-11-25T09:03:25+08:00 | c70129e | test: Processing endorsement submits and records a pending destination rather than dead-ending
+2026-11-25T09:03:42+08:00 | 5438286 | ui: explain why laboratory-confirmed shipments may have no actionable batch endorsement
+2026-11-25T09:08:05+08:00 | 48c346f | test: confirmed courier Details returns to unified Processing, never legacy Receiving
+2026-11-25T09:15:31+08:00 | 77afb4e | ui: remove duplicate Endorsed tab, preserve history and sender-only Undo in All Records
+2026-11-25T09:15:38+08:00 | 8c28a3d | fix: legacy Endorsed detail links return to All Records history
+2026-11-25T09:16:07+08:00 | d002b82 | fix: correct indentation after removing Endorsed branch
+2026-11-25T09:16:17+08:00 | 7ecb8c0 | test: remove Endorsed tab assertions and preserve legacy links through All Records
+2026-11-25T09:16:29+08:00 | 923f703 | test: sender-only Undo from All Records and preserved confirmed endorsement audit history
+2026-11-25T09:16:45+08:00 | 86d24f3 | fix: normalize Completed tab condition indentation
+2026-11-25T09:53:41+08:00 | f5727fe | feat: model pre-batch Bench A to DMU handoff and append-only custody events
+2026-11-25T09:53:52+08:00 | d47c3d0 | migration: track pre-batch DMU endorsement, confirmation and batch creation
+2026-11-25T09:54:00+08:00 | acedc0c | fix: explicitly name new handoff index to match migration state
+2026-11-25T09:54:14+08:00 | eee42f6 | feat: enforce audited Bench A endorsement, DMU confirmation and DMU-only batch creation
+2026-11-25T09:54:30+08:00 | 6d2305b | feat: DMU receipt confirmation and batch creation POST handlers
+2026-11-25T09:54:56+08:00 | de9aad8 | feat: replace LAB batch creation with Bench A endorsement, retain legacy URL safely
+2026-11-25T09:55:08+08:00 | 55309c9 | ui: preserve Bench A table and replace Create Batch with Endorse to DMU
+2026-11-25T09:55:16+08:00 | 113d5e9 | route: Bench A endorsement action for pre-batch DMU handoff
+2026-11-25T09:55:25+08:00 | e61a7c6 | route: DMU pre-batch confirmation and creation actions in Receiving
+2026-11-25T09:55:40+08:00 | fd1844a | feat: surface DMU pre-batch incoming and confirmed handoffs in role-aware Receiving tabs
+2026-11-25T09:55:53+08:00 | 16d8777 | ui: retain Receiving layout with DMU Confirm Receipt and Create Batch actions
+2026-11-25T09:56:08+08:00 | 6fa5cd0 | history: display Bench A endorsement, DMU acknowledgment and batch creation events
+2026-11-25T09:56:32+08:00 | 740d50b | security: lock endorsed accession metadata and organism counts; update Bench A instructions
+2026-11-25T09:56:48+08:00 | 637d777 | security: prevent raw batch creation from bypassing confirmed laboratory accession handoff
+2026-11-25T09:56:57+08:00 | 5cbc3c1 | fix: pass confirmed pre-batch handoff into guarded batch generation service
+2026-11-25T09:57:30+08:00 | 657dfa8 | test: require Bench A endorsement and DMU receipt before batch creation with full audit
+2026-11-25T09:57:46+08:00 | 3a8466e | test: satisfy persisted receipt endorsement timestamp constraint
+2026-11-25T09:58:08+08:00 | e533b61 | test: replace obsolete LAB Create Batch expectations with pre-batch endorsement ownership and safety checks
+2026-11-25T09:58:37+08:00 | 28f55dd | refactor: share authoritative Bench A completion prerequisites with Endorse UI
+2026-11-25T09:58:51+08:00 | a598fb3 | ui: disable Bench A endorsement until workflow is complete, explain prerequisite
+2026-11-25T09:59:16+08:00 | 474f0ef | fix: show guarded DMU handoff requirement as a form error rather than HTTP 500
+2026-11-25T09:59:39+08:00 | cb69c0e | fix: import BatchCreationError for pre-batch handoff validation in Add Batch
+2026-11-25T09:59:58+08:00 | 8952d50 | security: block all additional organism inventory changes after Bench A endorsement
+2026-11-25T10:00:25+08:00 | 664cc97 | ui: replace premature Bench A header Endorse shortcut with Receiving History
+2026-11-25T10:00:41+08:00 | 346b1ae | ui: show courier tracking reference beside DMU accession handoffs
+2026-11-25T10:00:53+08:00 | ef30e21 | test: show Endorse only when Bench A is complete and lock accession after handoff
+2026-11-25T10:01:13+08:00 | e7e6b2e | ui: name Bench A step 6 DMU Handoff instead of Batch generation
+2026-11-25T10:01:25+08:00 | 7a87304 | refactor: use existing Receiving route name for DMU action redirects
+2026-11-25T10:06:25+08:00 | 2e8f0aa | test: align old batch preview expectations with completion-gated DMU endorsement
+2026-11-25T10:10:02+08:00 | 77d28d6 | test: block DMU endorsement while isolates still await Main Lab processing
+2026-11-25T10:16:44+08:00 | c5aef1e | Refactor receiving worklist into one shared table header
+2026-11-25T10:16:53+08:00 | f693c6d | Test unified receiving table headers and DMU handoff actions
+2026-11-25T10:20:15+08:00 | 956dffb | Align receiving dashboard regression assertions with lab receipt label
+2026-11-25T10:24:03+08:00 | 14a4be2 | Normalize receiving dates and group unified worklist pagination
+2026-11-25T10:24:13+08:00 | f63e06b | Standardize unified receiving table widths badges and action alignment
+2026-11-25T10:24:24+08:00 | f830a74 | Cover normalized receiving date and table styling in regression test
+2026-11-25T10:24:30+08:00 | 1349cec | Keep worklist date formatting test independent of current clock
+2026-11-25T10:24:51+08:00 | 59543fe | Remove source summary footers and show pagination only when needed
+2026-11-25T10:25:00+08:00 | 9e91eb4 | Assert single-page receiving worklists omit pagination footer
+2026-11-25T10:28:42+08:00 | 6808c89 | Update worklist filter order assertion for scoped responsive table class
+2026-11-25T10:31:31+08:00 | 86bce79 | Unify receiving row action classes and confirmation icons
+2026-11-25T10:31:40+08:00 | 556f966 | Align all receiving badges and action buttons to common sizes
+2026-11-25T10:31:45+08:00 | c3d0e74 | Cover consistent receiving confirmation and details action styles
+2026-11-25T10:36:49+08:00 | d880984 | Make every unified receiving status badge use the same indicator
+2026-11-25T10:36:55+08:00 | 7e091f9 | Normalize status badge dimensions and dot spacing across receiving rows
+2026-11-25T10:37:01+08:00 | 2bc0e33 | Add regression assertion for consistent handoff status icon
+2026-11-25T10:41:00+08:00 | fb05d27 | Create atomic DMU receipt confirmation and Raw Data batch service
+2026-11-25T10:41:06+08:00 | 19c3600 | Make DMU Confirm Receipt atomically create batch and redirect to processing
+2026-11-25T10:41:13+08:00 | cf5b6ee | Use simple Confirm Receipt label for DMU automatic batch creation
+2026-11-25T10:41:36+08:00 | e1d0e82 | Test atomic DMU confirm/create rollback duplicates permissions and legacy recovery
+2026-11-25T10:45:40+08:00 | 9334219 | Verify manual Create Batch and signatory edit remain accessible after automatic handoff
+2026-11-25T10:45:57+08:00 | 4249fef | Match icon-bearing Confirm Receipt button markup in handoff tests
+2026-11-25T10:49:13+08:00 | 17d5ce7 | Refresh accession after DMU service creates batch in dashboard test
+2026-11-25T10:52:46+08:00 | 599acbe | Merge PR #42: unified receiving and DMU handoff workflow
+2026-11-25T11:10:31+08:00 | 4c2045a | Expose expected full batch code in Laboratory endorsement preview
+2026-11-25T11:10:39+08:00 | f820832 | Show blocked endorsement reason and expected batch code inline
+2026-11-25T11:10:48+08:00 | 1460823 | Test explicit blocked endorsement messaging and full expected batch name
+2026-11-25T11:52:00+08:00 | de7b94d | Unify lab confirmation action label as Confirm Receipt
+2026-11-25T11:52:03+08:00 | 77de41d | Update receiving workflow label regression assertions
+2026-11-25T11:54:13+08:00 | 9d1a14e | Make worksheet step order regression robust to HTML encoding and markup
+2026-11-25T11:56:33+08:00 | f9f5395 | Merge PR #43: clarify Lab endorsement and unify receipt labels
+2026-11-25T11:59:49+08:00 | dcc2874 | Derive full expected accession IDs for DMU handoff rows
+2026-11-25T11:59:54+08:00 | f77dedb | Display expected full accession IDs in receiving handoff table
+2026-11-25T12:00:03+08:00 | df2a522 | Test single and multiple expected accessions in DMU handoff worklist
+2026-11-25T12:09:38+08:00 | 4892711 | Compute receipt-wide DMU and release milestones from recorded linked data
+2026-11-25T12:09:45+08:00 | 8742792 | Provide read-only DMU and release progress to receipt detail page
+2026-11-25T12:09:53+08:00 | 689f296 | Add Received by DMU and Released stages to receipt progress navigation
+2026-11-25T12:10:02+08:00 | fdef010 | Make five-stage receipt custody progress responsive
+2026-11-25T12:10:15+08:00 | 86b8419 | Test five-step receipt progress and partial multi-accession completion
+2026-11-25T12:10:23+08:00 | 2d67401 | Scope five-step count assertion to receipt progress navigation
+2026-11-25T12:10:41+08:00 | dc04008 | Assert auto-created DMU handoff updates receipt progress without release
+2026-11-25T12:14:29+08:00 | eaf0b43 | Merge PR #44: full accession display and five-stage receipt tracking
+2026-11-25T12:52:56+08:00 | 3c37cba | Improve laboratory workspace layout
+2026-11-25T12:54:19+08:00 | 9ee011f | Improve receiving workflow page layouts
+2026-11-25T13:20:39+08:00 | ddd2792 | improved layout of dashboards and other workflow pages
+2026-11-25T15:28:45+08:00 | d0184c5 | Remove redundant Step 4 history button and Step 2 misplaced handoff warning
+2026-11-25T15:28:54+08:00 | fce5bee | Keep saved revival history accessible within batch detail
+2026-11-25T15:29:01+08:00 | a10e0b5 | Verify saved revival corrections remain accessible via batch history
+2026-11-25T15:29:09+08:00 | 907ba5a | Regression test single revival action and clean Accessioning actions column
+2026-11-25T15:29:18+08:00 | e531391 | Scope Accessioning layout regression to correct section boundary
+2026-11-25T15:37:21+08:00 | 75976c1 | Make Receiving generated-batch records read-only and add role-owned handoff views
+2026-11-25T15:37:33+08:00 | a2b3dfa | Show generated batches as tracking-only rows in Receiving
+2026-11-25T15:37:40+08:00 | e5de83b | Restrict courier receipt detail endorsement to initial Secretariat handoff
+2026-11-25T15:37:55+08:00 | 76e48b3 | Remove downstream batch endorsement controls from courier receipt details
+2026-11-25T15:38:03+08:00 | e4f71f3 | Make generated batch Receiving detail history-only
+2026-11-25T15:38:17+08:00 | 330936a | Add dedicated role-based batch handoff workspace
+2026-11-25T15:38:19+08:00 | cd433dd | Add dedicated role-based batch handoff workspace
+2026-11-25T15:38:26+08:00 | 4e98641 | Route dedicated role-owned custody handoff pages separately from Receiving history
+2026-11-25T15:38:36+08:00 | a936d24 | Expose role-owned batch handoffs as separate sidebar destination
+2026-11-25T15:38:59+08:00 | 46e8bee | Assert Receiving shows history while authorized role page owns batch endorsement
+2026-11-25T15:39:12+08:00 | 5ae3d1e | Move custody action expectations to role workspace and preserve read-only tracking checks
+2026-11-25T15:39:41+08:00 | 9c4250c | Define Secretariat-only permission for courier endorsement without restricting receipt entry
+2026-11-25T15:39:49+08:00 | da0ad03 | Enforce Secretariat/Admin-only courier endorsement in service layer
+2026-11-25T15:39:57+08:00 | 058b13c | Apply Secretariat-only endorsement authorization to receipt UI and POST route
+2026-11-25T15:40:06+08:00 | dbff88f | Test shared intake remains accessible but courier endorsement is Secretariat/Admin-only
+2026-11-25T15:40:21+08:00 | 5c813de | Paginate role-owned generated-batch handoff queue
+2026-11-25T15:40:29+08:00 | 60789ba | Add pagination to role-owned handoffs worklist
+2026-11-25T15:40:52+08:00 | f8802c8 | Verify service-layer Secretariat restriction while retaining shared receipt creation
+2026-11-25T15:41:13+08:00 | f13c65e | Remove unused per-row endorsement eligibility query from role handoff list
+2026-11-25T15:41:22+08:00 | f31a7d2 | Test Secretariat exclusion and role-owned handoff access without Receiving action duplication
+2026-11-25T15:41:35+08:00 | b9dc3d6 | Block generated-batch endorsement of officially released verification cases at service layer
+2026-11-25T15:41:43+08:00 | b2d43d7 | Prevent direct endorsement of released batches regardless of role UI
+2026-11-25T15:45:19+08:00 | eaf790d | Repair invalid template fragments left in read-only batch history detail
+2026-11-25T15:45:27+08:00 | 73753e2 | Restore full expected ARS accessions in Receiving handoff table
+2026-11-25T15:45:33+08:00 | 42c832c | Assert relative saved revival history link using its actual rendered URL
+2026-11-25T15:45:42+08:00 | 30093db | Account for HTML-escaped ampersands in history-navigation links
+2026-11-25T15:45:50+08:00 | dc1c4bc | Update Main Lab picker regression to current confirmed Final ID field name
+2026-11-25T15:45:54+08:00 | 03f5093 | Update Main Lab picker regression to current confirmed Final ID field name
+2026-11-25T15:51:32+08:00 | 4a72911 | Match raw ampersand in isolate Back to Batch history link
+2026-11-25T15:53:57+08:00 | 70a04ec | Merge pull request #46 from squarfie/fix/bench-a-revival-action-clarity
+2026-11-25T15:56:18+08:00 | d6d1b0a | Merge pull request #47 from squarfie/feature/role-owned-batch-handoffs
+2026-11-26T07:05:39+08:00 | 75d2170 | Add audit-backed receipt/range/isolate step completion for Bench A isolate pages
+2026-11-26T07:05:46+08:00 | 9339e69 | Supply persisted Bench A step completion to individual isolate detail
+2026-11-26T07:06:03+08:00 | 6b258b4 | Redesign isolate page with shared six-step milestone tracker and compact QR summary
+2026-11-26T07:06:22+08:00 | 1e8579a | Style responsive six-stage isolate progress and compact laboratory record summary
+2026-11-26T07:06:38+08:00 | fecba58 | Test six isolated workflow milestones and responsive detail page rendering
+2026-11-26T07:07:00+08:00 | 8af8b4a | Align isolate Receiving step completion with actual acceptance worksheet totals
+2026-11-26T07:16:30+08:00 | aa097a4 | Merge pull request #48 from squarfie/feature/bench-a-isolate-progress-ui
+2026-11-26T07:41:32+08:00 | 74926ad | updated page styles and formatting
+2026-11-26T07:46:58+08:00 | 48f5c7d | Make optional instrument picker nonrequired and give it distinct POST field names
+2026-11-26T07:47:07+08:00 | 1360c25 | Skip optional blank organism picker validation while enforcing completed selections
+2026-11-26T07:47:30+08:00 | e9f6ad9 | Cover optional blank instrument organism with real Main Lab ID submission
+2026-11-26T07:47:43+08:00 | ae2001b | Use standard-library regex assertions for optional Main Lab inputs
+2026-11-26T07:48:03+08:00 | 0ee2d66 | Correct input-tag regex for optional picker regression check
+2026-11-26T07:54:04+08:00 | 5f4ec74 | Merge pull request #49 from squarfie/fix/optional-mainlab-instrument-organism
+2026-11-26T07:57:06+08:00 | 65a89ac | Derive Main Lab handoff, ID and independent cassette return steps from persisted records
+2026-11-26T07:57:14+08:00 | f6f24c1 | Supply Main Lab milestone progress to isolate ID page
+2026-11-26T07:57:25+08:00 | f52ddee | Display Main Lab milestone navigation and omit empty identification correction history
+2026-11-26T07:57:37+08:00 | d48c35b | Style Main Lab five-stage tracker and compact instrument history, scoped to Main Lab page
+2026-11-26T07:57:50+08:00 | 9b6ff4d | Cover Main Lab completed/pending milestone markers and compact correction history
+2026-11-26T07:57:57+08:00 | 4f31c70 | Simplify Main Lab correction history regression assertion
+2026-11-26T08:27:12+08:00 | d8dce04 | Match Main Lab acknowledgment label in regression assertion
+2026-11-26T08:27:15+08:00 | a0a7e3b | Reuse Main Lab fixtures without duplicating inherited regression tests
+2026-11-26T08:29:47+08:00 | e40cd79 | Merge pull request #50 from squarfie/feature/main-lab-progress-compact-history
+2026-11-26T08:32:12+08:00 | 2fb2a95 | Prevent optional organism picker from retaining stale custom validity on Main Lab saves
+2026-11-26T08:32:18+08:00 | 20595ac | Cache-bust Main Lab organism picker JavaScript so browser loads optional fix
+2026-11-26T08:32:28+08:00 | 5e8edf8 | Test Main Lab loads versioned picker and leaves optional instrument organism unrequired
+2026-11-26T08:36:27+08:00 | e2806cd | Merge pull request #51 from squarfie/fix/mainlab-picker-stale-validation
+2026-11-26T08:38:31+08:00 | 86e65ed | Align Main Lab batch pagination and hide useless controls for a single page
+2026-11-26T08:38:41+08:00 | d91b5c7 | Style Main Lab batch pagination footer consistently across desktop and mobile
+2026-11-26T08:38:48+08:00 | 1412566 | Regression test Main Lab footer for single and multiple batch pages
+2026-11-26T08:42:50+08:00 | 83581a3 | Merge pull request #52 from squarfie/fix/main-lab-worklist-pager-layout
+2026-11-26T08:54:43+08:00 | f925b51 | Model audited courier/DMU endorsement recall states and repeatable courier endorsement events
+2026-11-26T08:54:51+08:00 | 3b73ce1 | Migrate audited recall choices and permit repeat courier endorsement after recall
+2026-11-26T08:55:02+08:00 | 2e59696 | Allow audited Secretariat courier recall only before Lab acknowledges custody
+2026-11-26T08:55:14+08:00 | 80a3c84 | Add Secretariat courier recall POST action and receipt-detail permission context
+2026-11-26T08:55:24+08:00 | e70304e | Implement reversible, audited Bench A to DMU handoff before DMU confirmation
+2026-11-26T08:55:36+08:00 | 275ff72 | Add audited, locked Main Lab endorsement recall with downstream safety guards
+2026-11-26T08:55:47+08:00 | 9364fa7 | Expose Bench A Main Lab recall action and isolate-level availability
+2026-11-26T08:55:57+08:00 | 0043803 | Add audited Bench A DMU handoff recall POST endpoint
+2026-11-26T08:56:05+08:00 | 07e4431 | Route audited endorsement recall action
+2026-11-26T08:56:08+08:00 | 6770cc2 | Route audited endorsement recall action
+2026-11-26T08:56:11+08:00 | 5cda6a4 | Route audited endorsement recall action
+2026-11-26T08:56:27+08:00 | fb2c06b | Audit temporary Site ID disposition decision without changing banking lifecycle
+2026-11-26T08:56:38+08:00 | 693c911 | Show Secretariat courier recall on pending receipt detail with audit reason
+2026-11-26T08:56:53+08:00 | 1383e02 | Compute authorized reversible handoffs in Bench A worksheet and support re-endorsement after recall
+2026-11-26T08:57:05+08:00 | e40d064 | Add authorized Main Lab and DMU undo endorsement controls to Bench A worksheet
+2026-11-26T08:57:27+08:00 | 6dc7328 | Summarize persisted Bench A routing decisions without inventing workflow completion
+2026-11-26T08:57:37+08:00 | 9b402cd | Pass saved disposition and Main Lab recall eligibility to Batch and Isolate pages
+2026-11-26T08:57:45+08:00 | c93947c | Expose Main Lab endorsement recall on Bench A batch detail page
+2026-11-26T08:58:20+08:00 | e9b3833 | Use compact accessible undo icon instead of full endorsement recall buttons
+2026-11-26T08:58:27+08:00 | 174e780 | Use compact accessible undo icon instead of full endorsement recall buttons
+2026-11-26T08:58:30+08:00 | e22d184 | Use compact accessible undo icon instead of full endorsement recall buttons
+2026-11-26T08:58:33+08:00 | 895e62f | Use compact accessible undo icon instead of full endorsement recall buttons
+2026-11-26T08:58:40+08:00 | b11f92d | Add shared 30px endorsement undo icon styling, hover and keyboard focus
+2026-11-26T08:58:57+08:00 | 638bfe3 | Show small undo icon in My Batch Handoffs list
+2026-11-26T08:59:15+08:00 | 69837d7 | Show completed routing decision, actor/time and compact undo icon on Bench A isolate card
+2026-11-26T08:59:27+08:00 | 22c5481 | Style compact Bench A completed routing recap and scientific audit history
+2026-11-26T08:59:55+08:00 | 7e23add | Do not report a recalled DMU endorsement as completed
+2026-11-26T09:00:00+08:00 | e2ac22c | Do not report a recalled DMU endorsement as completed
+2026-11-26T09:00:16+08:00 | 068ec44 | Update Bench A disposition navigation label assertion
+2026-11-26T09:00:28+08:00 | 24329bd | Test DMU endorsement icon, audited recall, resubmission and downstream blocking
+2026-11-26T09:00:41+08:00 | 8bb129b | Cover Secretariat icon-only courier recall, re-endorsement and blocked Lab-received reversal
+2026-11-26T09:01:00+08:00 | 5fd1bc3 | Test Bench A completed disposition, icon-only safe Main Lab recall and temporary bank audit
+2026-11-26T09:01:23+08:00 | 2224dff | Refresh stylesheet URL for compact endorsement undo icons and disposition badges
+2026-11-26T09:01:27+08:00 | 7e55dba | Refresh stylesheet URL for compact endorsement undo icons and disposition badges
+2026-11-26T09:01:30+08:00 | 21b09c8 | Refresh stylesheet URL for compact endorsement undo icons and disposition badges
+2026-11-26T09:01:33+08:00 | a8f8557 | Refresh stylesheet URL for compact endorsement undo icons and disposition badges
+2026-11-26T09:01:36+08:00 | b247e4d | Refresh stylesheet URL for compact endorsement undo icons and disposition badges
+2026-11-26T09:01:38+08:00 | 5b131c8 | Refresh stylesheet URL for compact endorsement undo icons and disposition badges
+2026-11-26T09:01:59+08:00 | 99e2aaa | Show completed Main Lab endorsement and temporary Site ID route decisions in Bench A worksheet
+2026-11-26T09:02:10+08:00 | 7be8f58 | Show selected Bench A disposition in worksheet with completed route badges
+2026-11-26T09:02:18+08:00 | a9584d0 | Render undo control as bare curved-arrow icon without button border
+2026-11-26T09:02:34+08:00 | 2ffcb7f | Expose Secretariat undo icon only for unreceived courier handoffs in Receiving history
+2026-11-26T09:02:43+08:00 | 34ac2c6 | Use icon-only recall next to courier tracking in Receiving All Records
+2026-11-26T09:03:11+08:00 | 3548289 | Collapse empty Bench A scientific instrument history into concise message
+2026-11-26T09:03:24+08:00 | 3b63cbf | Confirm icon-only batch endorsement recall before submitting
+2026-11-26T09:03:27+08:00 | 20339fd | Confirm icon-only batch endorsement recall before submitting
+2026-11-26T09:03:30+08:00 | 85dfa49 | Refresh Receiving dashboard stylesheet for icon-only courier recall
+2026-11-26T09:03:50+08:00 | 5ee595c | Show accurate next action after Main Lab acknowledges or completes ID, without conflating disposition completion
+2026-11-26T09:03:59+08:00 | 304d7e0 | Block Main Lab recall when legacy ID-receipt audit exists despite missing timestamp
+2026-11-26T09:04:42+08:00 | e10ae35 | Give explicit blocked-undo reason once Laboratory has received courier custody
+2026-11-26T09:04:49+08:00 | 3e36501 | Assert courier recall is blocked with clear transition error after laboratory acceptance
+2026-11-26T09:05:09+08:00 | dce3db7 | Show preserved routing and recall audit history on individual Bench A isolate
+2026-11-26T09:05:22+08:00 | db21be8 | Present compact completed/recalled routing decision audit within isolate scientific history
+2026-11-26T09:05:32+08:00 | ab1b380 | Verify completed and recalled disposition events appear in isolate scientific history
+2026-11-26T09:09:27+08:00 | 1e9a1bf | Assert accessible undo icon instead of removed Recall button label
+2026-11-26T09:09:35+08:00 | 6b061a5 | Align Final ID and optional instrument assertions with current Main Lab labels
+2026-11-26T09:31:34+08:00 | 3898a85 | Merge pull request #53 from squarfie/feature/audited-endorsement-recalls-disposition
+2026-11-26T09:44:39+08:00 | a02725a | Show safe pending endorsement undo directly on Receiving records for all handoff types
+2026-11-26T09:44:49+08:00 | eaa64f0 | Place undo icon at original Receiving list rows for courier, DMU, and generated-batch endorsements
+2026-11-26T09:45:00+08:00 | bfb7c6c | Replace separate courier recall card with in-place Endorse-to-Undo transition
+2026-11-26T09:45:35+08:00 | 2f189c2 | Add role-scoped My Batch Handoffs as second section in Receiving dashboard
+2026-11-26T09:45:52+08:00 | ee640f2 | Integrate My Batch Handoffs as second Receiving tab with inline confirm and undo actions
+2026-11-26T09:46:01+08:00 | 2bfa110 | Remove redundant My Batch Handoffs sidebar link and highlight Receiving instead
+2026-11-26T09:46:14+08:00 | c004ab7 | Style Receiving workspace tabs and full-width two-column activity history without inner scrollbar
+2026-11-26T09:46:26+08:00 | a4d6844 | Render Receiving activity as full-width chronological history section
+2026-11-26T09:46:54+08:00 | 9b0c0ef | Standardize inline Raw/Final endorsement reversal to small accessible undo icon
+2026-11-26T09:46:58+08:00 | a5f5a46 | Standardize inline Raw/Final endorsement reversal to small accessible undo icon
+2026-11-26T09:47:29+08:00 | 1a96308 | Preserve original Receiving workspace after an inline endorsement undo or confirmation
+2026-11-26T09:47:32+08:00 | 391e12c | Preserve original Receiving workspace after an inline endorsement undo or confirmation
+2026-11-26T09:47:36+08:00 | fe684ce | Preserve original Receiving workspace after an inline endorsement undo or confirmation
+2026-11-26T09:47:49+08:00 | 62e27f0 | Import reverse for inline Receiving redirect destinations
+2026-11-26T09:48:00+08:00 | 7ab7b68 | Keep users in original Receiving tab after inline undo and receipt confirmation
+2026-11-26T09:48:16+08:00 | 3d01120 | Test inline undo in Receiving list and integrated role-owned handoff tab
+2026-11-26T09:48:37+08:00 | d9db9af | Align Receiving navigation and guidance with consolidated two-tab workspace
+2026-11-26T09:48:40+08:00 | fc68c9c | Align Receiving navigation and guidance with consolidated two-tab workspace
+2026-11-26T09:51:38+08:00 | 32ffef2 | Merge pull request #54 from squarfie/feature/inline-endorsement-undo-actions
+2026-11-26T10:15:27+08:00 | 7d5dc85 | Make one real courier endorsement action in header and remove duplicate lower form
+2026-11-26T10:15:41+08:00 | 0a860b9 | Style compact pending badge and undo icon in Receiving header
+2026-11-26T10:15:55+08:00 | 1011f1b | Regression-test single courier Endorse action, inline pending Undo, and re-endorsement state
+2026-11-26T10:17:50+08:00 | b5a9413 | Regression-test courier re-endorsement reappears in Bench A Pending until acknowledgment
+2026-11-26T10:17:57+08:00 | 47f0fc5 | Regression test courier endorse, undo, re-endorse and Lab Encoder Pending visibility
+2026-11-26T10:18:01+08:00 | 5ffbe25 | Use actual handoff timestamp in end-to-end Bench A receipt test
+2026-11-26T10:18:09+08:00 | e218e7a | Assert public Pending courier count context in re-endorsement regression
+2026-11-26T10:23:14+08:00 | e8324fe | Remove duplicate re-endorsement test; retain existing stronger Bench A pending and acknowledgment regression
+2026-11-26T10:26:50+08:00 | aba13c5 | Merge pull request #55 from squarfie/fix/single-courier-endorsement-action
+2026-11-26T10:31:13+08:00 | 12ddb24 | Submit courier endorsement directly from Receiving list without navigating to Details
+2026-11-26T10:31:23+08:00 | 8ebd75b | Return inline courier Endorse POST to Receiving tab, preserving detail form behavior
+2026-11-26T10:31:31+08:00 | 2ab5657 | Use concise Endorse button label on courier detail too
+2026-11-26T10:31:59+08:00 | b208607 | Test direct Receiving Endorse POST, redirect, role queue, and Undo transition; update concise detail-label assertions
+2026-11-26T10:32:11+08:00 | 624866f | Match Endorse button label after icon in regression assertions
+2026-11-26T10:32:33+08:00 | 7a59189 | Keep endorsed courier visible with inline Undo by returning to All Records after submit
+2026-11-26T10:32:42+08:00 | a42a6b4 | Assert endorsement returns to All Records with updated status and undo action
+2026-11-26T10:33:05+08:00 | c85d3bf | Keep invalid inline endorsement on Received tab with validation message
+2026-11-26T10:36:59+08:00 | 9377c49 | Merge pull request #56 from squarfie/fix/inline-receiving-endorsement
+2026-11-26T12:08:36+08:00 | 488f796 | improved layout of pages
+2026-11-26T12:10:35+08:00 | f873d17 | Clarify instrument result correction label
+2026-11-26T12:32:33+08:00 | bfc3e33 | pages improvement
+2026-11-26T12:34:01+08:00 | 9e570df | Present receiving activity as chronological audit timeline
+2026-11-26T12:34:13+08:00 | 8da4a5d | Style receiving audit history as responsive vertical timeline
+2026-11-26T12:38:17+08:00 | 1f14318 | Make handoff tests assert actions rather than presentation labels
+2026-11-26T12:38:20+08:00 | 08fbb87 | Make handoff tests assert actions rather than presentation labels
+2026-11-26T12:40:52+08:00 | 801fd01 | Merge pull request #57 from squarfie/feature/receiving-activity-timeline
+2026-11-26T12:51:55+08:00 | 9bafb78 | local improvements
+2026-11-26T12:53:45+08:00 | a0ced3c | Widen role handoff layout and destination selector
+2026-11-26T12:53:52+08:00 | eae8f74 | Refresh role handoff stylesheet after layout width adjustment
+2026-11-26T12:55:35+08:00 | 0b30d32 | Merge pull request #58 from squarfie/fix/widen-role-handoff-form
+2026-11-26T12:57:30+08:00 | 8a79ed2 | Increase role handoff destination dropdown height
+2026-11-26T12:57:36+08:00 | 2e09e75 | Bust CSS cache for taller handoff destination control
+2026-11-26T12:59:19+08:00 | cfb629f | Merge pull request #59 from squarfie/fix/role-handoff-dropdown-height
+2026-11-26T13:31:57+08:00 | a421475 | improved main lab dashboard and worksheet
+2026-11-26T13:37:44+08:00 | 743a9ba | Add Main Lab sibling navigation limited to accessible batch isolates
+2026-11-26T13:37:53+08:00 | ab5834f | Show previous and next isolate links in Main Lab header
+2026-11-26T13:41:39+08:00 | 3b80837 | Merge pull request #60 from squarfie/feature/main-lab-isolate-navigation
+2026-11-26T14:43:56+08:00 | 93a2eb7 | made improvements in some pages
+2026-11-26T15:22:09+08:00 | 2f3f755 | improved layout
+2026-11-26T15:25:12+08:00 | 8b08fd2 | Organize Bench A isolate scientific history into grouped disclosures
+2026-11-26T15:25:36+08:00 | 5a1341e | Unify Bench A isolate typography and style collapsible history groups
+2026-11-26T15:25:54+08:00 | ce334c1 | Show clear empty states for scientific history categories
+2026-11-26T15:27:12+08:00 | b1f4722 | Merge pull request #61 from squarfie/feature/bench-a-organized-history
+2026-11-26T15:29:21+08:00 | 5ffe7d4 | Left-align scientific history heading and reposition disclosure chevron
+2026-11-26T15:29:33+08:00 | 76dde10 | Correct disclosure chevron CSS escape
+2026-11-26T15:29:40+08:00 | dbb1121 | Refresh isolate history CSS cache after heading alignment
+2026-11-26T15:30:15+08:00 | 6598256 | Merge pull request #62 from squarfie/fix/left-align-scientific-history-heading
+2026-11-26T15:53:00+08:00 | 15670b7 | pushing all improvements in layout
+2026-11-27T07:17:19+08:00 | 5df729e | improved layouts for pages
+2026-11-27T07:33:57+08:00 | d97139a | Remove duplicate success icon from Main Lab Final ID notice
+2026-11-27T07:36:05+08:00 | b991bcd | Merge pull request #63 from squarfie/fix/remove-duplicate-final-id-success-icon
+2026-11-27T08:26:16+08:00 | 5764933 | edited more layout appearance
+2026-11-27T09:25:04+08:00 | e43485a | improve layout of batch handoffs and started fixes on priority findings
+2026-12-03T10:41:03+08:00 | 4ff480c | prepare models for additional referral criteria settings
+2026-12-03T12:39:21+08:00 | 4bd4be3 | added models for referrable critiera
+2026-12-10T11:42:35+08:00 | 60f3ad7 | updated copy to final behaviour
+2026-12-10T15:40:23+08:00 | 902b233 | updated readme file
+2026-12-11T07:38:00+08:00 | cec86b2 | added customizable worksheet inventory fields
+2026-12-11T08:31:00+08:00 | 13b75c7 | Expose per-field organism catalog memberships to independent search
+2026-12-11T08:31:09+08:00 | d080916 | Move unified catalog search outside advanced genus/group fields
+2026-12-11T08:31:25+08:00 | 7e62d5c | Add unified organism/genus search with reciprocal catalog membership preview
+2026-12-11T08:31:39+08:00 | 836d91a | Index catalog memberships once and respect column key length limit
+2026-12-11T08:31:45+08:00 | a874554 | Test independent catalog search placement and membership metadata
+2026-12-11T08:31:53+08:00 | c2bd84f | Seed organism fixture for catalog search markup regression test
+2026-12-11T09:24:53+08:00 | 13f1830 | Merge pull request #64 from squarfie/feature/independent-organism-catalog-search
+2026-12-11T09:47:25+08:00 | b2c0984 | Enable editing organism and group mappings while preserving immutable inventory keys
+2026-12-11T09:47:35+08:00 | c8d6f12 | Expose unified catalog search when editing and explain immutable saved-count identifiers
+2026-12-11T09:47:44+08:00 | 4d47f03 | Refresh editable column defaults when replacing an existing organism/group mapping
+2026-12-11T09:47:54+08:00 | 9b338ad | Add regressions for editing existing legacy column mappings and immutable keys
+2026-12-11T09:51:52+08:00 | ce043b4 | Merge pull request #65 from squarfie/fix/edit-existing-inventory-column-mappings
+2026-12-11T09:57:32+08:00 | 1c7ae23 | Add administrator-only POST deletion with historical inventory references protected
+2026-12-11T09:57:38+08:00 | a446997 | Route protected inventory column delete endpoint
+2026-12-11T09:57:47+08:00 | de18820 | Provide Delete action with CSRF and confirmation beside inventory column Edit
+2026-12-11T09:57:57+08:00 | 7e4c17d | Test safe deletion of unused columns, role protection and historical count blocking
+2026-12-11T10:01:44+08:00 | 3631ab4 | Correct inventory test role redirect and WHONET code foreign-key value
+2026-12-11T10:07:30+08:00 | 9bf1617 | Merge pull request #66 from squarfie/feature/safe-inventory-column-deletion
+2026-12-11T10:18:06+08:00 | a8c3ba9 | Support explicit organism, catalog-group and manual Other inventory columns
+2026-12-11T10:18:18+08:00 | 4c34ee9 | Guide users through three inventory column types with focused instructions
+2026-12-11T10:18:31+08:00 | 0093939 | Show only relevant fields and instructions for each inventory column type
+2026-12-11T10:18:41+08:00 | 8716e38 | Cover manual Other category creation, count/report use, validation and guided UI
+2026-12-11T10:19:00+08:00 | c213a15 | Clarify column types, label manual categories and keep irrelevant inputs hidden
+2026-12-11T10:19:09+08:00 | 764b5ef | Expand group and manual column detail fields automatically
+2026-12-11T10:37:36+08:00 | 0faea9c | Update catalog search placement assertion for guided column form heading
+2026-12-11T10:39:02+08:00 | 970cdd2 | Merge pull request #67 from squarfie/feature/clear-inventory-column-types
+2026-12-11T10:48:28+08:00 | 824f5d2 | Prevent form-control styling from turning inventory type radios into full-width inputs
+2026-12-11T10:48:37+08:00 | 6f1732b | Display inventory type radios as accessible responsive choice cards
+2026-12-11T10:48:44+08:00 | 57906fb | Regression test prevents radio buttons inheriting full-width form-control style
+2026-12-11T10:50:55+08:00 | f4a31b9 | Merge pull request #68 from squarfie/fix/inventory-column-radio-layout
+2026-12-11T10:53:47+08:00 | b708ace | Filter organism catalog suggestions by selected column type and refresh on mode change
+2026-12-11T10:54:00+08:00 | 0b194ef | Correct search term whitespace tokenization
+2026-12-11T10:54:07+08:00 | 408c1e2 | Explain type-filtered catalog search and refresh browser JS asset
+2026-12-11T10:54:18+08:00 | b7d798c | Regression tests for column-type-specific catalog filtering and UI guidance
+2026-12-11T11:07:37+08:00 | 051a359 | Merge pull request #69 from squarfie/feature/filter-inventory-search-by-column-type
+2026-12-11T15:13:48+08:00 | e0f70e6 | improve layout of organism inventory settings
+2026-12-11T15:52:32+08:00 | 03451d6 | improve layout of organism inventory settings page
+2026-12-15T07:47:11+08:00 | 03f6119 | improve layout and style of oragnism inventory column settings page
+2026-12-15T09:50:25+08:00 | fa3be3a | edited pages and recommendation table
+2026-12-15T12:12:52+08:00 | 6d66d1c | layout raw and final batch printing
+2026-12-15T12:15:57+08:00 | da2ae24 | Support atomic modal lyophilization start and date completion
+2026-12-15T12:16:07+08:00 | f65ecbe | Open Bench A lyophilization date entry in isolate-specific Bootstrap modal
+2026-12-15T12:16:28+08:00 | 90e36a3 | Add modal submission and legacy lyophilization regression coverage
+2026-12-15T12:16:46+08:00 | 28e7668 | Remove unused test import
+2026-12-15T12:18:11+08:00 | c0b65cc | Merge pull request #70 from squarfie/feature/bench-a-lyophilization-modal
+2026-12-15T12:30:26+08:00 | eb6711d | Add batch-linked Raw and Final audit event writer and timeline reader
+2026-12-15T12:30:44+08:00 | 9673e58 | Audit Raw/Final data actions and show responsible users in Receiving history
+2026-12-15T12:30:47+08:00 | edbf618 | Audit Raw/Final data actions and show responsible users in Receiving history
+2026-12-15T12:30:51+08:00 | bd72193 | Audit Raw/Final data actions and show responsible users in Receiving history
+2026-12-15T12:30:54+08:00 | 972221c | Audit Raw/Final data actions and show responsible users in Receiving history
+2026-12-15T12:30:56+08:00 | 6d59df6 | Audit Raw/Final data actions and show responsible users in Receiving history
+2026-12-15T12:31:29+08:00 | d1adf29 | Test data event attribution, batch isolation and Receiving timeline integration
+2026-12-15T12:32:08+08:00 | 67a0e21 | Persist verification release status and actor atomically for batch and accession cases
+2026-12-15T12:32:23+08:00 | 8164037 | Style Raw and Final Data audit entries distinctly in activity timeline
+2026-12-15T12:32:39+08:00 | fad0470 | Keep unmatched historical release milestones while deduplicating newly attributed releases
+2026-12-15T12:33:01+08:00 | a77ea13 | Keep TAT-triggered verification release and responsible-user audit in one transaction
+2026-12-15T12:33:16+08:00 | 3ff251f | Include real historical Raw-after-Final edit audit entries in tracking timeline
+2026-12-15T12:33:27+08:00 | 7e0ad88 | Deduplicate historic Raw-after-Final audit events against new batch-linked saves
+2026-12-15T12:34:05+08:00 | 919078e | Cover historical edit attribution alongside new batch data activity timeline
+2026-12-15T12:35:05+08:00 | c2a5336 | Include Raw, Final and release actor history in screenshot's courier receipt timeline
+2026-12-15T12:35:21+08:00 | f9a7c77 | Exercise Raw/Final activity in actual courier receipt tracking panel
+2026-12-15T12:50:20+08:00 | 2785326 | Update lyophilization page tests to match current Recorded ID label
+2026-12-15T13:12:32+08:00 | bb0ce26 | Merge pull request #71 from squarfie/feature/receiving-data-activity-audit
+2026-12-15T13:52:42+08:00 | 28ce070 | Collect complete batch-specific chronological receiving, laboratory, data and verification history
+2026-12-15T13:52:57+08:00 | cf325da | Use full batch activity with chronological order and source filters on workflow tracking page
+2026-12-15T13:53:07+08:00 | 3411030 | Present complete batch activity in earliest-first date/time order with process filter controls
+2026-12-15T13:53:16+08:00 | 70851da | Style accessible process filters on complete batch tracking page
+2026-12-15T13:53:46+08:00 | fb7c701 | Test full chronological tracking, process filters, batch isolation and laboratory milestones
+2026-12-15T13:53:55+08:00 | b3474b5 | Account for existing batch creation milestone in tracking test expectations
+2026-12-15T13:56:09+08:00 | 1d1ffda | Allow all authenticated roles to read full batch tracking history without custody queue access
+2026-12-15T13:56:19+08:00 | 2c09006 | Cover shared authenticated read-only batch history access and deny anonymous users
+2026-12-15T14:00:00+08:00 | 115107d | Correct Raw Data filter test to include batch creation and save history
+2026-12-15T14:03:05+08:00 | 667e707 | Update handoff regression tests for shared read-only chronological history
+2026-12-15T14:07:19+08:00 | 7048832 | Merge pull request #72 from squarfie/feature/complete-chronological-batch-history
+2026-12-15T14:14:19+08:00 | 798f55e | Distinguish original Raw encoder, subsequent editors, imports and first Final copy in history
+2026-12-15T14:14:46+08:00 | 25a8d6a | Add cross-role searchable read-only tracking history directory
+2026-12-15T14:14:55+08:00 | fbc5d7b | Expose shared Tracking History directory URL
+2026-12-15T14:15:05+08:00 | 5de5e8c | Create searchable read-only Tracking History directory for all logged-in users
+2026-12-15T14:15:14+08:00 | 8759105 | Add Tracking History button for all Receiving users and direct Full History links per batch
+2026-12-15T14:15:51+08:00 | 2f55a25 | Capture authenticated first Raw encoder versus editors and original Final copy author
+2026-12-15T14:16:29+08:00 | a82288e | Attribute imported Raw records to authenticated user even before batch assignment
+2026-12-15T14:16:44+08:00 | a2de7f4 | Log initial Raw importer and later import editors with authenticated user for every accession
+2026-12-15T14:17:01+08:00 | 0829c5e | Test first Raw encoder preservation, later editor identity, imports and universal history directory
+2026-12-15T14:17:17+08:00 | 7ff2962 | Track authenticated Raw encoder for antibiotic-only saves through the alternate Raw form
+2026-12-15T14:17:55+08:00 | 6e6bceb | Show affected accession number for historic Raw edits and imports instead of database record ID
+2026-12-15T14:18:11+08:00 | d24a227 | Prevent duplicate historical Raw-after-Final audit entries after editor attribution upgrade
+2026-12-15T14:18:31+08:00 | 07d9d7b | Simplify authenticated first-encoder audit writer and remove unused import path
+2026-12-15T14:37:45+08:00 | 9cefeb3 | Update receiving regression test for renamed Full History action
+2026-12-15T14:41:27+08:00 | 8287342 | Merge pull request #73 from squarfie/feature/first-encoder-attribution-and-shared-history-links
+2026-12-15T15:48:06+08:00 | 445af6f | improved layout of laboratory worksheets and process cards
+2026-12-16T08:08:42+08:00 | c0bc26b | adjust print report layouts
+2026-12-16T08:12:16+08:00 | ab82dca | Anchor batch panel signatures in a reserved PDF footer frame
+2026-12-16T08:12:54+08:00 | 5709d4a | Merge pull request #74 from squarfie/fix/batch-panel-print-layout
+2026-12-16T08:14:25+08:00 | 1c08f8a | Reserve fixed final report footer while retaining per-page signatures
+2026-12-16T08:14:50+08:00 | 1165249 | Apply fixed footer to Gram-positive raw panel report
+2026-12-16T08:14:57+08:00 | 0a31ef6 | Preserve per-page raw signature fallback in fixed footer
+2026-12-16T08:15:05+08:00 | 7dfec57 | Merge pull request #75 from squarfie/fix/final-panel-print-layout
+2026-12-16T08:18:42+08:00 | ab072be | Improve report text readability and allow recommendation rows to expand
+2026-12-16T08:18:45+08:00 | e143f90 | Improve report text readability and allow recommendation rows to expand
+2026-12-16T08:18:48+08:00 | 3cae503 | Improve report text readability and allow recommendation rows to expand
+2026-12-16T08:20:33+08:00 | c812c0f | Merge pull request #76 from squarfie/fix/report-readability
+2026-12-16T08:22:08+08:00 | d885243 | Keep legacy tabular recommendation lines unnumbered
+2026-12-16T08:22:11+08:00 | 14e9980 | Keep legacy tabular recommendation lines unnumbered
+2026-12-16T08:22:46+08:00 | e999a09 | Merge pull request #77 from squarfie/fix/recommendation-table-numbering
+2026-12-16T08:25:24+08:00 | 8ab4c3e | Raise compact layout threshold using estimated recommendation length
+2026-12-16T08:25:27+08:00 | 55ac3a5 | Increase normal and compact result row spacing
+2026-12-16T08:25:30+08:00 | 0071a18 | Increase normal and compact result row spacing
+2026-12-16T08:25:51+08:00 | 8f602dd | Enlarge patient, antibiotic result and recommendation fonts
+2026-12-16T08:26:10+08:00 | c6d8fab | Prioritize larger bold enRIS interpretation values
+2026-12-16T08:26:14+08:00 | 03f7437 | Prioritize larger bold enRIS interpretation values
+2026-12-16T08:26:17+08:00 | 581419d | Prioritize larger bold enRIS interpretation values
+2026-12-16T08:27:02+08:00 | 7750cf4 | Merge pull request #78 from squarfie/fix/relax-compact-report-layout
+2026-12-16T08:30:40+08:00 | 9b0cbf4 | Reduce vertical row spacing to fit paired isolate reports
+2026-12-16T08:30:43+08:00 | cc9cbf5 | Reduce vertical row spacing to fit paired isolate reports
+2026-12-16T08:30:46+08:00 | db49b67 | Reduce vertical row spacing to fit paired isolate reports
+2026-12-16T08:32:25+08:00 | 9114780 | Merge pull request #79 from squarfie/fix/two-isolate-page-layout
+2026-12-16T08:39:05+08:00 | 82fe61e | Recover paired report space and omit empty recommendation sections
+2026-12-16T08:39:09+08:00 | 1e41291 | Recover paired report space and omit empty recommendation sections
+2026-12-16T08:39:12+08:00 | 1e5e38c | Recover paired report space and omit empty recommendation sections
+2026-12-16T08:39:34+08:00 | f73dee1 | Merge pull request #80 from squarfie/fix/paired-report-overflow
+2026-12-16T08:49:20+08:00 | ea4aa36 | Fine tune paired raw report row spacing while preserving enRIS font
+2026-12-16T08:49:23+08:00 | d4f2f12 | Fine tune paired raw report row spacing while preserving enRIS font
+2026-12-16T08:49:43+08:00 | c4992df | Merge pull request #81 from squarfie/fix/fine-tune-paired-spacing
+2026-12-16T08:54:15+08:00 | a708122 | Recover content frame and cell padding space without changing panel structure
+2026-12-16T08:54:18+08:00 | 86e675e | Recover content frame and cell padding space without changing panel structure
+2026-12-16T08:54:21+08:00 | 21c4ddd | Recover content frame and cell padding space without changing panel structure
+2026-12-16T08:54:40+08:00 | 4845b92 | Merge pull request #82 from squarfie/fix/report-minimum-spacing
+2026-12-16T08:56:29+08:00 | 8dd2132 | Wrap long scientific names within identification cells
+2026-12-16T08:56:31+08:00 | f570ba9 | Wrap long scientific names within identification cells
+2026-12-16T08:56:35+08:00 | 411ebc3 | Wrap long scientific names within identification cells
+2026-12-16T08:57:03+08:00 | a829612 | Normalize antibiotic cell heights and internal line spacing
+2026-12-16T08:57:05+08:00 | d5fab67 | Normalize antibiotic cell heights and internal line spacing
+2026-12-16T08:57:08+08:00 | 3339995 | Normalize antibiotic cell heights and internal line spacing
+2026-12-16T08:57:51+08:00 | 00088fe | Add minimal consistent antibiotic cell padding
+2026-12-16T08:57:54+08:00 | 781f2b1 | Add minimal consistent antibiotic cell padding
+2026-12-16T08:57:57+08:00 | c4281f2 | Add minimal consistent antibiotic cell padding
+2026-12-16T08:59:24+08:00 | df7574b | Set recommendation body and table text to 7px
+2026-12-16T08:59:27+08:00 | 4fa8c05 | Set recommendation body and table text to 7px
+2026-12-16T08:59:30+08:00 | eec7dfa | Set recommendation body and table text to 7px
+2026-12-16T08:59:41+08:00 | 9d8f23a | Restrict 7px recommendation typography to compact pages
+2026-12-16T08:59:44+08:00 | dd95974 | Restrict 7px recommendation typography to compact pages
+2026-12-16T08:59:47+08:00 | d10a49c | Restrict 7px recommendation typography to compact pages
+2026-12-16T09:00:57+08:00 | 572513f | Apply requested compact antibiotic grid dimensions and fonts
+2026-12-16T09:01:00+08:00 | cfd668d | Apply requested compact antibiotic grid dimensions and fonts
+2026-12-16T09:01:18+08:00 | 10b3f0e | Merge pull request #83 from squarfie/fix/organism-name-wrapping
+2026-12-16T09:02:13+08:00 | 8394d08 | Reduce normal antibiotic cell height and recommendation font
+2026-12-16T09:02:16+08:00 | df4e2a8 | Reduce normal antibiotic cell height and recommendation font
+2026-12-16T09:02:20+08:00 | 88ac6e8 | Reduce normal antibiotic cell height and recommendation font
+2026-12-16T09:02:40+08:00 | eb24f82 | Set normal enRIS font and line height to 11px
+2026-12-16T09:02:43+08:00 | c2faae9 | Set normal enRIS font and line height to 11px
+2026-12-16T09:02:46+08:00 | 13d4d1c | Set normal enRIS font and line height to 11px
+2026-12-16T09:03:03+08:00 | 3989b3f | Merge pull request #84 from squarfie/fix/normal-report-spacing
+2026-12-16T09:04:58+08:00 | c3a51c2 | Improve compact quantitative and interpretation result readability
+2026-12-16T09:05:02+08:00 | 60fa333 | Improve compact quantitative and interpretation result readability
+2026-12-16T09:06:01+08:00 | eb5584b | Add top padding to compact antibiotic headers
+2026-12-16T09:06:04+08:00 | 6b12e31 | Add top padding to compact antibiotic headers
+2026-12-16T09:06:24+08:00 | 4e3710d | Merge pull request #85 from squarfie/fix/compact-result-readability
+2026-12-16T09:10:06+08:00 | c1013f1 | Match disk and MIC result typography and pad antibiotic headers
+2026-12-16T09:10:09+08:00 | 3bab427 | Match disk and MIC result typography and pad antibiotic headers
+2026-12-16T09:11:24+08:00 | d8d4b37 | Merge pull request #86 from squarfie/fix/uniform-disk-mic-results
+2026-12-16T09:13:45+08:00 | 1c4755d | Consolidate result CSS and use explicit identical PDF font markup
+2026-12-16T09:13:48+08:00 | 5f6a4b1 | Consolidate result CSS and use explicit identical PDF font markup
+2026-12-16T09:13:53+08:00 | 08100e9 | Merge pull request #87 from squarfie/fix/consolidated-result-typography
+2026-12-16T09:15:32+08:00 | b2207f9 | Consolidate and enlarge antibiotic headers with top padding
+2026-12-16T09:15:34+08:00 | 0fbff21 | Consolidate and enlarge antibiotic headers with top padding
+2026-12-16T09:16:19+08:00 | 82bd57a | Merge pull request #88 from squarfie/fix/antibiotic-header-spacing
+2026-12-16T09:17:54+08:00 | d450195 | Add top breathing room to identification section headings
+2026-12-16T09:17:57+08:00 | d6402cd | Add top breathing room to identification section headings
+2026-12-16T09:18:14+08:00 | cfc4144 | Merge pull request #89 from squarfie/fix/identification-heading-spacing
+2026-12-16T09:19:55+08:00 | 3841525 | Override global zero padding for identification headings
+2026-12-16T09:19:58+08:00 | ef43110 | Override global zero padding for identification headings
+2026-12-16T09:20:52+08:00 | 3d50296 | Merge pull request #90 from squarfie/fix/heading-padding-override
+2026-12-16T09:21:49+08:00 | 4284bba | Enlarge identification section heading text explicitly
+2026-12-16T09:21:52+08:00 | 8fe7627 | Enlarge identification section heading text explicitly
+2026-12-16T09:22:27+08:00 | dbf8ece | Merge pull request #91 from squarfie/fix/identification-heading-font
+2026-12-16T09:23:43+08:00 | 927cfbf | Increase identification headings to 10pt
+2026-12-16T09:23:46+08:00 | b85c4b7 | Increase identification headings to 10pt
+2026-12-16T09:23:51+08:00 | d54a203 | Merge pull request #92 from squarfie/fix/larger-identification-headings
+2026-12-16T09:25:37+08:00 | 3de5c8a | Allocate heading cell height and simplify heading typography
+2026-12-16T09:25:39+08:00 | f96cb3a | Allocate heading cell height and simplify heading typography
+2026-12-16T09:25:45+08:00 | 28d473a | Merge pull request #93 from squarfie/fix/identification-heading-row
+2026-12-16T09:30:03+08:00 | 58054fe | Count recommendation items and structured table body rows
+2026-12-16T09:30:07+08:00 | 1cf7da7 | Use compact layout only when page has more than two recommendation items
+2026-12-16T09:31:23+08:00 | 37a5a66 | Always retain recommendation box even when empty
+2026-12-16T09:31:26+08:00 | 1248848 | Always retain recommendation box even when empty
+2026-12-16T09:31:34+08:00 | 67c4357 | Merge pull request #94 from squarfie/fix/compact-recommendation-count
+2026-12-16T09:34:08+08:00 | 41dc814 | Match raw compact recommendation count in final printing
+2026-12-16T09:34:11+08:00 | f10d3e3 | Synchronize final report typography spacing and permanent recommendation box
+2026-12-16T09:34:17+08:00 | 48d73f4 | Merge pull request #95 from squarfie/fix/sync-final-printing
+2026-12-16T09:35:03+08:00 | 3bb65da | Use four recommendation items as compact page threshold
+2026-12-16T09:35:07+08:00 | bf573f0 | Use four recommendation items as compact page threshold
+2026-12-16T09:35:13+08:00 | 4fb2944 | Merge pull request #96 from squarfie/fix/compact-four-item-threshold
+2026-12-16T09:37:46+08:00 | cd4f9e6 | Set recommendation item font to 7.5px in both layouts
+2026-12-16T09:37:48+08:00 | c9f11cb | Set recommendation item font to 7.5px in both layouts
+2026-12-16T09:37:51+08:00 | 63a20fe | Set recommendation item font to 7.5px in both layouts
+2026-12-16T09:37:57+08:00 | db89498 | Merge pull request #97 from squarfie/fix/recommendation-font-75
+2026-12-16T09:38:32+08:00 | 91d04ab | Remove vertical spacing in shared recommendation table renderer
+2026-12-16T09:38:37+08:00 | d6a29a7 | Merge pull request #98 from squarfie/fix/tight-recommendation-table
+2026-12-16T09:40:06+08:00 | e1d7a47 | Balance result and recommendation font sizes
+2026-12-16T09:40:08+08:00 | 0a7ea10 | Balance result and recommendation font sizes
+2026-12-16T09:40:11+08:00 | 2c2b0ae | Balance result and recommendation font sizes
+2026-12-16T09:40:14+08:00 | 41579ea | Balance result and recommendation font sizes
+2026-12-16T09:40:20+08:00 | b796c92 | Merge pull request #99 from squarfie/fix/result-recommendation-font-balance
+2026-12-16T09:41:43+08:00 | e65bd9b | Reverse font balance to test PDF automatic shrinking
+2026-12-16T09:43:07+08:00 | aaaa6a1 | Complete reversed report font sizing
+2026-12-16T09:43:10+08:00 | 386d5d7 | Complete reversed report font sizing
+2026-12-16T09:43:13+08:00 | 6a4da71 | Complete reversed report font sizing
+2026-12-16T09:43:19+08:00 | 2c656ec | Merge pull request #100 from squarfie/fix/reverse-result-font-sizing
+2026-12-16T09:45:28+08:00 | 96c8ef0 | Use inline result glyphs and sufficient cell height
+2026-12-16T09:45:32+08:00 | 27510ee | Use inline result glyphs and sufficient cell height
+2026-12-16T09:45:35+08:00 | 8c30a6c | Use inline result glyphs and sufficient cell height
+2026-12-16T09:45:38+08:00 | 61fd909 | Use inline result glyphs and sufficient cell height
+2026-12-16T09:45:47+08:00 | 8608844 | Merge pull request #101 from squarfie/fix/report-result-cell-typography
+2026-12-16T09:46:56+08:00 | acbde26 | Restore pre-101 report layout
+2026-12-16T09:47:00+08:00 | ed88fd8 | Restore pre-101 report layout
+2026-12-16T09:47:04+08:00 | 15e311f | Restore pre-101 report layout
+2026-12-16T09:47:07+08:00 | 50bb083 | Restore pre-101 report layout
+2026-12-16T09:47:13+08:00 | c9f8cad | Merge pull request #102 from squarfie/fix/restore-paired-report-layout
+2026-12-16T09:47:56+08:00 | 7c541d6 | Use identical result content wrappers for empty antibiotic cells
+2026-12-16T09:47:59+08:00 | 3365c30 | Use identical result content wrappers for empty antibiotic cells
+2026-12-16T09:48:02+08:00 | 24e607d | Use identical result content wrappers for empty antibiotic cells
+2026-12-16T09:53:06+08:00 | 7aaff13 | Merge pull request #103 from squarfie/fix/uniform-result-row-content
+2026-12-17T07:32:26+08:00 | 9786d05 | Restore PR #77 print layout baseline: apps/home/recommendation_tables.py
+2026-12-17T07:32:30+08:00 | c63b769 | Restore PR #77 print layout baseline: apps/home/views.py
+2026-12-17T07:32:32+08:00 | 552a43d | Restore PR #77 print layout baseline: apps/home_final/views.py
+2026-12-17T07:32:35+08:00 | ced8b09 | Restore PR #77 print layout baseline: apps/templates/home/Lab_result_panel.html
+2026-12-17T07:32:37+08:00 | 5e2ce9a | Restore PR #77 print layout baseline: apps/templates/home/Lab_result_panel_gram_pos.html
+2026-12-17T07:32:40+08:00 | e937492 | Restore PR #77 print layout baseline: apps/templates/home_final/Lab_result_panel_final.html
+2026-12-17T07:32:47+08:00 | fabe4f8 | Merge pull request #104 from squarfie/fix/restore-recommendation-table-baseline
+2026-12-17T07:34:29+08:00 | 1ee7c53 | Restore paired report baseline from PR #81
+2026-12-17T07:34:32+08:00 | cb69b08 | Restore paired report baseline from PR #81
+2026-12-17T07:34:35+08:00 | fa66a31 | Restore paired report baseline from PR #81
+2026-12-17T07:34:38+08:00 | e81d05e | Restore paired report baseline from PR #81
+2026-12-17T07:34:46+08:00 | f1e1555 | Merge pull request #105 from squarfie/fix/restore-paired-spacing-pr81
+2026-12-17T07:37:07+08:00 | a0545f0 | Reduce paired PDF grid vertical spacing
+2026-12-17T07:37:11+08:00 | e1808a6 | Reduce paired PDF grid vertical spacing
+2026-12-17T07:37:13+08:00 | 429ec32 | Reduce paired PDF grid vertical spacing
+2026-12-17T07:37:21+08:00 | 1dab0af | Merge pull request #106 from squarfie/fix/paired-print-row-height
+2026-12-17T07:38:06+08:00 | 2bb8161 | Replace conflicting print CSS with organized baseline
+2026-12-17T07:38:09+08:00 | 467596e | Replace conflicting print CSS with organized baseline
+2026-12-17T07:38:11+08:00 | 2a1219c | Replace conflicting print CSS with organized baseline
+2026-12-17T07:38:19+08:00 | 2a2343b | Merge pull request #107 from squarfie/fix/rebuild-print-css
+2026-12-17T07:44:06+08:00 | b1e77bb | Add spacing before pre-identification data
+2026-12-17T07:44:09+08:00 | 5ef9716 | Add spacing before pre-identification data
+2026-12-17T07:44:12+08:00 | 26797c5 | Add spacing before pre-identification data
+2026-12-17T07:44:19+08:00 | fdacf68 | Merge pull request #108 from squarfie/fix/pre-identification-gap
+2026-12-17T07:47:11+08:00 | 3ff3b6c | Add antibiotic header top padding and reduce organism font
+2026-12-17T07:47:14+08:00 | 11f7786 | Add antibiotic header top padding and reduce organism font
+2026-12-17T07:47:17+08:00 | 42ef603 | Add antibiotic header top padding and reduce organism font
+2026-12-17T07:47:26+08:00 | 8cb777f | Merge pull request #109 from squarfie/fix/header-padding-organism-font
+2026-12-17T07:48:01+08:00 | 05e3965 | Add subtle padding to antibiotic result cells
+2026-12-17T07:48:04+08:00 | 3fdc2dc | Add subtle padding to antibiotic result cells
+2026-12-17T07:48:07+08:00 | 64c5f1b | Add subtle padding to antibiotic result cells
+2026-12-17T07:48:14+08:00 | f4e1269 | Merge pull request #110 from squarfie/fix/subtle-antibiotic-cell-padding
+2026-12-17T07:51:12+08:00 | 90386f8 | Give result and interpretation cells slight top clearance
+2026-12-17T07:51:16+08:00 | b45b644 | Give result and interpretation cells slight top clearance
+2026-12-17T07:51:18+08:00 | 50a9fd1 | Give result and interpretation cells slight top clearance
+2026-12-17T07:51:25+08:00 | adba333 | Merge pull request #111 from squarfie/fix/result-top-padding
+2026-12-17T07:52:47+08:00 | 15f9ae0 | Reduce recommendation table font and vertical spacing
+2026-12-17T07:52:54+08:00 | a0bd17d | Merge pull request #112 from squarfie/fix/smaller-recommendation-tables
+2026-12-17T07:55:04+08:00 | 049b3c7 | Increase antibiotic label font and header clearance
+2026-12-17T07:55:08+08:00 | 91a8190 | Increase antibiotic label font and header clearance
+2026-12-17T07:55:11+08:00 | ee7dcc9 | Increase antibiotic label font and header clearance
+2026-12-17T07:55:18+08:00 | 2f69233 | Merge pull request #113 from squarfie/fix/larger-antibiotic-labels
+2026-12-17T07:58:15+08:00 | a212387 | Center report title and restore hospital name fallback
+2026-12-17T07:58:18+08:00 | 204f52b | Center report title and restore hospital name fallback
+2026-12-17T07:58:21+08:00 | 38fbde1 | Center report title and restore hospital name fallback
+2026-12-17T07:58:32+08:00 | 747acc0 | Merge pull request #114 from squarfie/fix/center-report-hospital-title
+2026-12-17T08:01:57+08:00 | 9fcd6f0 | Enlarge report heading and use roomier grid on empty recommendation pages
+2026-12-17T08:02:01+08:00 | 3ea6704 | Enlarge report heading and use roomier grid on empty recommendation pages
+2026-12-17T08:02:04+08:00 | 893c6ed | Enlarge report heading and use roomier grid on empty recommendation pages
+2026-12-17T08:02:07+08:00 | 709df62 | Enlarge report heading and use roomier grid on empty recommendation pages
+2026-12-17T08:02:11+08:00 | 60d953f | Enlarge report heading and use roomier grid on empty recommendation pages
+2026-12-17T08:02:21+08:00 | ba347b1 | Merge pull request #115 from squarfie/fix/roomier-empty-recommendation-pages
+2026-12-17T08:04:13+08:00 | 912e7a2 | Apply compact layout to paired recommendation-heavy pages
+2026-12-17T08:04:17+08:00 | 70eeffb | Apply compact layout to paired recommendation-heavy pages
+2026-12-17T08:04:20+08:00 | fb4e47d | Apply compact layout to paired recommendation-heavy pages
+2026-12-17T08:04:23+08:00 | c7dc6b5 | Apply compact layout to paired recommendation-heavy pages
+2026-12-17T08:04:31+08:00 | eb1b359 | Merge pull request #116 from squarfie/fix/paired-recommendation-compact-rule
+2026-12-17T08:29:40+08:00 | 03f5567 | Reduce font only for long antibiotic measurements
+2026-12-17T08:29:43+08:00 | 01351bf | Reduce font only for long antibiotic measurements
+2026-12-17T08:29:45+08:00 | d9d2cb4 | Reduce font only for long antibiotic measurements
+2026-12-17T08:29:53+08:00 | 86442c3 | Merge pull request #117 from squarfie/fix/fit-antibiotic-values
+2026-12-17T08:59:47+08:00 | d15bb53 | Default to normal report layout and revise compact threshold
+2026-12-17T08:59:50+08:00 | d4b3e75 | Default to normal report layout and revise compact threshold
+2026-12-17T08:59:53+08:00 | f89bc02 | Default to normal report layout and revise compact threshold
+2026-12-17T09:00:01+08:00 | ad3a277 | Merge pull request #118 from squarfie/fix/normal-report-default-recommendation-threshold
+2026-12-17T09:05:28+08:00 | c1ff0f6 | Use compact layout whenever a recommendation table is present
+2026-12-17T09:05:35+08:00 | 9160640 | Merge pull request #119 from squarfie/fix/compact-any-recommendation-table
+2026-12-17T09:09:27+08:00 | d9afaae | Add shared RIS validation
+2026-12-17T09:09:31+08:00 | 1af83b3 | Validate RIS before saving encoding
+2026-12-17T09:09:34+08:00 | e5ccf8a | Validate RIS before saving encoding
+2026-12-17T09:09:37+08:00 | 5c15d58 | Validate RIS before saving encoding
+2026-12-17T09:09:39+08:00 | 539d06c | Validate RIS before saving encoding
+2026-12-17T09:09:42+08:00 | 47f6be2 | Validate RIS before saving encoding
+2026-12-17T09:09:49+08:00 | df82dcb | Test valid and invalid RIS submissions
+2026-12-17T09:09:54+08:00 | d515e8f | Merge pull request #120 from squarfie/fix/ris-encoding-validation-v2
+2026-12-17T09:18:29+08:00 | a2ea296 | Use three recommendation rows per isolate for normal PDF layout
+2026-12-17T09:18:31+08:00 | ca887b0 | Test per-isolate recommendation row thresholds
+2026-12-17T09:19:26+08:00 | 2ee232f | Merge pull request #121 from squarfie/fix/recommendation-row-compact-threshold
+2026-12-17T09:21:27+08:00 | 258c82c | Warn immediately on invalid RIS input
+2026-12-17T09:21:31+08:00 | 7fcb519 | Warn immediately on invalid RIS input
+2026-12-17T09:21:34+08:00 | 14fe501 | Warn immediately on invalid RIS input
+2026-12-17T09:21:39+08:00 | dd8c83e | Merge pull request #122 from squarfie/fix/immediate-ris-feedback
+2026-12-17T09:23:35+08:00 | 4d163f3 | Center RIS warning in application modal
+2026-12-17T09:23:37+08:00 | 518743a | Center RIS warning in application modal
+2026-12-17T09:23:40+08:00 | 721fc8d | Center RIS warning in application modal
+2026-12-17T09:23:46+08:00 | 7a1506b | Merge pull request #123 from squarfie/fix/center-ris-notification
+2026-12-17T09:25:10+08:00 | 76c1e57 | Validate numeric AST test results immediately and on POST
+2026-12-17T09:25:13+08:00 | df99abc | Validate numeric AST test results immediately and on POST
+2026-12-17T09:25:16+08:00 | 642bbc3 | Validate numeric AST test results immediately and on POST
+2026-12-17T09:25:18+08:00 | b0bdeff | Validate numeric AST test results immediately and on POST
+2026-12-17T09:25:20+08:00 | a70168b | Validate numeric AST test results immediately and on POST
+2026-12-17T09:25:25+08:00 | cd412bb | Merge pull request #124 from squarfie/fix/numeric-ast-validation
+2026-12-17T09:37:18+08:00 | 07279cb | Estimate recommendation wrapping using PDF font metrics
+2026-12-17T09:37:21+08:00 | eb3b280 | Estimate recommendation wrapping using PDF font metrics
+2026-12-17T09:37:27+08:00 | ef1f487 | Merge pull request #125 from squarfie/fix/pdf-width-aware-recommendation-rows
+2026-12-17T10:02:56+08:00 | 3062c9e | Use combined six recommendation rows per PDF page
+2026-12-17T10:02:59+08:00 | 44ea963 | Use combined six recommendation rows per PDF page
+2026-12-17T10:03:05+08:00 | 743f629 | Merge pull request #126 from squarfie/fix/combined-six-recommendation-rows
+2026-12-17T10:05:41+08:00 | 3240982 | Validate MIC comparison operands including inclusive operators
+2026-12-17T10:05:43+08:00 | a2d6790 | Validate MIC comparison operands including inclusive operators
+2026-12-17T10:05:45+08:00 | c5b99c2 | Validate MIC comparison operands including inclusive operators
+2026-12-17T10:05:47+08:00 | 81aa398 | Validate MIC comparison operands including inclusive operators
+2026-12-17T10:05:50+08:00 | e58b064 | Validate MIC comparison operands including inclusive operators
+2026-12-17T10:05:56+08:00 | 639ebc7 | Merge pull request #127 from squarfie/fix/validate-mic-comparison-operands
+2026-12-17T10:06:28+08:00 | 66b290b | Disallow standalone equals MIC operand
+2026-12-17T10:06:30+08:00 | 62b431d | Disallow standalone equals MIC operand
+2026-12-17T10:06:33+08:00 | 0371d00 | Disallow standalone equals MIC operand
+2026-12-17T10:06:36+08:00 | c75f94f | Disallow standalone equals MIC operand
+2026-12-17T10:06:39+08:00 | 1da25a5 | Disallow standalone equals MIC operand
+2026-12-17T10:06:44+08:00 | 7f35f50 | Merge pull request #128 from squarfie/fix/mic-no-equals-alone
+2026-12-17T13:21:43+08:00 | 1aec510 | Reduce normal PDF recommendation allowance to four combined rows
+2026-12-17T13:21:45+08:00 | 695dd1b | Reduce normal PDF recommendation allowance to four combined rows
+2026-12-17T13:21:51+08:00 | 0c4a889 | Merge pull request #129 from squarfie/fix/combined-four-recommendation-rows
+2026-12-17T13:22:22+08:00 | db71763 | Allow five combined recommendation rows in normal layout
+2026-12-17T13:22:25+08:00 | 21850aa | Allow five combined recommendation rows in normal layout
+2026-12-17T13:22:30+08:00 | 10192eb | Merge pull request #130 from squarfie/fix/combined-five-recommendation-rows
+2026-12-18T07:16:30+08:00 | 7739c8f | improve visibility of history and tracking page
+2026-12-18T11:23:42+08:00 | f7af8df | laid out the referral criteria tab
+2026-12-18T13:41:12+08:00 | 450d0cd | more improvements
+2026-12-18T14:47:13+08:00 | e954f28 | added criteria to referral and confirmatory tagging
+2026-12-18T15:22:54+08:00 | 898df0e | improved settings for referral criteria
+2026-12-18T15:26:05+08:00 | 7a2d397 | Simplify referral match type management
+2026-12-21T07:19:00+08:00 | 841a4a7 |  added search functions in referrable criteria tab
+2026-12-21T07:30:37+08:00 | b86bb95 | Add referral monitoring summary, independent stage classification and inventory exports
+2026-12-21T07:31:04+08:00 | f8a9c15 | Require Main Lab identification for confirmed organism filters
+2026-12-21T07:41:00+08:00 | 0a251fa | Render referral criteria checkbox matrix with bulk save and configuration diagnostics
+2026-12-21T07:50:40+08:00 | e65d291 | Merge pull request #131 from squarfie/feature/referral-monitoring-summary
+2026-12-21T08:17:22+08:00 | 8a3b45c | improve layout of summary pages
+2026-12-21T08:24:03+08:00 | 4b8a523 | Consolidate report format links into Export dropdown
+2026-12-21T08:24:06+08:00 | 780dc7d | Consolidate report format links into Export dropdown
+2026-12-21T08:24:09+08:00 | fb55b73 | Consolidate report format links into Export dropdown
+2026-12-21T08:24:11+08:00 | 90c460b | Consolidate report format links into Export dropdown
+2026-12-21T08:26:03+08:00 | 1f23b55 | Remove Word format from shared tabular exports
+2026-12-21T08:27:14+08:00 | 8f921f3 | Fix laboratory export imports after removing Word support
+2026-12-21T08:30:40+08:00 | bf9eb15 | Merge pull request #132 from squarfie/feature/unified-export-dropdown
+2026-12-21T08:32:40+08:00 | ecf7c6e | Use native accessible export menu without Bootstrap JavaScript dependency
+2026-12-21T08:32:43+08:00 | 213e30a | Use native accessible export menu without Bootstrap JavaScript dependency
+2026-12-21T08:32:45+08:00 | 69e7d77 | Use native accessible export menu without Bootstrap JavaScript dependency
+2026-12-21T08:32:48+08:00 | 6ea9258 | Use native accessible export menu without Bootstrap JavaScript dependency
+2026-12-21T08:35:08+08:00 | af107a0 | Overlay export menu above content without shifting tables
+2026-12-21T08:35:11+08:00 | b4e00dd | Overlay export menu above content without shifting tables
+2026-12-21T08:35:13+08:00 | 733a99c | Overlay export menu above content without shifting tables
+2026-12-21T08:35:16+08:00 | 535d429 | Overlay export menu above content without shifting tables
+2026-12-21T08:40:30+08:00 | c6d9891 | Merge pull request #133 from squarfie/fix/export-menu-selection
+2026-12-21T08:42:04+08:00 | d3ed776 | Dismiss export menus on outside click, selection or Escape
+2026-12-21T08:42:40+08:00 | 038e0a8 | Merge pull request #134 from squarfie/fix/export-menu-dismiss
+2026-12-21T08:47:08+08:00 | e3a5875 | Add referral monitoring Summary to laboratory sidebar
+2026-12-21T08:47:44+08:00 | 14dc153 | Remove redundant Summary button from Bench A dashboard
+2026-12-21T08:48:15+08:00 | acfc56f | Merge pull request #135 from squarfie/feature/laboratory-summary-menu
+2026-12-21T09:21:04+08:00 | c2f1ccb | added new model for n439
+2026-12-21T09:24:44+08:00 | 38a9bf4 | Expose N439 designation in antibiotic settings
+2026-12-21T09:24:46+08:00 | 6f59040 | Expose N439 designation in antibiotic settings
+2026-12-21T09:24:49+08:00 | 7374353 | Expose N439 designation in antibiotic settings
+2026-12-21T09:24:52+08:00 | 26127a3 | Expose N439 designation in antibiotic settings
+2026-12-21T09:24:54+08:00 | 95fb9a7 | Add migration for N439 antibiotic master setting
+2026-12-21T09:26:36+08:00 | 7af5a28 | Align all seven antibiotic flags in one row
+2026-12-21T09:26:38+08:00 | 169b085 | Align all seven antibiotic flags in one row
+2026-12-21T09:30:15+08:00 | cbc9adb | Use information icons for antibiotic setting help and add N439 tooltip
+2026-12-21T09:30:17+08:00 | e6c3918 | Use information icons for antibiotic setting help and add N439 tooltip
+2026-12-21T09:32:42+08:00 | 50c14fa | Refine antibiotic help icons to outlined information circles
+2026-12-21T09:32:45+08:00 | d0da15a | Refine antibiotic help icons to outlined information circles
+2026-12-21T09:35:48+08:00 | d4ede29 | Clarify N439 setting tooltip
+2026-12-21T09:35:51+08:00 | d7f89fd | Clarify N439 setting tooltip
+2026-12-21T09:36:16+08:00 | 4f6b065 | Merge pull request #136 from squarfie/feature/n439-antibiotic-settings
+2026-12-21T12:40:13+08:00 | 33abd8d | Count flagged missing N439 antibiotics from Final Data
+2026-12-21T12:40:14+08:00 | 7332a08 | Add FOR N439 row to referral monitoring and exports
+2026-12-21T12:40:16+08:00 | 81087c2 | Explain automatic N439 summary counting
+2026-12-21T12:40:17+08:00 | 65386e3 | Cover N439 counts, filters, retests and exports
+2026-12-21T13:14:18+08:00 | 4a8c486 | Add independent manual N439 isolate selection and summary counts
+2026-12-21T13:22:26+08:00 | ee3ce11 | Separate N439 tagged isolates, site-tested AST and ARSRL-not-tested AST
+2026-12-21T13:28:00+08:00 | 2de5373 | Show saved and current referral criteria multiselect choices
+2026-12-21T13:47:37+08:00 | 3cf66c6 | Merge pull request #137 from squarfie/feature/n439-referral-summary
+2026-12-21T13:53:00+08:00 | 86d890a | Omit N439 AST counts from referral summary while preserving calculations
+2026-12-21T13:54:26+08:00 | efa6f6e | Merge pull request #138 from squarfie/feature/hide-n439-ast-summary
+2026-12-21T15:00:22+08:00 | fc9d8c3 | Redesign referral summary with compact totals and week drilldowns
+2026-12-21T15:00:58+08:00 | ae5275c | Merge pull request #139 from squarfie/feature/referral-summary-layout
+2026-12-21T15:17:19+08:00 | 29ce4ae | Group isolate classification into dynamic category cards
+2026-12-21T15:17:47+08:00 | b6e03c4 | Merge pull request #140 from squarfie/feature/referral-classification-cards
+2026-12-21T15:28:39+08:00 | d7e9203 | Make classification cards an exclusive accordion with sticky controls
+2026-12-21T15:30:28+08:00 | 4b2010c | Merge pull request #141 from squarfie/feature/referral-classification-accordion
+2026-12-21T15:35:23+08:00 | 6cde865 | Restore organism-specific warning when no classification criteria match
+2026-12-21T15:37:25+08:00 | c6657c2 | Merge pull request #142 from squarfie/fix/referral-classification-warning
+
+2026-12-22 | REQUEST: Assess whether the WHONET Resources folder can replace current antibiotic, organism and breakpoint reference implementation.
+ACTION: Read-only inspection of supplied TSV files and existing Django model/lookup structure. Antibiotics: 565 rows / 401 base codes; Organisms: 2,978 rows / 2,380 unique codes with historical synonyms; Breakpoints: 51,001 rows spanning multiple guidelines, years, hosts and breakpoint types; 1,002 semantic row differences between Breakpoints.txt and Breakpoints_WHONET.txt after excluding dates.
+DECISION: Prefer staged synchronization of WHONET resources into existing database-backed references; preserve local flags, linked IDs and historical interpretations. Implement preview/validation and approval before activation. No reference records or application code changed during assessment.
+2026-12-22 | EXPORT PREFERENCE: User confirmed keeping Word export removed; retain PDF, Excel, CSV and TSV where supported.
+
+2026-12-22 | REQUEST: Implement folder-based WHONET synchronization, test, list files and update activity log; user subsequently authorized synchronization.
+FILES: apps/home/whonet_resources.py; apps/home/whonet_settings.py; apps/home/management/commands/sync_whonet_resources.py; apps/home/urls.py; apps/templates/home/Settings.html; apps/templates/settings/whonet_resources.html; PROJECT_ACTIVITY_LOG.txt.
+ACTION: Added Settings preview and synchronization from Resources/Organisms.txt, Antibiotics.txt and Breakpoints.txt, plus management command. Existing catalog entries, flags and breakpoints preserved. New antibiotics hidden until enabled.
+VERIFY: Django system check passed. Isolated SQLite preview, apply and repeat passed with 2373 organisms, 212 antibiotic tests and 10252 breakpoint rows. PostgreSQL preview, apply and repeat preview succeeded after database connection approval. Added 15 organisms, 3 antibiotic tests and 11799 breakpoints. Repeat preview showed zero new rows.
+REMAINING: 856 existing breakpoint differences retained for review; 7 ambiguous organism codes, 35 ambiguous antibiotic tests, 53 incompatible antibiotic breakpoint keys, 10 ambiguous breakpoint keys, 2177 conditional/unsupported organism scope rows, 5964 unsupported threshold rows and 29853 other breakpoint scope rows were excluded. Ubuntu deployment and full application regression testing have not been performed.
+
+2026-12-22 | REQUEST: Improve WHONET Resources settings page layout.
+ACTION: Added navy/teal reference cards, retained/new counts, compact source directory, aligned refresh/synchronize actions, responsive layout and review table with highlighted existing differences.
+FILES: apps/home/whonet_settings.py; apps/templates/settings/whonet_resources.html; PROJECT_ACTIVITY_LOG.txt.
+VERIFY: Django system check and template compilation passed.
+
+2026-12-22 | REQUEST: Add configurable common-organism and organism-group antibiotic panels for standardized Raw and Final printing.
+ACTION: Added Antibiotic Panels settings, search of existing organism/group and WHONET test catalog, ordered multi-selection, Raw/Final availability and activation, scope-specific matching and existing breakpoint-panel fallback. Reports retain encoded antibiotics outside custom panels and preserve existing catalog print visibility. Disk/MIC tests share base antibiotic columns. No clinical panel contents were preselected.
+FILES: apps/home/models.py; apps/home/migrations/0055_antibiotic_print_panels.py; apps/home/print_panels.py; apps/home/print_panel_settings.py; apps/home/urls.py; apps/home/views.py; apps/home_final/views.py; apps/templates/home/Settings.html; apps/templates/settings/antibiotic_print_panels.html; apps/home/test_print_panels.py; apps/home/test_ris_only.py; PROJECT_ACTIVITY_LOG.txt.
+VERIFY: Django check passed; 6 focused tests passed in isolated SQLite, covering settings GET/POST, order, scope precedence, stage availability, fallback and Raw/Final report contexts with encoded RIS-only results. PostgreSQL migration 0055 confirmed applied. Full suite and visual PDF/browser verification not performed.
+
+2026-12-22 | REQUEST: Create antibiotic printing panels from CLSI_ORG_ATC_for_annual_TIERS_ONLY.xlsx, using M100 Ed35 as supporting reference, and ensure settings support workbook grouping.
+ACTION: Created editable ARSP_Group scope and taxonomy mapping for 17 workbook panels. Source group_all and groupings matched except PMA: group_all and pma sheet both include cefiderocol, so it was retained. Workbook codes preserved in original order; duplicate cefazolin and dash placeholders removed. The NFR fallback excludes Burkholderia cepacia complex; exact PAE/PMA and Acinetobacter handled separately. Salmonella/Shigella separate from EBC. Both Raw and Final enabled. Existing manual panel settings retained.
+FILES: Resources/arsp_print_panels_2025.json; apps/home/arsp_panel_groups.py; apps/home/models.py; apps/home/migrations/0056_arsp_workbook_panel_group.py; apps/home/print_panels.py; apps/home/print_panel_settings.py; apps/home/management/commands/seed_arsp_print_panels.py; apps/templates/settings/antibiotic_print_panels.html; apps/home/test_print_panels.py; PROJECT_ACTIVITY_LOG.txt.
+VERIFY: 7 focused tests passed; PostgreSQL migration applied; 17 workbook panels created and repeat preview confirmed 0 new / 17 retained. All workbook base antibiotic columns have a catalog match. FDC_ND and MTR_ND unavailable as exact test codes; retained in definitions; MTR currently hidden by existing Site and ARSRL print flags. Tier reporting and specimen-specific conditions are not implemented by this print-panel import. Ubuntu deployment and visual PDF verification pending.
+
+2026-12-22 | REQUEST: WHONET-like antibiotic panel assignment matrix with organism/group selection and search, complete within remaining usage.
+ACTION: Added primary settings menu link to a web matrix using existing navy/teal theme. Antibiotic test rows, selectable/searchable panel columns, DISK/MIC and assigned-only filters, sticky row/column headers, checkbox assignments, save/reset and unsaved tracking; linked existing group/organism creation and panel sequence editor. Atomic delta updates preserve existing order and unavailable codes, append newly assigned tests in catalog order.
+FILES: apps/home/print_panel_settings.py; apps/home/urls.py; apps/templates/home/Settings.html; apps/templates/settings/antibiotic_print_panels.html; apps/templates/settings/antibiotic_panel_matrix.html; apps/home/test_print_panels.py; PROJECT_ACTIVITY_LOG.txt.
+VERIFY: 8 focused Django tests passed, including matrix GET/POST, multi-panel update, preserved order/unavailable codes and atomic rollback. No database migration needed. Visual browser interaction remains unverified.
+
+2026-12-22 | REQUEST: Name the new behavior REFERRED DB Version 2 and update README.
+ACTION: Updated README.md with Version 2 WHONET resource sync, antibiotic panel matrix, ARSP grouping defaults, printing versus encoding behavior, reference limitations, routes and Ubuntu upgrade commands.
+FILES: README.md; PROJECT_ACTIVITY_LOG.txt.

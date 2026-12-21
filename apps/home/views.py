@@ -1,3 +1,4 @@
+from apps.home.print_panels import PrintPanels
 # -*- encoding: utf-8 -*-
 
 from io import TextIOWrapper
@@ -5339,6 +5340,7 @@ def _blank_no_organism_report_fields(isolate):
 # Generate single PDF report
 @login_required(login_url="login")
 def generate_pdf_panel_old(request, id):
+    print_panels = PrintPanels(final=False)
 
     isolate = get_object_or_404(Referred_Data, pk=id)
 
@@ -5408,11 +5410,14 @@ def generate_pdf_panel_old(request, id):
         )
     )
 
-    aligned_abx_codes = _aligned_pdf_abx_codes(
+    aligned_abx_codes = print_panels.align(
+        site_org, ars_org,
         site_abx_codes,
         ars_abx_codes,
+        encoded_print_abx,
         site_print_order,
         ars_print_order,
+        _aligned_pdf_abx_codes,
     )
     site_abx_codes = aligned_abx_codes
     ars_abx_codes = aligned_abx_codes
@@ -5496,6 +5501,7 @@ def generate_pdf_panel_old(request, id):
 
 @login_required(login_url="login")
 def generate_pdf(request, id):
+    print_panels = PrintPanels(final=False)
 
     isolate = get_object_or_404(Referred_Data, pk=id)
     _blank_no_organism_report_fields(isolate)
@@ -5560,11 +5566,14 @@ def generate_pdf(request, id):
         site_abx_codes = []
     if _is_no_organism(isolate.ars_OrgCode):
         ars_abx_codes = []
-    aligned_abx_codes = _aligned_pdf_abx_codes(
+    aligned_abx_codes = print_panels.align(
+        site_org, ars_org,
         site_abx_codes,
         ars_abx_codes,
+        encoded_print_abx,
         site_print_order,
         ars_print_order,
+        _aligned_pdf_abx_codes,
     )
     site_abx_codes = aligned_abx_codes
     ars_abx_codes = aligned_abx_codes
@@ -5964,6 +5973,7 @@ def generate_pdf(request, id):
 
 @transaction.atomic
 def generate_batch_pdf_panel_old(request, id):
+    print_panels = PrintPanels(final=False)
 
     # fetch batch isolates
     batch = get_object_or_404(Batch_Table, pk=id)
@@ -6114,11 +6124,14 @@ def generate_batch_pdf_panel_old(request, id):
                 site_abx_codes = []
             if _is_no_organism(isolate.ars_OrgCode):
                 ars_abx_codes = []
-            aligned_abx_codes = _aligned_pdf_abx_codes(
+            aligned_abx_codes = print_panels.align(
+                site_org, ars_org,
                 site_abx_codes,
                 ars_abx_codes,
+                encoded_print_abx,
                 site_print_order,
                 ars_print_order,
+                _aligned_pdf_abx_codes,
             )
             site_abx_codes = aligned_abx_codes
             ars_abx_codes = aligned_abx_codes
@@ -6209,6 +6222,7 @@ def generate_batch_pdf_panel_old(request, id):
 
 @transaction.atomic
 def generate_batch_pdf_panel_gram_pos(request, id):
+    print_panels = PrintPanels(final=False)
 
     # fetch batch isolates
     batch = get_object_or_404(Batch_Table, pk=id)
@@ -6335,11 +6349,14 @@ def generate_batch_pdf_panel_gram_pos(request, id):
                 site_abx_codes = []
             if _is_no_organism(isolate.ars_OrgCode):
                 ars_abx_codes = []
-            aligned_abx_codes = _aligned_pdf_abx_codes(
+            aligned_abx_codes = print_panels.align(
+                site_org, ars_org,
                 site_abx_codes,
                 ars_abx_codes,
+                encoded_print_abx,
                 site_print_order,
                 ars_print_order,
+                _aligned_pdf_abx_codes,
             )
             site_abx_codes = aligned_abx_codes
             ars_abx_codes = aligned_abx_codes

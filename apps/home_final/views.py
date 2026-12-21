@@ -1,3 +1,4 @@
+from apps.home.print_panels import PrintPanels
 # ================================
 # Standard Library
 # ================================
@@ -2068,6 +2069,7 @@ def _blank_no_organism_report_fields(isolate):
 
 @transaction.atomic
 def generate_final_batch_pdf_panel_old(request, id):
+    print_panels = PrintPanels(final=True)
 
     # fetch batch isolates
     batch = get_object_or_404(Batch_Table, pk=id)
@@ -2205,11 +2207,14 @@ def generate_final_batch_pdf_panel_old(request, id):
                 site_abx_codes = []
             if _is_no_organism(isolate.f_ars_OrgCode):
                 ars_abx_codes = []
-            aligned_abx_codes = _aligned_pdf_abx_codes(
+            aligned_abx_codes = print_panels.align(
+                site_org, ars_org,
                 site_abx_codes,
                 ars_abx_codes,
+                encoded_print_abx,
                 site_print_order,
                 ars_print_order,
+                _aligned_pdf_abx_codes,
             )
             site_abx_codes = aligned_abx_codes
             ars_abx_codes = aligned_abx_codes

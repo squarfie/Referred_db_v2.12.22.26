@@ -5,6 +5,8 @@ Copyright (c) 2019 - present AppSeed.us
 
 from django.urls import path, re_path, include
 from apps.home import views
+from apps.home.print_panel_settings import print_panel_settings, print_panel_matrix
+from apps.home.whonet_settings import whonet_settings
 from apps.home.permissions import ROLE_ADMIN, ROLE_CHECKER, role_required
 from apps.laboratory.inventory_settings import inventory_column_settings, inventory_column_delete
 
@@ -19,6 +21,10 @@ urlpatterns = [
     path('upload/', include('apps.wgs_app.urls')),
     path('final/', include('apps.home_final.urls')),
     path("settings/", views.settings_page, name="settings_page"),
+    path("settings/antibiotic-panels/", print_panel_settings, name="print_panel_settings"),
+    path("settings/antibiotic-panels/matrix/", print_panel_matrix, name="print_panel_matrix"),
+    path("settings/antibiotic-panels/<int:pk>/", print_panel_settings, name="print_panel_edit"),
+    path("settings/whonet-resources/", whonet_settings, name="whonet_settings"),
     path("settings/referral-criteria/delete/<str:kind>/<int:pk>/", views.delete_referral_setting, name="delete_referral_setting"),
     path("settings/organism-inventory-columns/", inventory_column_settings, name="inventory_column_settings"),
     path("settings/organism-inventory-columns/<int:column_id>/", inventory_column_settings, name="inventory_column_edit"),

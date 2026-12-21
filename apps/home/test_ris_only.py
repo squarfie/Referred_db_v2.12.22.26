@@ -7,7 +7,7 @@ from django.test import RequestFactory, TestCase
 from django.template.loader import get_template, render_to_string
 
 from apps.home import views as raw_views
-from apps.home.models import AntibioticEntry, Antibiotic_List, Batch_Table, Referred_Data
+from apps.home.models import AntibioticEntry, Antibiotic_List, AntibioticPrintPanel, Batch_Table, Referred_Data
 from apps.home_final import views as final_views
 from apps.home_final.models import Final_AntibioticEntry, Final_Data
 
@@ -110,6 +110,8 @@ class RisOnlyTests(TestCase):
                 self.assertNotRegex(html, r"(?:Disk|MIC):\s*<strong>None")
 
     def test_printing_includes_ris_only_disk_and_mic(self):
+        AntibioticPrintPanel.objects.create(name='E. coli', scope='Whonet_Org_Code', organism_code='ECO',
+                                             test_codes=['AMC_ND20'])
         for model, fk, isolate in (
             (AntibioticEntry, "ab_idNum_referred", self.raw),
             (Final_AntibioticEntry, "ab_idNum_f_referred", self.final),
@@ -151,6 +153,8 @@ class RisOnlyTests(TestCase):
                 report = context["pages"][0][0] if "pages" in context else context
                 site = dict(item for row in report["grouped_rows"] for item in row)
                 retest = dict(item for row in report["grouped_ars_rows"] for item in row)
+                self.assertEqual(list(site)[:2], ['AMC', 'AMK'])
+                self.assertEqual(list(retest)[:2], ['AMC', 'AMK'])
                 self.assertIsNotNone(site["AMC"]["disk"])
                 self.assertIsNotNone(site["AMK"]["mic"])
                 self.assertIsNotNone(retest["AMC"]["disk"])

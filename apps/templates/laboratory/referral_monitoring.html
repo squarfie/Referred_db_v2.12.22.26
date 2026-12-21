@@ -92,7 +92,7 @@
   </div>
 </details>
         </div>
-        <p class="small text-muted">Counts are grouped by laboratory receipt year. FOR N439 counts manually tagged isolates once each. N439 AST counts use Final Data (referral year for older records without a receipt). Site Tested counts flagged antibiotics tested by the sentinel site; ARSRL Not Tested counts the subset without a matching ARSRL result. Classification totals count distinct isolates; quotas apply per site.</p>
+        <p class="small text-muted">Counts are grouped by laboratory receipt year. FOR N439 counts manually tagged isolates once each. Classification totals count distinct isolates; quotas apply per site.</p>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Summary by sentinel site">
           <table class="table table-bordered ref-summary mb-0">
             <thead><tr><th class="sticky-label" rowspan="2">Organism / Criterion</th><th rowspan="2">Total</th>{% for label, codes in groups %}<th colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th>{{ code }}</th>{% endfor %}</tr></thead>

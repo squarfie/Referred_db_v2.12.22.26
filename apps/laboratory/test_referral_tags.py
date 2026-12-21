@@ -1,8 +1,11 @@
+from datetime import date
+
 from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.home.models import Organism_List, Referral_Criteria
+from apps.home.models import Antibiotic_List, Organism_List, Referral_Criteria, SiteData
+from apps.home_final.models import Final_AntibioticEntry, Final_Data
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReferralTag, ReceivingEvent
 from apps.receiving import tests as receiving_fixtures
 from .referral_tags import matching_criteria
@@ -180,3 +183,76 @@ class ReferralTagTests(TestCase):
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
         self.assertContains(response, "No referral criteria configured for KPN.")
         self.assertNotContains(response, 'class="matrix-checkbox"')
+
+    def test_n439_summary_counts_final_missing_antibiotics_and_exports(self):
+        Antibiotic_List.objects.create(Whonet_Abx="CIP_NM", Abx_code="CIP", For_N439=True)
+        Antibiotic_List.objects.create(Whonet_Abx="GEN_ND10", Abx_code="GEN", For_N439=True)
+        Antibiotic_List.objects.create(Whonet_Abx="AMP_NM", Abx_code="AMP", For_N439=True)
+        Antibiotic_List.objects.create(Whonet_Abx="MEM_NM", Abx_code="MEM", For_N439=False)
+        final = Final_Data.objects.create(
+            f_AccessionNo=self.isolate.accession_number, f_SiteCode="RI",
+            f_Referral_Date=date(2025, 12, 31),
+        )
+
+        def entry(isolate=final, **fields):
+            return Final_AntibioticEntry.objects.create(ab_idNum_f_referred=isolate, **fields)
+
+        # Two methods and duplicate rows for the same missing drug count once.
+        entry(ab_Abx_code=" cip_nd5 ", ab_Disk_value=0)
+        entry(ab_Abx_code="CIP_NM", ab_MIC_value=1)
+        # A separate row/other method is a valid ARSRL retest.
+        entry(ab_Abx_code="GEN_ND10", ab_Disk_value=15)
+        entry(ab_Retest_Abx_code="GEN_NM", ab_Retest_MIC_enRIS="S")
+        # RIS-only site result counts; a placeholder retest does not.
+        entry(ab_Abx_code="AMP_NM", ab_MIC_enRIS="R", ab_Retest_Abx_code="AMP_NM",
+              ab_Retest_MIC_enRIS="NT")
+        entry(ab_Abx_code="MEM_NM", ab_MIC_value=2)  # not flagged
+        # Retested drug must not satisfy a different antibiotic.
+        entry(ab_Retest_Abx_code="MEM_NM", ab_Retest_MICValue=2)
+
+        # Legacy final records have no Laboratory Receiving accession.
+        SiteData.objects.create(SiteCode="CRH", SiteName="Other Site")
+        other = Final_Data.objects.create(f_AccessionNo="LEGACY-N439-01", f_SiteCode="CRH",
+                                          f_Referral_Date=date(2026, 8, 1))
+        entry(other, ab_Abx_code="GEN_ND10", ab_Disk_value=10)
+        entry(other, ab_Abx_code="CIP_NM", ab_MIC_enRIS="NT")  # site not tested
+        older = Final_Data.objects.create(f_AccessionNo="LEGACY-N439-02", f_SiteCode="RI",
+                                          f_Referral_Date=date(2025, 8, 1))
+        entry(older, ab_Abx_code="CIP_NM", ab_MIC_value=1)
+
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+
+        def n439_row(**filters):
+            response = self.client.get(url, {"year": 2026, "tab": "summary", **filters})
+            self.assertEqual(response.status_code, 200)
+            rows = response.context["receiving_rows"]
+            self.assertEqual([row["label"] for row in rows][:4],
+                             ["Overall Received", "Overall Rejected", "Overall Accepted", "FOR N439"])
+            return rows[3], response.context["columns"]
+
+        row, columns = n439_row()
+        self.assertEqual(row["total"], 3)
+        self.assertEqual(row["counts"][columns.index("RI")], 2)
+        self.assertEqual(row["counts"][columns.index("CRH")], 1)
+        self.assertEqual(n439_row(site="RI")[0]["total"], 2)
+        self.assertEqual(n439_row(year=2025)[0]["total"], 1)
+        self.assertEqual(n439_row(stage="confirmatory")[0]["total"], 3)
+        export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
+        self.assertContains(export, "N439,,FOR N439,,2,2")
+        from io import BytesIO
+        from openpyxl import load_workbook
+        xlsx = self.client.get(url, {"year": 2026, "site": "RI", "export": "xlsx"})
+        self.assertEqual(xlsx.status_code, 200)
+        workbook = load_workbook(BytesIO(xlsx.content), read_only=True)
+        try:
+            self.assertIn(("N439", None, "FOR N439", None, 2, 2),
+                          list(workbook.active.values))
+        finally:
+            workbook.close()
+
+        # A newly encoded ARSRL result immediately removes that missing drug.
+        entry(ab_Retest_Abx_code="CIP_NM", ab_Retest_MICValue=0)
+        self.assertEqual(n439_row(site="RI")[0]["total"], 1)
+        Antibiotic_List.objects.filter(Abx_code="AMP").update(For_N439=False)
+        self.assertEqual(n439_row(site="RI")[0]["total"], 0)

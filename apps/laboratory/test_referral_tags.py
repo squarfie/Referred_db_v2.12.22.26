@@ -8,6 +8,7 @@ from apps.home.models import Antibiotic_List, Organism_List, Referral_Criteria, 
 from apps.home_final.models import Final_AntibioticEntry, Final_Data
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReferralTag, ReceivingEvent
 from apps.receiving import tests as receiving_fixtures
+from .n439 import counts_by_site
 from .referral_tags import matching_criteria
 
 
@@ -184,7 +185,7 @@ class ReferralTagTests(TestCase):
         self.assertContains(response, "No referral criteria configured for KPN.")
         self.assertNotContains(response, 'class="matrix-checkbox"')
 
-    def test_n439_summary_counts_final_missing_antibiotics_and_exports(self):
+    def test_n439_ast_calculations_retained_but_omitted_from_referral_summary(self):
         Antibiotic_List.objects.create(Whonet_Abx="CIP_NM", Abx_code="CIP", For_N439=True)
         Antibiotic_List.objects.create(Whonet_Abx="GEN_ND10", Abx_code="GEN", For_N439=True)
         Antibiotic_List.objects.create(Whonet_Abx="AMP_NM", Abx_code="AMP", For_N439=True)
@@ -225,31 +226,31 @@ class ReferralTagTests(TestCase):
         self.client.force_login(self.lab_user)
         url = reverse("laboratory_referral_monitoring")
 
-        def n439_rows(**filters):
-            response = self.client.get(url, {"year": 2026, "tab": "summary", **filters})
+        # The AST service stays available for a future report.
+        site_counts, missing_counts = counts_by_site(2026)
+        self.assertEqual(sum(site_counts.values()), 4)
+        self.assertEqual(sum(missing_counts.values()), 3)
+        self.assertEqual(site_counts["RI"], 3)
+        self.assertEqual(missing_counts["RI"], 2)
+        self.assertEqual(site_counts["CRH"], 1)
+        self.assertEqual(missing_counts["CRH"], 1)
+        self.assertEqual(counts_by_site(2026, "RI"), ({"RI": 3}, {"RI": 2}))
+        self.assertEqual(counts_by_site(2025), ({"RI": 1}, {"RI": 1}))
+
+        for stage in ("referral", "confirmatory"):
+            response = self.client.get(url, {"year": 2026, "tab": "summary", "stage": stage})
             self.assertEqual(response.status_code, 200)
             rows = response.context["receiving_rows"]
-            self.assertEqual([row["label"] for row in rows][:6],
+            self.assertEqual([row["label"] for row in rows],
                              ["Overall Received", "Overall Rejected", "Overall Accepted",
-                              "FOR N439 - Tagged Isolates", "N439 - Site Tested (AST)",
-                              "N439 - ARSRL Not Tested (AST)"])
+                              "FOR N439 - Tagged Isolates"])
             self.assertEqual(rows[3]["total"], 0)
-            return rows[4], rows[5], response.context["columns"]
-
-        site_row, missing_row, columns = n439_rows()
-        self.assertEqual(site_row["total"], 4)
-        self.assertEqual(missing_row["total"], 3)
-        self.assertEqual(site_row["counts"][columns.index("RI")], 3)
-        self.assertEqual(missing_row["counts"][columns.index("RI")], 2)
-        self.assertEqual(site_row["counts"][columns.index("CRH")], 1)
-        self.assertEqual(missing_row["counts"][columns.index("CRH")], 1)
-        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [3, 2])
-        self.assertEqual([row["total"] for row in n439_rows(year=2025)[:2]], [1, 1])
-        self.assertEqual([row["total"] for row in n439_rows(stage="confirmatory")[:2]], [4, 3])
+            self.assertNotContains(response, "N439 - Site Tested (AST)")
+            self.assertNotContains(response, "N439 - ARSRL Not Tested (AST)")
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
         self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,0,0")
-        self.assertContains(export, "N439,,N439 - Site Tested (AST),,3,3")
-        self.assertContains(export, "N439,,N439 - ARSRL Not Tested (AST),,2,2")
+        self.assertNotContains(export, "N439 - Site Tested (AST)")
+        self.assertNotContains(export, "N439 - ARSRL Not Tested (AST)")
         from io import BytesIO
         from openpyxl import load_workbook
         xlsx = self.client.get(url, {"year": 2026, "site": "RI", "export": "xlsx"})
@@ -258,16 +259,16 @@ class ReferralTagTests(TestCase):
         try:
             exported = list(workbook.active.values)
             self.assertIn(("N439", None, "FOR N439 - Tagged Isolates", None, 0, 0), exported)
-            self.assertIn(("N439", None, "N439 - Site Tested (AST)", None, 3, 3), exported)
-            self.assertIn(("N439", None, "N439 - ARSRL Not Tested (AST)", None, 2, 2), exported)
+            self.assertNotIn("N439 - Site Tested (AST)", [row[2] for row in exported])
+            self.assertNotIn("N439 - ARSRL Not Tested (AST)", [row[2] for row in exported])
         finally:
             workbook.close()
 
-        # New ARSRL results change the missing count, not the site-tested count.
+        # New ARSRL results still change the retained AST service's missing count.
         entry(ab_Retest_Abx_code="CIP_NM", ab_Retest_MICValue=0)
-        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [3, 1])
+        self.assertEqual(counts_by_site(2026, "RI"), ({"RI": 3}, {"RI": 1}))
         Antibiotic_List.objects.filter(Abx_code="AMP").update(For_N439=False)
-        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [2, 0])
+        self.assertEqual(counts_by_site(2026, "RI"), ({"RI": 2}, {"RI": 0}))
 
     def test_manual_n439_is_independent_of_organism_criteria_and_automatic_count(self):
         self.referral.delete()
@@ -292,8 +293,7 @@ class ReferralTagTests(TestCase):
         rows = summary.context["receiving_rows"]
         self.assertEqual(rows[3]["label"], "FOR N439 - Tagged Isolates")
         self.assertEqual(rows[3]["total"], 1)
-        self.assertEqual(rows[4]["total"], 0)
-        self.assertEqual(rows[5]["total"], 0)
+        self.assertEqual(len(rows), 4)
         self.assertEqual(self.client.get(url, {"year": 2025, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
         self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,1,1")

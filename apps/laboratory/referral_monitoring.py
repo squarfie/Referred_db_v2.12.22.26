@@ -15,7 +15,6 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.home.models import Referral_Criteria, SiteData
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReceiving, LaboratoryReferralTag, ReceivingEvent
-from .n439 import counts_by_site as n439_counts_by_site
 from .permissions import lab_worklist_required
 from .referral_tags import can_edit_stage, organism_criteria, referral_tag_context, replace_referral_tags
 from .report_exports import export_table
@@ -72,10 +71,7 @@ def site_groups(f, site_codes):
 
 
 def summary_data(f, site_codes):
-    n439_site_tested, n439_ars_not_tested = n439_counts_by_site(f["year"], f["site"])
-    known_sites = {code.upper() for code in site_codes}
-    extra_sites = [code for code in n439_site_tested if code not in known_sites]
-    groups = site_groups(f, [*site_codes, *extra_sites])
+    groups = site_groups(f, site_codes)
     sites = [code for _, codes in groups for code in codes]
     receipts = LaboratoryReceiving.objects.filter(receipt__lab_date_received__year=f["year"])
     if f["site"]:
@@ -93,13 +89,6 @@ def summary_data(f, site_codes):
     manual_counts = [manual_by_site.get(code, 0) for code in sites]
     rows.append({"label": "FOR N439 - Tagged Isolates", "counts": manual_counts,
                  "total": sum(manual_counts), "export_category": "N439"})
-    for label, by_site in (
-        ("N439 - Site Tested (AST)", n439_site_tested),
-        ("N439 - ARSRL Not Tested (AST)", n439_ars_not_tested),
-    ):
-        counts = [by_site.get(code.upper(), 0) for code in sites]
-        rows.append({"label": label, "counts": counts, "total": sum(counts),
-                     "export_category": "N439"})
 
     tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"])
     by_criterion = defaultdict(lambda: defaultdict(set))

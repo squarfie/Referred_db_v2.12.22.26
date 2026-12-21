@@ -13,7 +13,7 @@
     </div>
     <div class="receiving-hero-actions">
      
-      {% if is_lab_worklist %}<a class="btn btn-outline-light" href="{% url 'laboratory_receiving_register' %}"><i class="fas fa-file-alt mr-2"></i>Monthly Inventory</a> <a class="btn btn-outline-light" href="{% url 'laboratory_referral_monitoring' %}?tab=summary&amp;year={{ selected_year }}"><i class="fas fa-chart-bar mr-2"></i>Summary</a>{% endif %}
+      {% if is_lab_worklist %}<a class="btn btn-outline-light" href="{% url 'laboratory_receiving_register' %}"><i class="fas fa-file-alt mr-2"></i>Monthly Inventory</a> {% endif %}
       {% if can_manage_secretariat %}<a class="btn btn-info" href="{% url 'receiving_create' %}"><i class="fas fa-plus mr-2"></i>New receipt</a>{% endif %}
     </div>
   </header>

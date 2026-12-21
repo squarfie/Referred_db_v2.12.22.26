@@ -1,4 +1,4 @@
-# Referred DB v2
+# REFERRED DB — Version 2
 
 Referred DB is a Django and PostgreSQL application for tracking referred isolates from receipt through laboratory processing, data review, and report release. It keeps the physical receiving and biobank workflow separate from the raw and final analytical records, while linking those workflows through accessions and batches.
 

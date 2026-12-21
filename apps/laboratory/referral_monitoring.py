@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.home.models import Referral_Criteria, SiteData
-from apps.receiving.models import LaboratoryIsolate, LaboratoryReceiving, LaboratoryReferralTag
+from apps.receiving.models import LaboratoryIsolate, LaboratoryReceiving, LaboratoryReferralTag, ReceivingEvent
 from .n439 import counts_by_site as n439_counts_by_site
 from .permissions import lab_worklist_required
 from .referral_tags import can_edit_stage, organism_criteria, referral_tag_context, replace_referral_tags
@@ -87,9 +87,15 @@ def summary_data(f, site_codes):
         counts = [totals.get(code, {}).get(key, 0) or 0 for code in sites]
         rows.append({"label": label, "counts": counts, "total": sum(counts)})
 
-    n439_counts = [n439_by_site.get(code.upper(), 0) for code in sites]
-    rows.append({"label": "FOR N439", "counts": n439_counts, "total": sum(n439_counts),
+    site_field = RECEIPT + "__site__SiteCode"
+    manual_by_site = dict(cohort(f).filter(for_n439=True).order_by().values(site_field)
+                          .annotate(total=Count("pk")).values_list(site_field, "total"))
+    manual_counts = [manual_by_site.get(code, 0) for code in sites]
+    rows.append({"label": "FOR N439", "counts": manual_counts, "total": sum(manual_counts),
                  "export_category": "N439"})
+    n439_counts = [n439_by_site.get(code.upper(), 0) for code in sites]
+    rows.append({"label": "N439 - Missing antibiotic results", "counts": n439_counts,
+                 "total": sum(n439_counts), "export_category": "N439"})
 
     tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"])
     by_criterion = defaultdict(lambda: defaultdict(set))
@@ -242,7 +248,8 @@ def monitoring(request):
         ]
         context["matrix_columns"] = classification_matrix(context["class_rows"], f["stage"])
         context["matrix_has_editable"] = any(row["can_save"] for row in context["class_rows"])
-        context["matrix_colspan"] = len(context["matrix_columns"]) + 5
+        context["matrix_colspan"] = len(context["matrix_columns"]) + 6
+        context["matrix_n439_total"] = sum(row["isolate"].for_n439 for row in context["class_rows"])
         context["active_stage_criteria_count"] = Referral_Criteria.objects.filter(
             is_active=True, **{("available_for_referral" if f["stage"] == STAGE.REFERRAL else "available_for_confirmatory"): True}
         ).count()
@@ -303,13 +310,38 @@ def save_monitoring_matrix(request):
                 before = _parse_matrix_ids(original.split(",") if original else [])
                 submitted = request.POST.getlist(f"criterion_{isolate.pk}")
                 selected = _parse_matrix_ids(submitted)
-                if selected == before:
-                    continue
-                current = set(isolate.referral_tags.filter(stage=f["stage"]).values_list("criterion_id", flat=True))
-                if current != before:
-                    raise ValidationError(f"{isolate.accession_number} was changed by another user. Reload and try again.")
-                replace_referral_tags(isolate, f["stage"], submitted, request.user)
-                changed += 1
+                criteria_changed = selected != before
+                if criteria_changed:
+                    current = set(isolate.referral_tags.filter(stage=f["stage"]).values_list("criterion_id", flat=True))
+                    if current != before:
+                        raise ValidationError(f"{isolate.accession_number} was changed by another user. Reload and try again.")
+                    replace_referral_tags(isolate, f["stage"], submitted, request.user)
+
+                n439_changed = False
+                original_n439 = request.POST.get(f"original_n439_{isolate.pk}")
+                submitted_n439 = request.POST.getlist(f"n439_{isolate.pk}")
+                # Older clients without the new field leave existing N439 tags intact.
+                if original_n439 is not None or submitted_n439:
+                    if original_n439 not in {"0", "1"} or submitted_n439 not in ([], ["1"]):
+                        raise ValidationError("Invalid N439 selection. Reload the page.")
+                    before_n439 = original_n439 == "1"
+                    selected_n439 = submitted_n439 == ["1"]
+                    n439_changed = before_n439 != selected_n439
+                    if n439_changed:
+                        if isolate.for_n439 != before_n439:
+                            raise ValidationError(f"{isolate.accession_number} N439 tag was changed by another user. Reload and try again.")
+                        isolate.for_n439 = selected_n439
+                        isolate.save(update_fields=["for_n439"])
+                        ReceivingEvent.objects.create(
+                            receipt=isolate.accession_range.laboratory_receiving.receipt,
+                            event_type=ReceivingEvent.EventType.CORRECTED,
+                            performed_by=request.user,
+                            remarks=f"FOR N439 tag for {isolate.accession_number}: "
+                                    f"{'Not tagged' if selected_n439 else 'Tagged'} → "
+                                    f"{'Tagged' if selected_n439 else 'Not tagged'}",
+                        )
+                if criteria_changed or n439_changed:
+                    changed += 1
         messages.success(request, f"Saved classification changes for {changed} isolate(s).")
     except ValidationError as exc:
         messages.error(request, exc.messages[0])

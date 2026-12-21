@@ -227,9 +227,11 @@ class ReferralTagTests(TestCase):
             response = self.client.get(url, {"year": 2026, "tab": "summary", **filters})
             self.assertEqual(response.status_code, 200)
             rows = response.context["receiving_rows"]
-            self.assertEqual([row["label"] for row in rows][:4],
-                             ["Overall Received", "Overall Rejected", "Overall Accepted", "FOR N439"])
-            return rows[3], response.context["columns"]
+            self.assertEqual([row["label"] for row in rows][:5],
+                             ["Overall Received", "Overall Rejected", "Overall Accepted", "FOR N439",
+                              "N439 - Missing antibiotic results"])
+            self.assertEqual(rows[3]["total"], 0)
+            return rows[4], response.context["columns"]
 
         row, columns = n439_row()
         self.assertEqual(row["total"], 3)
@@ -239,14 +241,15 @@ class ReferralTagTests(TestCase):
         self.assertEqual(n439_row(year=2025)[0]["total"], 1)
         self.assertEqual(n439_row(stage="confirmatory")[0]["total"], 3)
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
-        self.assertContains(export, "N439,,FOR N439,,2,2")
+        self.assertContains(export, "N439,,FOR N439,,0,0")
+        self.assertContains(export, "N439,,N439 - Missing antibiotic results,,2,2")
         from io import BytesIO
         from openpyxl import load_workbook
         xlsx = self.client.get(url, {"year": 2026, "site": "RI", "export": "xlsx"})
         self.assertEqual(xlsx.status_code, 200)
         workbook = load_workbook(BytesIO(xlsx.content), read_only=True)
         try:
-            self.assertIn(("N439", None, "FOR N439", None, 2, 2),
+            self.assertIn(("N439", None, "N439 - Missing antibiotic results", None, 2, 2),
                           list(workbook.active.values))
         finally:
             workbook.close()
@@ -256,3 +259,52 @@ class ReferralTagTests(TestCase):
         self.assertEqual(n439_row(site="RI")[0]["total"], 1)
         Antibiotic_List.objects.filter(Abx_code="AMP").update(For_N439=False)
         self.assertEqual(n439_row(site="RI")[0]["total"], 0)
+
+    def test_manual_n439_is_independent_of_organism_criteria_and_automatic_count(self):
+        self.referral.delete()
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+        pk = self.isolate.pk
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
+        self.assertContains(response, f'name="n439_{pk}"')
+        self.assertContains(response, "Save Changes")
+        self.assertEqual(response.context["matrix_n439_total"], 0)
+        save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
+        data = {"matrix_row": [pk], f"original_{pk}": "", f"original_n439_{pk}": "0",
+                f"n439_{pk}": "1"}
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertTrue(self.isolate.for_n439)
+        self.assertFalse(self.isolate.referral_tags.exists())
+        self.assertTrue(ReceivingEvent.objects.filter(
+            performed_by=self.lab_user, remarks__contains="FOR N439 tag").exists())
+
+        summary = self.client.get(url, {"year": 2026, "tab": "summary", "site": "RI"})
+        rows = summary.context["receiving_rows"]
+        self.assertEqual(rows[3]["label"], "FOR N439")
+        self.assertEqual(rows[3]["total"], 1)
+        self.assertEqual(rows[4]["total"], 0)
+        self.assertEqual(self.client.get(url, {"year": 2025, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
+        export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
+        self.assertContains(export, "N439,,FOR N439,,1,1")
+
+        # Same isolate-level tag is visible in the confirmatory stage.
+        self.client.force_login(self.main_user)
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "confirmatory"})
+        self.assertEqual(response.context["matrix_n439_total"], 1)
+        self.assertEqual(self.client.post(save_url, data).status_code, 403)
+        self.client.force_login(self.lab_user)
+        # Old forms leave the tag unchanged; current form can explicitly untick.
+        self.client.post(save_url, {"matrix_row": [pk], f"original_{pk}": ""})
+        self.isolate.refresh_from_db()
+        self.assertTrue(self.isolate.for_n439)
+        data[f"original_n439_{pk}"] = "1"
+        del data[f"n439_{pk}"]
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertFalse(self.isolate.for_n439)
+        self.assertEqual(self.client.get(url, {"year": 2026, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
+        # Stale baseline claiming it is already tagged cannot clear/rewrite the new state.
+        audit_count = ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count()
+        self.client.post(save_url, data)
+        self.assertEqual(ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count(), audit_count)

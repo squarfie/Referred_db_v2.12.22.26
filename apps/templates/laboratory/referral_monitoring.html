@@ -15,8 +15,8 @@
 .ref-class th,.ref-class td { vertical-align: middle; }
 .ref-class .criterion-cell { text-align: center; min-width: 105px; }
 .ref-class .criterion-heading { text-align: center; max-width: 180px; white-space: normal; }
-.ref-class .matrix-checkbox { appearance: auto !important; -webkit-appearance: checkbox !important; position: static !important; opacity: 1 !important; width: 19px; height: 19px; cursor: pointer; accent-color: #087e91; }
-.ref-class .matrix-checkbox:disabled { cursor: not-allowed; }
+.ref-class .matrix-checkbox, .ref-class .matrix-n439-checkbox { appearance: auto !important; -webkit-appearance: checkbox !important; position: static !important; opacity: 1 !important; width: 19px; height: 19px; cursor: pointer; accent-color: #087e91; }
+.ref-class .matrix-checkbox:disabled, .ref-class .matrix-n439-checkbox:disabled { cursor: not-allowed; }
 .ref-class .matrix-status { min-width: 200px; max-width: 300px; white-space: normal; }
 .ref-class .matrix-na { color: #9aabb5; }
 .ref-class tfoot { background: #edf8fc; font-weight: 700; }
@@ -92,7 +92,7 @@
   </div>
 </details>
         </div>
-        <p class="small text-muted">Counts are grouped by laboratory receipt year. FOR N439 uses Final Data (referral year for older records without a receipt) and counts each flagged antibiotic tested at the site but not by ARSRL. Classification totals count distinct isolates; quotas apply per site.</p>
+        <p class="small text-muted">Counts are grouped by laboratory receipt year. FOR N439 counts manually tagged isolates once each. N439 - Missing antibiotic results uses Final Data (referral year for older records without a receipt) and counts flagged antibiotics tested at the site but not by ARSRL. Classification totals count distinct isolates; quotas apply per site.</p>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Summary by sentinel site">
           <table class="table table-bordered ref-summary mb-0">
             <thead><tr><th class="sticky-label" rowspan="2">Organism / Criterion</th><th rowspan="2">Total</th>{% for label, codes in groups %}<th colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th>{{ code }}</th>{% endfor %}</tr></thead>
@@ -118,11 +118,11 @@
         <div class="alert alert-warning mb-3" role="status">
           {% if not active_stage_criteria_count %}No active referral criteria are enabled for this stage.
           {% else %}No active criteria enabled for this stage match the organisms on this page.{% endif %}
-          Add or enable the corresponding organism criteria in Settings.
+          Add or enable the corresponding organism criteria in Settings. The FOR N439 checkbox remains available.
           {% if user_access.nav_can_view_settings %}<a href="{% url 'settings_page' %}?tab=ref_criteria" class="alert-link">Open Referrable Criteria</a>{% endif %}
         </div>
         {% else %}
-        <p class="small text-muted mb-2">Tick the applicable configured criteria and select Save Changes. Disabled boxes are not applicable to this organism or are unavailable for this stage.</p>
+        <p class="small text-muted mb-2">Tick FOR N439 or the applicable configured criteria and select Save Changes. Disabled boxes are not applicable to this organism or are unavailable for this stage.</p>
         {% endif %}
         <form method="post" id="classification-matrix" action="{% url 'laboratory_referral_monitoring_matrix_save' %}?{{ class_query }}">
           {% csrf_token %}
@@ -130,6 +130,7 @@
             <table class="table receiving-table ref-class" id="referral-matrix">
               <thead><tr>
                 <th class="matrix-accession">Accession</th><th>Site</th><th>Site ID</th><th>Confirmed ID</th>
+                <th class="criterion-heading" scope="col" title="Manual isolate-level N439 tag">FOR N439</th>
                 {% for col in matrix_columns %}
                 <th class="criterion-heading" scope="col" title="{{ col.category }} · {{ col.code }}"><span>{{ col.organism }}</span><br>{{ col.label }}</th>
                 {% endfor %}
@@ -139,14 +140,18 @@
               {% for row in class_rows %}
                 <tr>
                   <td class="matrix-accession">{{ row.isolate.accession_number }}
-                    {% if can_edit and row.can_save %}
+                    {% if can_edit %}
                     <input type="hidden" name="matrix_row" value="{{ row.isolate.pk }}">
                     <input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}">
+                    <input type="hidden" name="original_n439_{{ row.isolate.pk }}" value="{{ row.isolate.for_n439|yesno:'1,0' }}">
                     {% endif %}
                   </td>
                   <td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td>
                   <td>{{ row.isolate.site_organism_code|upper|default:"—" }}</td>
                   <td>{% if row.isolate.identification_source == "main_lab" %}{{ row.isolate.approved_organism_code|upper|default:"Pending" }}{% else %}Pending{% endif %}</td>
+                  <td class="criterion-cell">
+                    <input class="matrix-n439-checkbox" type="checkbox" name="n439_{{ row.isolate.pk }}" value="1" data-matrix-criterion="n439" aria-label="{{ row.isolate.accession_number }} — FOR N439" {% if row.isolate.for_n439 %}checked{% endif %}{% if not can_edit %} disabled{% endif %}>
+                  </td>
                   {% for cell in row.cells %}
                   <td class="criterion-cell">
                     <input class="matrix-checkbox" type="checkbox" name="criterion_{{ row.isolate.pk }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" aria-label="{{ row.isolate.accession_number }} — {{ cell.label }}" title="{{ cell.reason|default:cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}>
@@ -161,10 +166,10 @@
                 </tr>
               {% empty %}<tr><td colspan="{{ matrix_colspan }}" class="text-muted text-center">No matching isolates.</td></tr>{% endfor %}
               </tbody>
-              {% if matrix_columns %}<tfoot><tr><th colspan="4">Total on this page</th>{% for col in matrix_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}<td></td></tr></tfoot>{% endif %}
+              <tfoot><tr><th colspan="4">Total on this page</th><td class="criterion-cell" data-matrix-total="n439">{{ matrix_n439_total }}</td>{% for col in matrix_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}<td></td></tr></tfoot>
             </table>
           </div>
-          {% if can_edit and matrix_has_editable %}<div class="d-flex align-items-center justify-content-end mt-3"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Save Changes</button></div>{% endif %}
+          {% if can_edit and class_rows %}<div class="d-flex align-items-center justify-content-end mt-3"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Save Changes</button></div>{% endif %}
         </form>
         <div class="d-flex justify-content-between align-items-center">
           <span class="small">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} isolates</span>

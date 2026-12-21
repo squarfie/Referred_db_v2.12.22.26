@@ -13,9 +13,9 @@
       <p class="receiving-hero-subtitle">Generated from finalized laboratory receiving and batch records.</p></div></div>
     <div class="receiving-hero-actions"><a class="btn btn-outline-light" href="{% url 'laboratory_receiving_dashboard' %}">Laboratory Receiving</a>
       {% if user_access.is_admin %}<a class="btn btn-outline-light" href="{% url 'inventory_column_settings' %}">Inventory Columns</a>{% endif %}
-<details class="d-inline-block export-menu">
+<details class="d-inline-block export-menu position-relative">
   <summary class="btn btn-outline-light dropdown-toggle" style="cursor:pointer;list-style:none"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</summary>
-  <div class="bg-white border rounded shadow-sm py-1" style="min-width:10rem">
+  <div class="bg-white border rounded shadow-sm py-1" style="position:absolute;top:100%;right:0;z-index:1050;min-width:10rem;margin-top:.25rem">
 
       <a class="dropdown-item" href="{% url 'laboratory_receiving_register_export' 'xlsx' %}?month={{ month }}&amp;year={{ year }}">Excel</a>
       <a class="dropdown-item" href="{% url 'laboratory_receiving_register_export' 'csv' %}?month={{ month }}&amp;year={{ year }}">CSV</a>

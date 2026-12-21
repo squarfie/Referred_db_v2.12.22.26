@@ -133,6 +133,7 @@
             <th style="min-width: 80px; color: #1a7a8e; font-weight: 600;">Site Result</th>
             <th style="min-width: 80px; color: #1a7a8e; font-weight: 600;">Ars Result</th>
             <th style="min-width: 80px; color: #1a7a8e; font-weight: 600;">Show Value</th>
+            <th style="min-width: 80px;">For N439</th>
             
             <th style="min-width: 80px; color: #1a7a8e; font-weight: 600;">Disk?</th>
             <th style="min-width: 120px; color: #1a7a8e; font-weight: 600;">Guidelines</th>
@@ -194,6 +195,7 @@
                 <span class="badge badge-secondary"><i class="fas fa-times"></i></span>
               {% endif %}
             </td>
+            <td>{% if antibiotic.For_N439 %}<span class="badge badge-success"><i class="fas fa-check"></i></span>{% else %}<span class="badge badge-secondary"><i class="fas fa-times"></i></span>{% endif %}</td>
 
             <td>
               {% if antibiotic.Disk_Abx %}
@@ -215,7 +217,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="17" class="text-center py-5">
+            <td colspan="18" class="text-center py-5">
               <i class="ni ni-folder-17 text-muted" style="font-size: 3rem;"></i>
               <p class="text-muted mt-3 mb-0">No Antibiotics found</p>
             </td>

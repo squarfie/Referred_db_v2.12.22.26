@@ -114,64 +114,65 @@
 
         <!-- Checkbox Section -->
         <div class="checkbox-container mb-4">
-          <div class="row mt-3">
+          <div class="row mt-3 flex-nowrap" style="overflow-x:auto; align-items:stretch;">
 
-            <div class="col-md-2">
+            <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;">
               <div class="checkbox-wrapper">
-                <label class="form-control-label mb-2" for="Show">
+                <label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="Show">
                   <i class="fas fa-eye mr-1" style="color: #2d9cad;"></i>Show Antibiotics
-                  <span class="option-help" tabindex="0" aria-label="Shows this antibiotic in the main site antibiotic entry form." data-help="Shows this antibiotic in the main Site antibiotic entry form. If unchecked, it will not appear for Site result encoding.">?</span>
+                  <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Shows this antibiotic in the main site antibiotic entry form." data-help="Shows this antibiotic in the main Site antibiotic entry form. If unchecked, it will not appear for Site result encoding."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
                 </label>
                 <input id="Show" type="checkbox" name="Show" {% if form.Show.value %}checked{% endif %} />
               </div>
             </div>
-              <div class="col-md-2">
+              <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;">
               <div class="checkbox-wrapper">
-                <label class="form-control-label mb-2" for="Retest">
+                <label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="Retest">
                   <i class="fas fa-redo mr-1" style="color: #2d9cad;"></i>Retest Required
-                  <span class="option-help" tabindex="0" aria-label="Shows this antibiotic in the ARS or retest entry form." data-help="Shows this antibiotic in the ARS or retest entry form. If unchecked, users cannot encode it under ARSRL results.">?</span>
+                  <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Shows this antibiotic in the ARS or retest entry form." data-help="Shows this antibiotic in the ARS or retest entry form. If unchecked, users cannot encode it under ARSRL results."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
                 </label>
                 <input id="Retest" type="checkbox" name="Retest" {% if form.Retest.value %}checked{% endif %} />
               </div>
             </div>
-          <div class="col-md-2">
+          <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;">
               <div class="checkbox-wrapper">
-                <label class="form-control-label mb-2" for="Show_Site">
+                <label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="Show_Site">
                   <i class="fa fa-envelope-open mr-1" style="color: #2d9cad;"></i>Show in Site Result
-                  <span class="option-help" tabindex="0" aria-label="Allows this antibiotic column to print in Sentinel Site results." data-help="Allows this antibiotic column to print in Sentinel Site results in both raw and final printouts, when it belongs to the printable panel or has encoded data.">?</span>
+                  <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Allows this antibiotic column to print in Sentinel Site results." data-help="Allows this antibiotic column to print in Sentinel Site results in both raw and final printouts, when it belongs to the printable panel or has encoded data."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
                 </label>
-                <input id="Show" type="checkbox" name="Show_Site" {% if form.Show_Site.value %}checked{% endif %} />
+                <input id="Show_Site" type="checkbox" name="Show_Site" {% if form.Show_Site.value %}checked{% endif %} />
               </div>
             </div>
-              <div class="col-md-2">
+              <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;">
               <div class="checkbox-wrapper">
-                <label class="form-control-label mb-2" for="Show_Ars">
+                <label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="Show_Ars">
                   <i class="fa fa-folder-open mr-1" style="color: #2d9cad;"></i>Show in Ars Result
-                  <span class="option-help" tabindex="0" aria-label="Allows this antibiotic column to print in ARSRL results." data-help="Allows this antibiotic column to print in ARSRL results in both raw and final printouts, when it belongs to the printable panel or has encoded data.">?</span>
+                  <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Allows this antibiotic column to print in ARSRL results." data-help="Allows this antibiotic column to print in ARSRL results in both raw and final printouts, when it belongs to the printable panel or has encoded data."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
                 </label>
-                <input id="Show" type="checkbox" name="Show_Ars" {% if form.Show_Ars.value %}checked{% endif %} />
+                <input id="Show_Ars" type="checkbox" name="Show_Ars" {% if form.Show_Ars.value %}checked{% endif %} />
               </div>
             </div>
 
-            <div class="col-md-2">
+            <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;">
               <div class="checkbox-wrapper">
-                <label class="form-control-label mb-2" for="Disk_Abx">
+                <label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="Disk_Abx">
                   <i class="fas fa-circle mr-1" style="color: #2d9cad;"></i>Disk Diffusion Method
-                  <span class="option-help" tabindex="0" aria-label="Places this antibiotic in the disk diffusion entry table." data-help="Places this antibiotic in the Disk Diffusion table. This is automatically checked when Test Method is DISK and unchecked when Test Method is MIC.">?</span>
+                  <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Places this antibiotic in the disk diffusion entry table." data-help="Places this antibiotic in the Disk Diffusion table. This is automatically checked when Test Method is DISK and unchecked when Test Method is MIC."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
                 </label>
                 <input id="Disk_Abx" type="checkbox" name="Disk_Abx" {% if form.Disk_Abx.value %}checked{% endif %} />
               </div>
             </div>
 
-            <div class="col-md-2">
+            <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;">
               <div class="checkbox-wrapper">
-                <label class="form-control-label mb-2" for="Show_Value">
+                <label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="Show_Value">
                   <i class="fas fa-list-ol mr-1" style="color: #2d9cad;"></i>Show Value
-                  <span class="option-help" tabindex="0" aria-label="Controls whether encoded values and RIS are printed in final results." data-help="Controls final printing only. If unchecked, the antibiotic column can still appear, but the encoded value and RIS are blanked in the final result printout.">?</span>
+                  <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Controls whether encoded values and RIS are printed in final results." data-help="Controls final printing only. If unchecked, the antibiotic column can still appear, but the encoded value and RIS are blanked in the final result printout."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
                 </label>
                 <input id="Show_Value" type="checkbox" name="Show_Value" {% if form.Show_Value.value %}checked{% endif %} />
               </div>
             </div>
+            <div class="col" style="min-width:0; padding-left:6px; padding-right:6px;"><div class="checkbox-wrapper"><label class="form-control-label mb-2" style="min-height:2.8em; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;" for="For_N439">For N439 <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Tag this antibiotic for N439 (no available testing kit)." data-help="Tag this antibiotic for N439 (no available testing kit)."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span></label><input id="For_N439" type="checkbox" name="For_N439" {% if form.For_N439.value %}checked{% endif %} /></div></div>
 
           </div>
         </div>
@@ -200,7 +201,7 @@
             <div class="form-group">
               <label class="form-control-label" for="Test_Method">
                 <i class="fas fa-vial mr-1"></i>Test Method
-                <span class="option-help" tabindex="0" aria-label="Selects whether this antibiotic is encoded as DISK or MIC." data-help="Select DISK for disk diffusion zone sizes, or MIC for MIC values. The Disk Diffusion checkbox follows this selection automatically.">?</span>
+                <span class="option-help" style="background:transparent; border:0; color:#168b9b;" tabindex="0" aria-label="Selects whether this antibiotic is encoded as DISK or MIC." data-help="Select DISK for disk diffusion zone sizes, or MIC for MIC values. The Disk Diffusion checkbox follows this selection automatically."><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
               </label>
               <select name="Test_Method" class="form-control">
                 <option value="" disabled selected>Select Test Method</option>

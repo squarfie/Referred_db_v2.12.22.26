@@ -173,6 +173,7 @@
             {% endif %}
             {% if user_access.can_view_lab_testing %}
             <li class="nav-item"><a class="nav-link {% if current_url == 'laboratory_biobank_list' or current_url == 'laboratory_biobank_label' or area == 'biobank' %}active{% endif %}" href="{% url 'laboratory_biobank_list' %}"><i class="fas fa-archive text-primary" aria-hidden="true"></i><span class="nav-link-text">Biobank Inventory</span></a></li>
+            <li class="nav-item"><a class="nav-link {% if current_url == 'laboratory_referral_monitoring' %}active{% endif %}" href="{% url 'laboratory_referral_monitoring' %}"><i class="fas fa-chart-bar text-primary" aria-hidden="true"></i><span class="nav-link-text">Summary</span></a></li>
             {% endif %}
           </ul>
           </li>

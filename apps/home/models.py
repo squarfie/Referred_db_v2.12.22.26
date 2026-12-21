@@ -762,6 +762,7 @@ class Antibiotic_List(models.Model):
     Show_Site=models.BooleanField(default=True) # Show in Sentinel AST Result
     Show_Ars = models.BooleanField(default=True) # Show in ARSRL AST Result
     Show_Value=models.BooleanField(default=True) # Show Encoded Value in Laboratory Result, if false, no value will be displayed in the laboratory result
+    For_N439 = models.BooleanField(default=False)
     Show_Panel =models.BooleanField(default=False) # Show only panel antibiotics in the form filtering
     Show_All =models.BooleanField(default=True) # Show in All Antibiotics in the form filtering
     Disk_Abx=models.BooleanField(default=True) 

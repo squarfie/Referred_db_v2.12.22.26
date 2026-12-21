@@ -427,3 +427,51 @@ class ReferralTagTests(TestCase):
         cards = {group["id"]: group for group in response.context["matrix_categories"]}
         self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["eligible"])
         self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["editable"])
+
+    def test_classification_accordion_opens_only_relevant_card(self):
+        from html.parser import HTMLParser
+
+        class AccordionMarkup(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.cards = []
+                self.save_buttons = []
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "details" and "ref-class-card" in attrs.get("class", "").split():
+                    self.cards.append(attrs)
+                if tag == "button" and attrs.get("form") == "classification-matrix":
+                    self.save_buttons.append(attrs)
+
+        def inspect(response):
+            self.assertEqual(response.status_code, 200)
+            markup = AccordionMarkup()
+            markup.feed(response.content.decode())
+            self.assertEqual({card.get("name") for card in markup.cards},
+                             {"referral-classification-cards"})
+            self.assertEqual(sum("open" in card for card in markup.cards), 1)
+            self.assertEqual(len(markup.save_buttons), 1)
+            self.assertEqual(markup.save_buttons[0].get("type"), "submit")
+            return next(card for card in markup.cards if "open" in card)
+
+        category = ReferralCategory.objects.create(code="accordion-test", label="Accordion test")
+        self.referral.category = category
+        self.referral.save(update_fields=["category"])
+        self.isolate.for_n439 = True
+        self.isolate.save(update_fields=["for_n439"])
+        self.client.force_login(self.lab_user)
+        self.post_tag("referral", self.referral)
+        url = reverse("laboratory_referral_monitoring")
+        query = {"year": 2026, "tab": "classify", "stage": "referral"}
+        default = inspect(self.client.get(url, query))
+        self.assertNotIn("data-referral-category", default)
+        for selection in ({"category": category.code}, {"criterion": self.referral.pk}):
+            opened = inspect(self.client.get(url, {**query, **selection}))
+            self.assertEqual(opened["data-referral-category"], category.code)
+        n439 = inspect(self.client.get(url, {**query, "tag_status": "n439"}))
+        self.assertNotIn("data-referral-category", n439)
+        continued = inspect(self.client.get(url, {**query, "open_card": "category:" + category.code}))
+        self.assertEqual(continued["data-referral-category"], category.code)
+        invalid = inspect(self.client.get(url, {**query, "open_card": "category:missing"}))
+        self.assertNotIn("data-referral-category", invalid)

@@ -45,7 +45,7 @@
 .ref-summary-legend i { width:.8rem; height:.8rem; border-radius:2px; border:1px solid #cbd9e0; }
 @media(max-width:900px) { .ref-summary-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:575px) { .ref-summary-scroll { --label-width:150px; --total-width:60px; } .ref-summary-card { padding:.6rem; } .ref-summary-card strong { font-size:1.35rem; } }
-.ref-class-card { margin-bottom:1rem; border:1px solid #d5e5ee; border-radius:.55rem; background:#fff; }
+.ref-class-card { margin-bottom:.6rem; border:1px solid #d5e5ee; border-radius:.55rem; background:#fff; }
 .ref-class-card > summary { display:flex; align-items:center; gap:.65rem; cursor:pointer; list-style:none; border-radius:.45rem; padding:.7rem .85rem; background:#143e56; color:white; }
 .ref-class-card > summary::-webkit-details-marker { display:none; }
 .ref-class-card[open] > summary { border-radius:.45rem .45rem 0 0; }
@@ -53,7 +53,7 @@
 .ref-class-card-title { font-weight:700; font-size:.95rem; }
 .ref-class-card-count { margin-left:auto; font-size:.8rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .ref-class-card[open] > summary .ref-class-chevron { transform:rotate(180deg); }
-.ref-class-scroll { max-height: min(60vh, 32rem); overflow:auto; border-radius:0 0 .45rem .45rem; }
+.ref-class-scroll { max-height: min(55vh, 30rem); overflow:auto; border-radius:0 0 .45rem .45rem; }
 .ref-class { white-space:nowrap; min-width:650px; border-collapse:separate; border-spacing:0; margin:0; font-size:.82rem; }
 .ref-class th,.ref-class td { vertical-align:middle; padding:.55rem .7rem; border:0; border-bottom:1px solid #e2edf0; background:#fff; }
 .ref-class thead th { position:sticky; top:0; z-index:3; color:#173f63; background:#e5f1f5; font-size:.75rem; font-weight:700; }
@@ -68,6 +68,19 @@
 .ref-class thead .matrix-accession { z-index:5; background:#e5f1f5; }
 .ref-class tfoot .matrix-accession { background:#edf8fc; }
 .ref-class-card .matrix-no-results { text-align:left; color:#64788a; }
+.ref-class-actionbar {
+  position:sticky; bottom:0; z-index:15;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.65rem;
+  background:#fff; border:1px solid #d5e5ee; border-radius:.55rem;
+  padding:.65rem .85rem; margin-top:.85rem; box-shadow:0 -3px 14px rgba(17,58,79,.09);
+}
+.ref-class-actionbar .ref-class-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; }
+.ref-class-actionbar .btn { margin:0; }
+@media(max-width:575px) {
+  .ref-class-actionbar { align-items:flex-start; }
+  .ref-class-actionbar .ref-class-actions { width:100%; }
+  .ref-class-actionbar .ref-class-save { margin-left:auto; }
+}
 .ref-monitor-filters {
   display: grid;
   grid-template-columns: minmax(90px,.6fr) minmax(190px,1.45fr) minmax(110px,1fr) minmax(120px,1fr) minmax(130px,1fr) minmax(170px,1.5fr) auto;
@@ -192,7 +205,7 @@
           {% if user_access.nav_can_view_settings %}<a href="{% url 'settings_page' %}?tab=ref_criteria" class="alert-link">Open Referrable Criteria</a>{% endif %}
         </div>
         {% else %}
-        <p class="small text-muted mb-2">Tick FOR N439 or the applicable configured criteria and select Save All Changes. Disabled boxes are not applicable to this organism or are unavailable for this stage.</p>
+        <p class="small text-muted mb-2">Open a category, tick the applicable criteria, then select Save All Changes. Switching cards retains your selections. Disabled boxes are unavailable for this organism or stage.</p>
         {% endif %}
         <form method="post" id="classification-matrix" action="{% url 'laboratory_referral_monitoring_matrix_save' %}?{{ class_query }}">
           {% csrf_token %}
@@ -202,7 +215,7 @@
           <input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}">
           <input type="hidden" name="original_n439_{{ row.isolate.pk }}" value="{{ row.isolate.for_n439|yesno:'1,0' }}">
           {% endfor %}{% endif %}
-          <details class="ref-class-card" open>
+          <details class="ref-class-card" name="referral-classification-cards" {% if not matrix_open_category %}open{% endif %}>
             <summary id="ref-n439-card-title">
               <i class="fas fa-clipboard-check" aria-hidden="true"></i><span class="ref-class-card-title">FOR N439</span>
               <span class="ref-class-card-count"><span data-matrix-card-total>{{ matrix_n439_total }}</span> tagged on this page</span>
@@ -230,7 +243,7 @@
             </div>
           </details>
           {% for group in matrix_categories %}
-          <details class="ref-class-card" data-referral-category="{{ group.id }}" open>
+          <details class="ref-class-card" name="referral-classification-cards" data-referral-category="{{ group.id }}"{% if matrix_open_category == group.id %} open{% endif %}>
             <summary id="ref-class-card-title-{{ forloop.counter }}">
               <i class="fas fa-tags" aria-hidden="true"></i><span class="ref-class-card-title">{{ group.label }}</span>
               <span class="ref-class-card-count"><span data-matrix-card-total>{{ group.total }}</span> tagged on this page</span>
@@ -271,11 +284,14 @@
             </div>
           </details>
           {% endfor %}
-          {% if can_edit and class_rows %}<div class="d-flex align-items-center justify-content-end mt-3 mb-3"><button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1" aria-hidden="true"></i>Save All Changes</button></div>{% endif %}
         </form>
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="ref-class-actionbar" role="region" aria-label="Classification pagination and save">
           <span class="small">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} isolates</span>
-          <div>{% if page.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</div>
+          <div class="ref-class-actions">
+            {% if page.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+            {% if page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+            {% if can_edit and class_rows %}<button type="submit" form="classification-matrix" class="btn btn-primary ref-class-save"><i class="fas fa-save mr-1" aria-hidden="true"></i>Save All Changes</button>{% endif %}
+          </div>
         </div>
         {% endif %}
       </div>
@@ -286,6 +302,33 @@
 document.addEventListener("DOMContentLoaded", function () {
   const matrix = document.getElementById("classification-matrix");
   if (matrix) {
+    // Native named details panels provide exclusive opening in modern browsers.
+    // Keep the same behavior in older browsers without disabling hidden inputs.
+    const cards = Array.from(matrix.querySelectorAll(".ref-class-card"));
+    function closeOtherCards(active) {
+      cards.forEach(function (card) {
+        if (card !== active && card.open) card.open = false;
+      });
+    }
+    cards.forEach(function (card) {
+      card.querySelector("summary").addEventListener("click", function () {
+        if (!card.open) closeOtherCards(card);
+      });
+      card.addEventListener("toggle", function () {
+        if (!card.open) return;
+        closeOtherCards(card);
+        // Preserve the current category on page changes and after saving.
+        const key = card.dataset.referralCategory ? "category:" + card.dataset.referralCategory : "n439";
+        const action = new URL(matrix.action, document.baseURI);
+        action.searchParams.set("open_card", key);
+        matrix.action = action.href;
+        document.querySelectorAll(".ref-class-actionbar a").forEach(function (link) {
+          const destination = new URL(link.href, document.baseURI);
+          destination.searchParams.set("open_card", key);
+          link.href = destination.href;
+        });
+      });
+    });
     function updateTotals() {
       const counts = new Map();
       matrix.querySelectorAll("input[data-matrix-criterion]:checked").forEach(function (checkbox) {

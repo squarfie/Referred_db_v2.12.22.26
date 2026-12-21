@@ -51,6 +51,7 @@ def filters(request):
         "tag_status": request.GET.get("tag_status", ""),
         "criterion": request.GET.get("criterion", ""),
         "category": request.GET.get("category", "").strip()[:100],
+        "open_card": request.GET.get("open_card", "").strip()[:40],
     }
 
 
@@ -317,6 +318,23 @@ def monitoring(request):
         ]
         context["matrix_columns"] = classification_matrix(context["class_rows"], f["stage"])
         context["matrix_categories"] = classification_cards(context["matrix_columns"], context["class_rows"])
+        # Open the relevant card when arriving from a Summary drill-down.
+        # N439 is the default for an unfiltered visit.
+        open_category = ""
+        selected_card = f["open_card"]
+        groups = context["matrix_categories"]
+        if selected_card.startswith("category:") and any(
+            selected_card == "category:" + group["id"] for group in groups
+        ):
+            open_category = selected_card[len("category:"):]
+        elif selected_card != "n439" and f["tag_status"] != "n439":
+            for group in groups:
+                if group["id"] == f["category"] or (
+                    f["criterion"] and any(str(col["id"]) == f["criterion"] for col in group["columns"])
+                ):
+                    open_category = group["id"]
+                    break
+        context["matrix_open_category"] = open_category
         context["matrix_has_editable"] = any(row["can_save"] for row in context["class_rows"])
         context["matrix_colspan"] = len(context["matrix_columns"]) + 6
         context["matrix_n439_total"] = sum(row["isolate"].for_n439 for row in context["class_rows"])

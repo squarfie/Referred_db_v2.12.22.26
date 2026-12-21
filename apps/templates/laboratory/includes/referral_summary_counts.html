@@ -1,0 +1,4 @@
+<td class="sticky-total{% if not row.total %} count-zero{% endif %}">{% if row.total_url %}<a class="count-link" href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</td>
+{% for cell in row.display_cells %}
+<td class="{% if not cell.count %}count-zero{% elif row.quota and cell.count < row.quota %}quota-below{% elif row.quota and cell.count == row.quota %}quota-met{% elif row.quota and cell.count > row.quota %}quota-over{% endif %}">{% if cell.url %}<a class="count-link" href="{{ cell.url }}">{{ cell.count }}</a>{% else %}{{ cell.count }}{% endif %}</td>
+{% endfor %}

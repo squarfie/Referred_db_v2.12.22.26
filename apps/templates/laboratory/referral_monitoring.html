@@ -4,13 +4,47 @@
 {% block stylesheets %}
 <link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}">
 <style>
-.ref-summary { white-space: nowrap; font-size: .82rem; }
-.ref-summary th, .ref-summary td { text-align: center; padding: .45rem .65rem; }
-.ref-summary .sticky-label { position: sticky; left: 0; z-index: 1; background: #edf8fc; text-align: left; min-width: 230px; }
-.ref-summary thead .sticky-label { z-index: 2; }
-.ref-summary .category-row td { background: #d9eef2; font-weight: 700; }
-.ref-summary .quota-met { background: #ffebba; }
-.ref-summary .quota-over { background: #f8d7da; }
+.ref-monitor-hero { padding-top: .85rem; padding-bottom: .85rem; }
+.ref-monitor-hero .receiving-hero-icon { width: 42px; height: 42px; }
+.ref-summary-toolbar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.7rem; }
+.ref-summary-toolbar h2 { font-size:1rem; margin:0; color:#173f63; font-weight:700; }
+.ref-summary-toolbar .export-menu { margin-left:auto; }
+.ref-summary-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-bottom:1rem; }
+.ref-summary-card { border:1px solid #d5e5ee; border-left:3px solid #14778c; border-radius:.55rem; padding:.75rem 1rem; background:#fff; min-width:0; }
+.ref-summary-card:nth-child(2) { border-left-color:#be5757; }
+.ref-summary-card:nth-child(3) { border-left-color:#268264; }
+.ref-summary-card:nth-child(4) { border-left-color:#a3782b; }
+.ref-summary-card span { display:block; color:#50677a; font-size:.8rem; font-weight:600; }
+.ref-summary-card strong { display:block; font-size:1.65rem; line-height:1.35; color:#143e56; font-variant-numeric:tabular-nums; }
+.ref-summary-card a { color:inherit; }
+.ref-summary-scroll { --label-width:240px; --total-width:74px; --site-width:66px; --group-height:34px; max-height:65vh; overflow:auto; border:1px solid #d5e5ee; border-radius:.5rem; position:relative; }
+.ref-summary { font-size:.82rem; border-collapse:separate; border-spacing:0; table-layout:fixed; width:calc(var(--label-width) + var(--total-width) + var(--site-count) * var(--site-width)); margin:0; }
+.ref-summary col.summary-label-col { width:var(--label-width); }
+.ref-summary col.summary-total-col { width:var(--total-width); }
+.ref-summary col.summary-site-col { width:var(--site-width); }
+.ref-summary th,.ref-summary td { text-align:center; vertical-align:middle; padding:.45rem .35rem; border:0; border-bottom:1px solid #dfebef; border-right:1px solid #dfebef; white-space:nowrap; font-variant-numeric:tabular-nums; background:#fff; }
+.ref-summary .sticky-label { position:sticky; left:0; z-index:2; background:#f1f8fa; text-align:left; padding-left:.75rem; white-space:normal; overflow-wrap:anywhere; }
+.ref-summary .sticky-total { position:sticky; left:var(--label-width); z-index:2; background:#f7fafb; font-weight:700; box-shadow:2px 0 3px rgba(17,58,79,.10); }
+.ref-summary thead th { position:sticky; top:0; z-index:3; color:#fff; background:#143e50; font-size:.74rem; padding:.35rem; }
+.ref-summary thead tr:first-child th { height:var(--group-height); }
+.ref-summary thead tr:nth-child(2) th { top:var(--group-height); background:#1d5264; }
+.ref-summary thead .sticky-label,.ref-summary thead .sticky-total { z-index:5; background:#143e50; }
+.ref-summary .category-row th,.ref-summary .category-row td { background:#dceef2; font-weight:700; }
+.ref-summary .summary-final th,.ref-summary .summary-final td { background:#e9f2f6; font-weight:700; }
+.ref-summary .quota-below { background:#fff3d9; color:#805700; }
+.ref-summary .quota-met { background:#dcf3e5; color:#216344; }
+.ref-summary .quota-over { background:#f9dfe0; color:#922f36; }
+.ref-summary .count-zero { color:#8493a1; font-weight:400; }
+.ref-summary .count-link { color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+.ref-summary .count-link:hover { color:#087e91; }
+.ref-category-toggle { display:flex; gap:.5rem; align-items:center; text-align:left; border:0; padding:0; background:none; color:inherit; font:inherit; font-weight:700; width:100%; cursor:pointer; }
+.ref-category-toggle[aria-expanded="false"] i { transform:rotate(-90deg); }
+.ref-summary tbody[hidden] { display:none!important; }
+.ref-summary-legend { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; font-size:.74rem; color:#536777; margin:.6rem 0; }
+.ref-summary-legend span { display:inline-flex; align-items:center; gap:.3rem; }
+.ref-summary-legend i { width:.8rem; height:.8rem; border-radius:2px; border:1px solid #cbd9e0; }
+@media(max-width:900px) { .ref-summary-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:575px) { .ref-summary-scroll { --label-width:150px; --total-width:60px; } .ref-summary-card { padding:.6rem; } .ref-summary-card strong { font-size:1.35rem; } }
 .ref-class { white-space: nowrap; }
 .ref-class th,.ref-class td { vertical-align: middle; }
 .ref-class .criterion-cell { text-align: center; min-width: 105px; }
@@ -33,7 +67,7 @@
   border-radius: .5rem;
   margin-bottom: 1.1rem;
 }
-.ref-monitor-filters--summary { grid-template-columns: minmax(90px,110px) minmax(190px,230px) minmax(130px,200px) auto 1fr; }
+.ref-monitor-filters--summary { grid-template-columns: minmax(90px,110px) minmax(190px,230px) minmax(130px,200px) minmax(120px,160px) auto; }
 .ref-monitor-field { min-width: 0; }
 .ref-monitor-field label { display: block; margin-bottom: .35rem; color: #173f63; font-size: .85rem; font-weight: 600; }
 .ref-monitor-field .form-control { width: 100%; height: 2.65rem; padding: .4rem .65rem; line-height: 1.35; font-size: .9rem; }
@@ -41,7 +75,7 @@
 .ref-monitor-filter-actions .btn { min-height: 2.65rem; white-space: nowrap; }
 @media (max-width: 1500px) {
   .ref-monitor-filters { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .ref-monitor-filters--summary { grid-template-columns: repeat(3,minmax(0,1fr)) auto; }
+  .ref-monitor-filters--summary { grid-template-columns: repeat(4,minmax(0,1fr)) auto; }
 }
 @media (max-width: 900px) {
   .ref-monitor-filters, .ref-monitor-filters--summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -53,7 +87,7 @@
 {% endblock %}
 {% block content %}
 <main class="receiving-page">
-  <header class="receiving-hero">
+  <header class="receiving-hero{% if tab == 'summary' %} ref-monitor-hero{% endif %}">
     <div class="receiving-hero-main"><span class="receiving-hero-icon"><i class="fas fa-chart-bar"></i></span>
       <div><h1>Referral Monitoring</h1><p class="receiving-hero-subtitle">Classification and annual counts by sentinel site</p></div>
     </div>
@@ -74,45 +108,69 @@
           <div class="ref-monitor-field"><label for="ref-year">Receipt year</label><input class="form-control" type="number" min="1900" max="2100" name="year" id="ref-year" value="{{ year }}"></div>
           <div class="ref-monitor-field"><label for="ref-stage">Classification stage</label><select class="form-control" name="stage" id="ref-stage"><option value="referral" {% if stage == 'referral' %}selected{% endif %}>Referable — Site ID</option><option value="confirmatory" {% if stage == 'confirmatory' %}selected{% endif %}>Confirmatory — ARSRL ID</option></select></div>
           <div class="ref-monitor-field"><label for="ref-site">Sentinel site</label><select class="form-control" name="site" id="ref-site"><option value="">All sites</option>{% for code in site_codes %}<option value="{{ code }}" {% if code == site %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
+          {% if week_options and tab == 'summary' %}
+          <div class="ref-monitor-field"><label for="ref-week">Site group</label><select class="form-control" name="week" id="ref-week"><option value="">All groups</option>{% for option in week_options %}<option value="{{ option }}" {% if week == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          {% endif %}
           {% if tab == 'classify' %}
+          {% if week %}<input type="hidden" name="week" value="{{ week }}">{% endif %}
+          {% if criterion %}<input type="hidden" name="criterion" value="{{ criterion }}">{% endif %}
+          {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
           <div class="ref-monitor-field"><label for="ref-org">{% if stage == 'referral' %}Site organism{% else %}Confirmed organism{% endif %}</label><select class="form-control" name="organism" id="ref-org"><option value="">All organisms</option>{% for code in organisms %}<option value="{{ code }}" {% if code == organism %}selected{% endif %}>{{ code|upper }}</option>{% endfor %}</select></div>
-          <div class="ref-monitor-field"><label for="ref-status">Classification</label><select class="form-control" id="ref-status" name="tag_status"><option value="">All</option><option value="tagged" {% if tag_status == 'tagged' %}selected{% endif %}>Tagged</option><option value="untagged" {% if tag_status == 'untagged' %}selected{% endif %}>Not tagged</option></select></div>
+          <div class="ref-monitor-field"><label for="ref-status">Classification</label><select class="form-control" id="ref-status" name="tag_status"><option value="">All</option><option value="tagged" {% if tag_status == 'tagged' %}selected{% endif %}>Tagged</option><option value="untagged" {% if tag_status == 'untagged' %}selected{% endif %}>Not tagged</option><option value="n439" {% if tag_status == 'n439' %}selected{% endif %}>FOR N439</option></select></div>
           <div class="ref-monitor-field"><label for="ref-q">Accession or batch</label><input class="form-control" id="ref-q" name="q" value="{{ q }}" placeholder="Search accession or batch"></div>
           {% endif %}
           <div class="ref-monitor-filter-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Apply</button></div>
         </form>
         {% if tab == 'summary' %}
-        <div class="d-flex flex-wrap mb-3" style="gap:.5rem">
-<details class="d-inline-block export-menu position-relative">
-  <summary class="btn btn-sm btn-outline-primary dropdown-toggle" style="cursor:pointer;list-style:none"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</summary>
-  <div class="bg-white border rounded shadow-sm py-1" style="position:absolute;top:100%;left:0;z-index:1050;min-width:10rem;margin-top:.25rem">
-
-          <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
-          <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=csv">CSV</a>
-  </div>
-</details>
+        <div class="ref-summary-cards" aria-label="Receiving totals">
+          {% for row in receiving_rows %}
+          <div class="ref-summary-card"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
+          {% endfor %}
         </div>
-        <p class="small text-muted">Counts are grouped by laboratory receipt year. FOR N439 counts manually tagged isolates once each. Classification totals count distinct isolates; quotas apply per site.</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Summary by sentinel site">
-          <table class="table table-bordered ref-summary mb-0">
-            <thead><tr><th class="sticky-label" rowspan="2">Organism / Criterion</th><th rowspan="2">Total</th>{% for label, codes in groups %}<th colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th>{{ code }}</th>{% endfor %}</tr></thead>
+        <div class="ref-summary-toolbar">
+          <h2>Summary by sentinel site <small class="text-muted">· {{ week|default:"All groups" }}{% if site %} · {{ site }}{% endif %}</small></h2>
+          <details class="d-inline-block export-menu position-relative">
+            <summary class="btn btn-sm btn-outline-primary dropdown-toggle" style="cursor:pointer;list-style:none"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</summary>
+            <div class="bg-white border rounded shadow-sm py-1" style="position:absolute;top:100%;right:0;z-index:1050;min-width:10rem;margin-top:.25rem">
+              <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
+              <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=csv">CSV</a>
+            </div>
+          </details>
+        </div>
+        <div class="ref-summary-legend" aria-label="Annual quota legend">
+          <span><i style="background:#fff3d9"></i>Below quota</span>
+          <span><i style="background:#dcf3e5"></i>Quota met</span>
+          <span><i style="background:#f9dfe0"></i>Above quota</span>
+          <span class="ml-auto">Select linked counts to view isolates.</span>
+        </div>
+        {% if not columns %}<p class="alert alert-info">No sites match the selected group and sentinel site. Choose another group or all sites.</p>{% endif %}
+        <div class="table-responsive ref-summary-scroll" tabindex="0" role="region" aria-label="Summary by sentinel site" style="--site-count:{{ columns|length }}">
+          <table class="table ref-summary mb-0" data-no-sort>
+            <colgroup><col class="summary-label-col"><col class="summary-total-col">{% for code in columns %}<col class="summary-site-col">{% endfor %}</colgroup>
+            <thead><tr><th scope="col" class="sticky-label" rowspan="2">Organism / Criterion</th><th scope="col" class="sticky-total" rowspan="2">Total</th>{% for label, codes in groups %}<th scope="colgroup" colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th scope="col">{{ code }}</th>{% endfor %}</tr></thead>
             <tbody>
-            {% for row in receiving_rows %}<tr><th class="sticky-label">{{ row.label }}</th><td>{{ row.total }}</td>{% for count in row.counts %}<td>{{ count }}</td>{% endfor %}</tr>{% endfor %}
+            {% for row in receiving_rows %}
+            <tr><th scope="row" class="sticky-label">{{ row.label }}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
+            {% endfor %}
+            </tbody>
             {% for category in categories %}
-            <tr class="category-row"><th class="sticky-label">{{ category.label }}</th><td>{{ category.total }}</td>{% for count in category.counts %}<td>{{ count }}</td>{% endfor %}</tr>
+            <tbody>
+            <tr class="category-row"><th scope="row" class="sticky-label"><button type="button" class="ref-category-toggle" aria-expanded="true" aria-controls="ref-category-{{ forloop.counter }}"><i class="fas fa-chevron-down" aria-hidden="true"></i>{{ category.label }}</button></th>{% include "laboratory/includes/referral_summary_counts.html" with row=category %}</tr>
+            </tbody>
+            <tbody id="ref-category-{{ forloop.counter }}">
             {% for row in category.rows %}
-            <tr><th class="sticky-label">{{ row.organism }} · {{ row.label }}{% if row.quota %}<small class="text-muted"> ({{ row.quota }}/site)</small>{% endif %}</th><td>{{ row.total }}</td>
-              {% for code,count in row.cells %}<td class="{% if row.quota and count > row.quota %}quota-over{% elif row.quota and count == row.quota %}quota-met{% endif %}">{% if count %}<a href="?tab=classify&amp;year={{ year }}&amp;stage={{ stage }}&amp;site={{ code|urlencode }}&amp;criterion={{ row.id }}">{{ count }}</a>{% else %}0{% endif %}</td>{% endfor %}
-            </tr>
+            <tr><th scope="row" class="sticky-label">{{ row.organism }} · {{ row.label }}{% if row.quota %}<small class="text-muted"> ({{ row.quota }}/site)</small>{% endif %}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
             {% endfor %}
+            </tbody>
             {% endfor %}
-            <tr class="font-weight-bold"><th class="sticky-label">Total distinct classified isolates</th><td>{{ unique_total }}</td>{% for count in unique_counts %}<td>{{ count }}</td>{% endfor %}</tr>
+            <tbody>
+            <tr class="summary-final"><th scope="row" class="sticky-label">Total distinct classified isolates</th>{% include "laboratory/includes/referral_summary_counts.html" with row=unique_row %}</tr>
             </tbody>
           </table>
         </div>
-        <p class="small text-muted mt-3 mb-0">Concordance pass/fail rows are not included until their definitions are confirmed.</p>
+        <p class="small text-muted mt-3 mb-0">Counts use laboratory receipt year. FOR N439 counts manually tagged isolates once each. Classification totals count distinct isolates; quotas apply per site. Concordance pass/fail rows are not included until their definitions are confirmed.</p>
         {% else %}
-        {% if criterion %}<p class="small">Showing accessions contributing to a summary criterion. <a href="?tab=classify&amp;{{ common_query }}">Clear criterion filter</a></p>{% endif %}
+        {% if criterion or category or week or tag_status == "n439" %}<p class="small">Showing {% if tag_status == "n439" %}FOR N439 isolates{% elif criterion or category %}accessions contributing to the selected summary classification{% else %}isolates{% endif %}{% if week %} · {{ week }}{% endif %}. <a href="?tab=summary&amp;{{ common_query }}">Back to summary</a> · <a href="?tab=classify&amp;year={{ year }}&amp;stage={{ stage }}&amp;site={{ site|urlencode }}">Clear drill-down filters</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}
         {% if class_rows and not matrix_has_editable %}
         <div class="alert alert-warning mb-3" role="status">
@@ -196,10 +254,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     matrix.addEventListener("change", updateTotals);
   }
+  document.querySelectorAll(".ref-category-toggle").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const rows = document.getElementById(button.getAttribute("aria-controls"));
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      rows.hidden = expanded;
+      button.setAttribute("aria-expanded", String(!expanded));
+    });
+  });
   const stage = document.getElementById("ref-stage");
   stage.addEventListener("change", function () {
     const organism = document.getElementById("ref-org");
     if (organism) organism.value = "";
+    ["criterion", "category"].forEach(function (name) {
+      const filter = stage.form.elements.namedItem(name);
+      if (filter) filter.value = "";
+    });
     stage.form.submit();
   });
 });

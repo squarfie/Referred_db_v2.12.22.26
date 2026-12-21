@@ -40,21 +40,35 @@ def filters(request):
     stage = request.GET.get("stage", STAGE.REFERRAL)
     if stage not in STAGE.values:
         stage = STAGE.REFERRAL
+    week = request.GET.get("week", "")
+    if year != 2026 or week not in {label for label, _ in SITE_GROUPS} | {"Other sites"}:
+        week = ""
     return {
-        "year": year, "stage": stage,
+        "year": year, "stage": stage, "week": week,
         "site": request.GET.get("site", "").strip()[:100],
         "organism": request.GET.get("organism", "").strip()[:20],
         "q": request.GET.get("q", "").strip()[:100],
         "tag_status": request.GET.get("tag_status", ""),
         "criterion": request.GET.get("criterion", ""),
+        "category": request.GET.get("category", "").strip()[:100],
     }
+
+
+def restrict_week(qs, f, site_field):
+    week = f.get("week")
+    if f["year"] != 2026 or not week:
+        return qs
+    if week == "Other sites":
+        return qs.exclude(**{site_field + "__in": [code for _, codes in SITE_GROUPS for code in codes]})
+    codes = dict(SITE_GROUPS).get(week)
+    return qs.filter(**{site_field + "__in": codes}) if codes else qs
 
 
 def cohort(f):
     qs = LaboratoryIsolate.objects.filter(**{RECEIPT + "__lab_date_received__year": f["year"]})
     if f["site"]:
         qs = qs.filter(**{RECEIPT + "__site__SiteCode__iexact": f["site"]})
-    return qs
+    return restrict_week(qs, f, RECEIPT + "__site__SiteCode")
 
 
 def site_groups(f, site_codes):
@@ -67,7 +81,8 @@ def site_groups(f, site_codes):
                      (not f["site"] or code.upper() == f["site"].upper())})
     if extras:
         groups.append(("Other sites" if f["year"] == 2026 else "Sites", extras))
-    return [(label, codes) for label, codes in groups if codes]
+    return [(label, codes) for label, codes in groups
+            if codes and (not f.get("week") or label == f["week"])]
 
 
 def summary_data(f, site_codes):
@@ -76,6 +91,7 @@ def summary_data(f, site_codes):
     receipts = LaboratoryReceiving.objects.filter(receipt__lab_date_received__year=f["year"])
     if f["site"]:
         receipts = receipts.filter(receipt__site__SiteCode__iexact=f["site"])
+    receipts = restrict_week(receipts, f, "receipt__site__SiteCode")
     totals = {row["receipt__site__SiteCode"]: row for row in receipts.values("receipt__site__SiteCode").annotate(
         received=Sum("total_isolates_received"), rejected=Sum("isolates_rejected"), accepted=Sum("isolates_accepted"))}
     rows = []
@@ -108,7 +124,7 @@ def summary_data(f, site_codes):
         category = criterion.category
         if category.code not in categories:
             counts = [len(by_category[category.code][code]) for code in sites]
-            categories[category.code] = {"label": category.label, "counts": counts, "total": sum(counts), "rows": []}
+            categories[category.code] = {"id": category.code, "label": category.label, "counts": counts, "total": sum(counts), "rows": []}
         code = criterion.organism.Whonet_Org_Code if criterion.organism else criterion.Ref_Org_Code
         counts = [len(by_criterion[criterion.pk][site]) for site in sites]
         categories[category.code]["rows"].append({
@@ -198,8 +214,9 @@ def monitoring(request):
     site_codes = sorted(set(code for code in sites if code) |
                         {code for code in cohort(f).values_list(RECEIPT + "__site__SiteCode", flat=True).distinct() if code})
     context = {**f, "tab": tab, "site_codes": site_codes, "can_edit": can_edit_stage(request.user, f["stage"])}
-    common = {key: f[key] for key in ("year", "stage", "site") if f[key]}
+    common = {key: f[key] for key in ("year", "stage", "site", "week") if f[key]}
     context["common_query"] = urlencode(common)
+    context["week_options"] = [label for label, _ in SITE_GROUPS] + ["Other sites"] if f["year"] == 2026 else []
     if tab == "summary":
         groups, columns, rows, categories, unique_counts = summary_data(f, site_codes)
         if request.GET.get("export"):
@@ -213,8 +230,31 @@ def monitoring(request):
                 yield ("All classifications", "", "Distinct isolates", None, sum(unique_counts), *unique_counts)
             return export_table(f"referral-summary-{f['year']}-{f['stage']}", request.GET["export"],
                                 ["Category", "Organism", "Criterion", "Annual quota", "Total", *columns], export_rows())
+        def drilldown(row, selection=None, stage=None):
+            """Use exactly the visible summary cohort; links are generated only for nonzero counts."""
+            params = {**common, "tab": "classify", **(selection or {})}
+            if stage:
+                params["stage"] = stage
+            row["total_url"] = "?" + urlencode(params) if selection and row["total"] else ""
+            row["display_cells"] = [
+                {"code": code, "count": count,
+                 "url": "?" + urlencode({**params, "site": code}) if selection and count else ""}
+                for code, count in zip(columns, row["counts"])
+            ]
+
+        for row in rows:
+            is_n439 = row.get("export_category") == "N439"
+            # N439 is isolate-level and also includes isolates awaiting confirmatory ID.
+            drilldown(row, {"tag_status": "n439"} if is_n439 else None,
+                      STAGE.REFERRAL if is_n439 else None)
+        for category in categories:
+            drilldown(category, {"category": category["id"]})
+            for row in category["rows"]:
+                drilldown(row, {"criterion": row["id"]})
+        unique = {"total": sum(unique_counts), "counts": unique_counts}
+        drilldown(unique, {"tag_status": "tagged"})
         context.update(groups=groups, columns=columns, receiving_rows=rows, categories=categories,
-                       unique_counts=unique_counts, unique_total=sum(unique_counts))
+                       unique_counts=unique_counts, unique_total=sum(unique_counts), unique_row=unique)
     else:
         qs = cohort(f).select_related("accession_range__laboratory_receiving__receipt__site").prefetch_related("referral_tags__criterion", "referral_tags__tagged_by")
         org_field = "site_organism_code" if f["stage"] == STAGE.REFERRAL else "approved_organism_code"
@@ -231,6 +271,10 @@ def monitoring(request):
             qs = qs.filter(pk__in=tagged.values("isolate_id"))
         elif f["tag_status"] == "untagged":
             qs = qs.exclude(pk__in=tagged.values("isolate_id"))
+        elif f["tag_status"] == "n439":
+            qs = qs.filter(for_n439=True)
+        if f["category"]:
+            qs = qs.filter(pk__in=tagged.filter(criterion__category_id=f["category"]).values("isolate_id"))
         if f["criterion"].isdecimal() and len(f["criterion"]) <= 18:
             qs = qs.filter(pk__in=tagged.filter(criterion_id=int(f["criterion"])).values("isolate_id"))
         page = Paginator(qs.order_by("accession_number"), 25).get_page(request.GET.get("page"))

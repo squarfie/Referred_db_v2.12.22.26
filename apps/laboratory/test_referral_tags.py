@@ -318,3 +318,39 @@ class ReferralTagTests(TestCase):
         audit_count = ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count()
         self.client.post(save_url, data)
         self.assertEqual(ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count(), audit_count)
+
+    def test_summary_week_filter_links_and_export_use_the_same_cohort(self):
+        receipt = self.isolate.accession_range.laboratory_receiving.receipt
+        receipt.site = SiteData.objects.create(SiteCode="CRH", SiteName="Week one site")
+        receipt.save(update_fields=["site"])
+        self.isolate.for_n439 = True
+        self.isolate.save(update_fields=["for_n439"])
+        self.client.force_login(self.lab_user)
+        self.post_tag("referral", self.referral)
+        url = reverse("laboratory_referral_monitoring")
+        response = self.client.get(url, {"year": 2026, "week": "Week 1", "tab": "summary"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["columns"], ["CRH", "ONP", "RTH", "ZPH", "ZMC"])
+        self.assertEqual(response.context["unique_total"], 1)
+        self.assertEqual(response.context["receiving_rows"][3]["total"], 1)
+        self.assertContains(response, 'class="sticky-total"')
+        self.assertContains(response, 'aria-controls="ref-category-1"')
+        for row in (response.context["receiving_rows"][3],
+                    response.context["categories"][0],
+                    response.context["categories"][0]["rows"][0],
+                    response.context["unique_row"]):
+            for link in (row["total_url"], row["display_cells"][0]["url"]):
+                detail = self.client.get(url + link)
+                self.assertEqual(detail.status_code, 200)
+                self.assertEqual(detail.context["page"].paginator.count, 1)
+        other = self.client.get(url, {"year": 2026, "week": "Week 2"})
+        self.assertEqual(other.context["unique_total"], 0)
+        self.assertEqual(other.context["receiving_rows"][3]["total"], 0)
+        self.assertEqual(other.context["receiving_rows"][0]["total"], 0)
+        export = self.client.get(url, {"year": 2026, "week": "Week 1", "export": "csv"})
+        import csv
+        header = next(csv.reader(export.content.decode("utf-8-sig").splitlines()))
+        self.assertEqual(header[-5:], ["CRH", "ONP", "RTH", "ZPH", "ZMC"])
+        invalid = self.client.get(url, {"year": 2025, "week": "Week 1"})
+        self.assertEqual(invalid.context["week"], "")
+        self.assertEqual(invalid.context["week_options"], [])

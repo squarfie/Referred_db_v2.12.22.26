@@ -189,6 +189,7 @@ class ReferralTagTests(TestCase):
         Antibiotic_List.objects.create(Whonet_Abx="GEN_ND10", Abx_code="GEN", For_N439=True)
         Antibiotic_List.objects.create(Whonet_Abx="AMP_NM", Abx_code="AMP", For_N439=True)
         Antibiotic_List.objects.create(Whonet_Abx="MEM_NM", Abx_code="MEM", For_N439=False)
+        Antibiotic_List.objects.create(Whonet_Abx="TCY_NM", Abx_code="TCY", For_N439=True)
         final = Final_Data.objects.create(
             f_AccessionNo=self.isolate.accession_number, f_SiteCode="RI",
             f_Referral_Date=date(2025, 12, 31),
@@ -209,6 +210,7 @@ class ReferralTagTests(TestCase):
         entry(ab_Abx_code="MEM_NM", ab_MIC_value=2)  # not flagged
         # Retested drug must not satisfy a different antibiotic.
         entry(ab_Retest_Abx_code="MEM_NM", ab_Retest_MICValue=2)
+        entry(ab_Retest_Abx_code="TCY_NM", ab_Retest_MICValue=2)  # ARSRL-only result
 
         # Legacy final records have no Laboratory Receiving accession.
         SiteData.objects.create(SiteCode="CRH", SiteName="Other Site")
@@ -223,42 +225,49 @@ class ReferralTagTests(TestCase):
         self.client.force_login(self.lab_user)
         url = reverse("laboratory_referral_monitoring")
 
-        def n439_row(**filters):
+        def n439_rows(**filters):
             response = self.client.get(url, {"year": 2026, "tab": "summary", **filters})
             self.assertEqual(response.status_code, 200)
             rows = response.context["receiving_rows"]
-            self.assertEqual([row["label"] for row in rows][:5],
-                             ["Overall Received", "Overall Rejected", "Overall Accepted", "FOR N439",
-                              "N439 - Missing antibiotic results"])
+            self.assertEqual([row["label"] for row in rows][:6],
+                             ["Overall Received", "Overall Rejected", "Overall Accepted",
+                              "FOR N439 - Tagged Isolates", "N439 - Site Tested (AST)",
+                              "N439 - ARSRL Not Tested (AST)"])
             self.assertEqual(rows[3]["total"], 0)
-            return rows[4], response.context["columns"]
+            return rows[4], rows[5], response.context["columns"]
 
-        row, columns = n439_row()
-        self.assertEqual(row["total"], 3)
-        self.assertEqual(row["counts"][columns.index("RI")], 2)
-        self.assertEqual(row["counts"][columns.index("CRH")], 1)
-        self.assertEqual(n439_row(site="RI")[0]["total"], 2)
-        self.assertEqual(n439_row(year=2025)[0]["total"], 1)
-        self.assertEqual(n439_row(stage="confirmatory")[0]["total"], 3)
+        site_row, missing_row, columns = n439_rows()
+        self.assertEqual(site_row["total"], 4)
+        self.assertEqual(missing_row["total"], 3)
+        self.assertEqual(site_row["counts"][columns.index("RI")], 3)
+        self.assertEqual(missing_row["counts"][columns.index("RI")], 2)
+        self.assertEqual(site_row["counts"][columns.index("CRH")], 1)
+        self.assertEqual(missing_row["counts"][columns.index("CRH")], 1)
+        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [3, 2])
+        self.assertEqual([row["total"] for row in n439_rows(year=2025)[:2]], [1, 1])
+        self.assertEqual([row["total"] for row in n439_rows(stage="confirmatory")[:2]], [4, 3])
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
-        self.assertContains(export, "N439,,FOR N439,,0,0")
-        self.assertContains(export, "N439,,N439 - Missing antibiotic results,,2,2")
+        self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,0,0")
+        self.assertContains(export, "N439,,N439 - Site Tested (AST),,3,3")
+        self.assertContains(export, "N439,,N439 - ARSRL Not Tested (AST),,2,2")
         from io import BytesIO
         from openpyxl import load_workbook
         xlsx = self.client.get(url, {"year": 2026, "site": "RI", "export": "xlsx"})
         self.assertEqual(xlsx.status_code, 200)
         workbook = load_workbook(BytesIO(xlsx.content), read_only=True)
         try:
-            self.assertIn(("N439", None, "N439 - Missing antibiotic results", None, 2, 2),
-                          list(workbook.active.values))
+            exported = list(workbook.active.values)
+            self.assertIn(("N439", None, "FOR N439 - Tagged Isolates", None, 0, 0), exported)
+            self.assertIn(("N439", None, "N439 - Site Tested (AST)", None, 3, 3), exported)
+            self.assertIn(("N439", None, "N439 - ARSRL Not Tested (AST)", None, 2, 2), exported)
         finally:
             workbook.close()
 
-        # A newly encoded ARSRL result immediately removes that missing drug.
+        # New ARSRL results change the missing count, not the site-tested count.
         entry(ab_Retest_Abx_code="CIP_NM", ab_Retest_MICValue=0)
-        self.assertEqual(n439_row(site="RI")[0]["total"], 1)
+        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [3, 1])
         Antibiotic_List.objects.filter(Abx_code="AMP").update(For_N439=False)
-        self.assertEqual(n439_row(site="RI")[0]["total"], 0)
+        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [2, 0])
 
     def test_manual_n439_is_independent_of_organism_criteria_and_automatic_count(self):
         self.referral.delete()
@@ -281,12 +290,13 @@ class ReferralTagTests(TestCase):
 
         summary = self.client.get(url, {"year": 2026, "tab": "summary", "site": "RI"})
         rows = summary.context["receiving_rows"]
-        self.assertEqual(rows[3]["label"], "FOR N439")
+        self.assertEqual(rows[3]["label"], "FOR N439 - Tagged Isolates")
         self.assertEqual(rows[3]["total"], 1)
         self.assertEqual(rows[4]["total"], 0)
+        self.assertEqual(rows[5]["total"], 0)
         self.assertEqual(self.client.get(url, {"year": 2025, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
-        self.assertContains(export, "N439,,FOR N439,,1,1")
+        self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,1,1")
 
         # Same isolate-level tag is visible in the confirmatory stage.
         self.client.force_login(self.main_user)

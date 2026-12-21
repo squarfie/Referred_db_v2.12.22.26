@@ -72,9 +72,9 @@ def site_groups(f, site_codes):
 
 
 def summary_data(f, site_codes):
-    n439_by_site = n439_counts_by_site(f["year"], f["site"])
+    n439_site_tested, n439_ars_not_tested = n439_counts_by_site(f["year"], f["site"])
     known_sites = {code.upper() for code in site_codes}
-    extra_sites = [code for code in n439_by_site if code not in known_sites]
+    extra_sites = [code for code in n439_site_tested if code not in known_sites]
     groups = site_groups(f, [*site_codes, *extra_sites])
     sites = [code for _, codes in groups for code in codes]
     receipts = LaboratoryReceiving.objects.filter(receipt__lab_date_received__year=f["year"])
@@ -91,11 +91,15 @@ def summary_data(f, site_codes):
     manual_by_site = dict(cohort(f).filter(for_n439=True).order_by().values(site_field)
                           .annotate(total=Count("pk")).values_list(site_field, "total"))
     manual_counts = [manual_by_site.get(code, 0) for code in sites]
-    rows.append({"label": "FOR N439", "counts": manual_counts, "total": sum(manual_counts),
-                 "export_category": "N439"})
-    n439_counts = [n439_by_site.get(code.upper(), 0) for code in sites]
-    rows.append({"label": "N439 - Missing antibiotic results", "counts": n439_counts,
-                 "total": sum(n439_counts), "export_category": "N439"})
+    rows.append({"label": "FOR N439 - Tagged Isolates", "counts": manual_counts,
+                 "total": sum(manual_counts), "export_category": "N439"})
+    for label, by_site in (
+        ("N439 - Site Tested (AST)", n439_site_tested),
+        ("N439 - ARSRL Not Tested (AST)", n439_ars_not_tested),
+    ):
+        counts = [by_site.get(code.upper(), 0) for code in sites]
+        rows.append({"label": label, "counts": counts, "total": sum(counts),
+                     "export_category": "N439"})
 
     tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"])
     by_criterion = defaultdict(lambda: defaultdict(set))

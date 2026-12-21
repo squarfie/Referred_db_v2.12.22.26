@@ -1,4 +1,4 @@
-"""Count site-tested antibiotics lacking a corresponding Final Data ARSRL result."""
+"""Count site-tested flagged antibiotics and the subset lacking a Final Data ARSRL result."""
 from collections import Counter, defaultdict
 
 from django.db.models import OuterRef, Subquery
@@ -28,7 +28,9 @@ def _antibiotic_code(whonet, base):
 
 
 def counts_by_site(year, site=""):
-    """Count distinct (Final Data isolate, flagged antibiotic) pairs.
+    """Return (site-tested counts, ARSRL-not-tested counts) by sentinel site.
+
+    Each count uses distinct (Final Data isolate, flagged antibiotic) pairs.
 
     A retest for the same antibiotic by either method, even on a separate
     entry, satisfies the requirement. Use receipt date/site when available;
@@ -43,7 +45,7 @@ def counts_by_site(year, site=""):
         if code
     }
     if not flagged:
-        return {}
+        return {}, {}
 
     receiving = LaboratoryIsolate.objects.filter(accession_number=OuterRef("f_AccessionNo"))
     receipt = "accession_range__laboratory_receiving__receipt"
@@ -83,9 +85,11 @@ def counts_by_site(year, site=""):
         if ars_code in flagged and _tested(*row[11:]):
             tested_by_ars[isolate_id].add(ars_code)
 
-    counts = Counter()
+    site_counts = Counter()
+    missing_counts = Counter()
     for isolate_id, antibiotics in tested_by_site.items():
         site_code = site_by_id.get(isolate_id)
         if site_code:
-            counts[site_code] += len(antibiotics - tested_by_ars[isolate_id])
-    return dict(counts)
+            site_counts[site_code] += len(antibiotics)
+            missing_counts[site_code] += len(antibiotics - tested_by_ars[isolate_id])
+    return dict(site_counts), dict(missing_counts)

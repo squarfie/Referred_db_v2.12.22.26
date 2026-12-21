@@ -201,6 +201,11 @@
         <div class="alert alert-warning mb-3" role="status">
           {% if not active_stage_criteria_count %}No active referral criteria are enabled for this stage.
           {% else %}No active criteria enabled for this stage match the organisms on this page.{% endif %}
+          {% if matrix_status_messages %}
+          <ul class="mt-2 mb-2">
+            {% for status in matrix_status_messages %}<li>{{ status }}</li>{% endfor %}
+          </ul>
+          {% endif %}
           Add or enable the corresponding organism criteria in Settings. The FOR N439 checkbox remains available.
           {% if user_access.nav_can_view_settings %}<a href="{% url 'settings_page' %}?tab=ref_criteria" class="alert-link">Open Referrable Criteria</a>{% endif %}
         </div>

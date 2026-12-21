@@ -336,6 +336,11 @@ def monitoring(request):
                     break
         context["matrix_open_category"] = open_category
         context["matrix_has_editable"] = any(row["can_save"] for row in context["class_rows"])
+        # A page with no category cards still needs to explain why its
+        # isolates cannot be tagged. Deduplicate identical organism messages.
+        context["matrix_status_messages"] = sorted({
+            row["criterion_status"] for row in context["class_rows"] if row["criterion_status"]
+        })
         context["matrix_colspan"] = len(context["matrix_columns"]) + 6
         context["matrix_n439_total"] = sum(row["isolate"].for_n439 for row in context["class_rows"])
         context["active_stage_criteria_count"] = Referral_Criteria.objects.filter(

@@ -182,8 +182,19 @@ class ReferralTagTests(TestCase):
         self.assertContains(response, 'class="matrix-checkbox"')
         legacy.delete()
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
-        self.assertContains(response, "No referral criteria configured for KPN.")
+        self.assertContains(response, "No referral criteria configured for KPN.", count=1)
+        self.assertEqual(response.context["matrix_categories"], [])
+        self.assertEqual(response.context["matrix_status_messages"], ["No referral criteria configured for KPN."])
         self.assertNotContains(response, 'class="matrix-checkbox"')
+        self.assertContains(response, 'class="matrix-n439-checkbox"')
+        # Active criteria for a different organism should not hide the
+        # organism-specific explanation or make its checkbox editable.
+        self.confirmed.available_for_referral = True
+        self.confirmed.save(update_fields=["available_for_referral"])
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
+        self.assertContains(response, "No active criteria enabled for this stage match the organisms on this page.")
+        self.assertContains(response, "No referral criteria configured for KPN.")
+        self.assertFalse(response.context["matrix_categories"][0]["rows"][0]["cells"][0]["editable"])
 
     def test_n439_ast_calculations_retained_but_omitted_from_referral_summary(self):
         Antibiotic_List.objects.create(Whonet_Abx="CIP_NM", Abx_code="CIP", For_N439=True)

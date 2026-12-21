@@ -92,7 +92,7 @@
   </div>
 </details>
         </div>
-        <p class="small text-muted">Counts are grouped by laboratory receipt year. Classification counts use saved criteria for the selected stage. Category totals count distinct isolates. Quotas apply per site.</p>
+        <p class="small text-muted">Counts are grouped by laboratory receipt year. FOR N439 uses Final Data (referral year for older records without a receipt) and counts each flagged antibiotic tested at the site but not by ARSRL. Classification totals count distinct isolates; quotas apply per site.</p>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Summary by sentinel site">
           <table class="table table-bordered ref-summary mb-0">
             <thead><tr><th class="sticky-label" rowspan="2">Organism / Criterion</th><th rowspan="2">Total</th>{% for label, codes in groups %}<th colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th>{{ code }}</th>{% endfor %}</tr></thead>
@@ -110,7 +110,7 @@
             </tbody>
           </table>
         </div>
-        <p class="small text-muted mt-3 mb-0">N439 test-result and concordance rows are not included until their pass/fail definitions are confirmed.</p>
+        <p class="small text-muted mt-3 mb-0">Concordance pass/fail rows are not included until their definitions are confirmed.</p>
         {% else %}
         {% if criterion %}<p class="small">Showing accessions contributing to a summary criterion. <a href="?tab=classify&amp;{{ common_query }}">Clear criterion filter</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}

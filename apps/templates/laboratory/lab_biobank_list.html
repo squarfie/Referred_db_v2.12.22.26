@@ -53,8 +53,13 @@
 <div class="receiving-card-body">
 <form method="get" class="form-row align-items-end mb-3"><input type="hidden" name="tab" value="{{ selected_tab }}"><div class="col-md-6 mb-2"><label for="bank-q">Search accession, site, or batch range</label><input id="bank-q" name="q" value="{{ query }}" class="form-control" placeholder="Accession number, site code, or 0001-0005"></div><div class="col-md-auto mb-2"><div class="receiving-action-group"><button type="submit" class="btn btn-primary mb-0">Search</button>{% if query %}<a href="?tab={{ selected_tab }}" class="btn btn-outline-secondary mb-0">Clear</a>{% endif %}</div></div></form>
 <div class="d-flex flex-wrap mb-3" style="gap:.5rem">
-  <a class="btn btn-sm btn-outline-success" href="{% url 'laboratory_biobank_export' 'xlsx' %}?tab={{ selected_tab|urlencode }}&amp;q={{ query|urlencode }}"><i class="fas fa-file-excel mr-1"></i>Export Excel</a>
-  <a class="btn btn-sm btn-outline-primary" href="{% url 'laboratory_biobank_export' 'csv' %}?tab={{ selected_tab|urlencode }}&amp;q={{ query|urlencode }}"><i class="fas fa-download mr-1"></i>Export CSV</a>
+<div class="dropdown d-inline-block">
+  <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</button>
+  <div class="dropdown-menu dropdown-menu-right">
+  <a class="dropdown-item" href="{% url 'laboratory_biobank_export' 'xlsx' %}?tab={{ selected_tab|urlencode }}&amp;q={{ query|urlencode }}"><i class="fas fa-file-excel mr-1"></i>Excel</a>
+  <a class="dropdown-item" href="{% url 'laboratory_biobank_export' 'csv' %}?tab={{ selected_tab|urlencode }}&amp;q={{ query|urlencode }}"><i class="fas fa-download mr-1"></i>CSV</a>
+  </div>
+</div>
 </div>
 <p class="small text-muted">Tab counts are accessions. Expand a site batch to view its matching accessions. Print batch stickers includes all eligible accessions in that site's batch.</p>
 {% for inventory_batch in inventory_batches %}

@@ -579,12 +579,17 @@
           <p class="page-subtitle">Detailed concordance analysis snapshot report</p>
         </div>
         <div class="action-buttons d-flex gap-2">
-          <a href="{% url 'export_concordance_report_excel' report.id %}" class="btn-export-excel">
+<div class="dropdown d-inline-block">
+  <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</button>
+  <div class="dropdown-menu dropdown-menu-right">
+          <a href="{% url 'export_concordance_report_excel' report.id %}" class="dropdown-item">
             <i class="fas fa-file-excel"></i> Excel
           </a>
-          <a href="{% url 'export_concordance_report_pdf' report.id %}" class="btn-export-pdf" target="_blank">
+          <a href="{% url 'export_concordance_report_pdf' report.id %}" class="dropdown-item" target="_blank">
             <i class="fas fa-file-pdf"></i> PDF
           </a>
+  </div>
+</div>
           <button class="btn-back" onclick="history.back()">
             <i class="fas fa-arrow-left"></i> Back
           </button>

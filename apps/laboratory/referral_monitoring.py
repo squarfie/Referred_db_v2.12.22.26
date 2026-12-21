@@ -15,6 +15,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.home.models import Referral_Criteria, SiteData
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReceiving, LaboratoryReferralTag
+from .n439 import counts_by_site as n439_counts_by_site
 from .permissions import lab_worklist_required
 from .referral_tags import can_edit_stage, organism_criteria, referral_tag_context, replace_referral_tags
 from .report_exports import export_table
@@ -71,7 +72,10 @@ def site_groups(f, site_codes):
 
 
 def summary_data(f, site_codes):
-    groups = site_groups(f, site_codes)
+    n439_by_site = n439_counts_by_site(f["year"], f["site"])
+    known_sites = {code.upper() for code in site_codes}
+    extra_sites = [code for code in n439_by_site if code not in known_sites]
+    groups = site_groups(f, [*site_codes, *extra_sites])
     sites = [code for _, codes in groups for code in codes]
     receipts = LaboratoryReceiving.objects.filter(receipt__lab_date_received__year=f["year"])
     if f["site"]:
@@ -82,6 +86,10 @@ def summary_data(f, site_codes):
     for key, label in (("received", "Overall Received"), ("rejected", "Overall Rejected"), ("accepted", "Overall Accepted")):
         counts = [totals.get(code, {}).get(key, 0) or 0 for code in sites]
         rows.append({"label": label, "counts": counts, "total": sum(counts)})
+
+    n439_counts = [n439_by_site.get(code.upper(), 0) for code in sites]
+    rows.append({"label": "FOR N439", "counts": n439_counts, "total": sum(n439_counts),
+                 "export_category": "N439"})
 
     tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"])
     by_criterion = defaultdict(lambda: defaultdict(set))
@@ -198,7 +206,7 @@ def monitoring(request):
         if request.GET.get("export"):
             def export_rows():
                 for row in rows:
-                    yield ("Receiving", "", row["label"], None, row["total"], *row["counts"])
+                    yield (row.get("export_category", "Receiving"), "", row["label"], None, row["total"], *row["counts"])
                 for category in categories:
                     yield (category["label"], "", "Distinct isolates", None, category["total"], *category["counts"])
                     for row in category["rows"]:

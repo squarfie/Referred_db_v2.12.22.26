@@ -41,6 +41,49 @@
   #ref_criteria_tab .referral-tagging-option small {
     display: block;
   }
+  #ref_criteria_tab .referral-selected-summary {
+    margin-top: .45rem;
+    padding: .5rem .65rem;
+    border: 1px solid #d5e5ee;
+    border-radius: .4rem;
+    background: #f5fafc;
+    color: #173f63;
+  }
+  #ref_criteria_tab .referral-selected-count {
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  #ref_criteria_tab .referral-selected-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+  #ref_criteria_tab .referral-selected-items:not(:empty) {
+    margin-top: .4rem;
+  }
+  #ref_criteria_tab .referral-selected-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    max-width: 100%;
+    padding: .25rem .5rem;
+    border: 1px solid #b9dce5;
+    border-radius: .35rem;
+    background: #e4f4f7;
+    color: #14536a;
+    font-size: .8rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  #ref_criteria_tab .referral-selected-item:hover,
+  #ref_criteria_tab .referral-selected-item:focus-visible {
+    border-color: #167e91;
+    background: #d4edf2;
+  }
+  #ref_criteria_tab .referral-selected-item:disabled { cursor: default; }
+  #ref_criteria_tab .referral-selected-item span:last-child { flex-shrink: 0; }
 </style>
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
@@ -136,6 +179,10 @@
             <div class="input-group-append"><button type="button" id="referral-specimen-search-button" class="btn btn-primary"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button></div>
           </div>
           {{ ref_criteria_form.specimens }}
+          <div class="referral-selected-summary" id="referral-specimen-search-selected">
+            <div class="referral-selected-count" role="status" aria-live="polite"></div>
+            <div class="referral-selected-items"></div>
+          </div>
           <small id="referral-specimen-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           <small class="form-text text-muted">{{ ref_criteria_form.specimens.help_text }}</small>
           {% for error in ref_criteria_form.specimens.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
@@ -173,6 +220,10 @@
             <div class="input-group-append"><button type="button" id="referral-phenotype-pre-search-button" class="btn btn-primary"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button></div>
           </div>
           {{ ref_criteria_form.phenotype_pre }}
+          <div class="referral-selected-summary" id="referral-phenotype-pre-search-selected">
+            <div class="referral-selected-count" role="status" aria-live="polite"></div>
+            <div class="referral-selected-items"></div>
+          </div>
           <small id="referral-phenotype-pre-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           {% for error in ref_criteria_form.phenotype_pre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
@@ -183,6 +234,10 @@
             <div class="input-group-append"><button type="button" id="referral-phenotype-post-search-button" class="btn btn-primary"><i class="fas fa-search mr-1" aria-hidden="true"></i>Search</button></div>
           </div>
           {{ ref_criteria_form.phenotype_post }}
+          <div class="referral-selected-summary" id="referral-phenotype-post-search-selected">
+            <div class="referral-selected-count" role="status" aria-live="polite"></div>
+            <div class="referral-selected-items"></div>
+          </div>
           <small id="referral-phenotype-post-search-status" class="form-text text-muted" role="status" aria-live="polite"></small>
           {% for error in ref_criteria_form.phenotype_post.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
@@ -200,6 +255,10 @@
             </div>
             <div class="col-lg-7">
               {{ ref_criteria_form.antibiotics }}
+          <div class="referral-selected-summary" id="referral-antibiotic-search-selected">
+            <div class="referral-selected-count" role="status" aria-live="polite"></div>
+            <div class="referral-selected-items"></div>
+          </div>
             </div>
           </div>
           <small class="form-text text-muted">{{ ref_criteria_form.antibiotics.help_text }}</small>
@@ -512,8 +571,37 @@
     const select = document.getElementById(selectId);
     const button = document.getElementById(searchId + '-button');
     const status = document.getElementById(searchId + '-status');
-    if (!search || !select || !button || !status) return;
+    const summary = document.getElementById(searchId + '-selected');
+    if (!search || !select || !button || !status || !summary) return;
+    const count = summary.querySelector('.referral-selected-count');
+    const items = summary.querySelector('.referral-selected-items');
     const options = Array.from(select.options).map(option => option.cloneNode(true));
+
+    function renderSelection() {
+      const selected = Array.from(select.selectedOptions);
+      count.textContent = selected.length ? selected.length + ' selected' : 'No items selected';
+      items.replaceChildren();
+      selected.forEach(option => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'referral-selected-item';
+        chip.disabled = select.disabled;
+        chip.setAttribute('aria-label', 'Remove ' + option.text);
+        chip.title = 'Remove ' + option.text;
+        const name = document.createElement('span');
+        name.textContent = option.text;
+        const cross = document.createElement('span');
+        cross.textContent = '×';
+        cross.setAttribute('aria-hidden', 'true');
+        chip.append(name, cross);
+        chip.addEventListener('click', () => {
+          option.selected = false;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          select.focus({ preventScroll: true });
+        });
+        items.appendChild(chip);
+      });
+    }
 
     function filterOptions() {
       const query = search.value.trim().toLowerCase();
@@ -528,8 +616,11 @@
       status.textContent = query
         ? matches.length + ' matching ' + itemLabel + '. Selected items stay visible.'
         : '';
+      renderSelection();
     }
 
+    select.addEventListener('change', renderSelection);
+    renderSelection();
     search.addEventListener('input', filterOptions);
     button.addEventListener('click', filterOptions);
     search.addEventListener('keydown', event => {

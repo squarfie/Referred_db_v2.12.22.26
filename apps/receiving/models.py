@@ -634,6 +634,7 @@ class LaboratoryIsolate(models.Model):
         LaboratoryAccession, on_delete=models.PROTECT, related_name="isolate_records"
     )
     accession_number = models.CharField(max_length=80, unique=True, db_index=True)
+    for_n439 = models.BooleanField(default=False, help_text="Manual isolate-level N439 tag.")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.REVIVAL_PENDING)
     identification_source = models.CharField(
         max_length=10, blank=True, default="",

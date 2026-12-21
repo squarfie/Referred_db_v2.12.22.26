@@ -1,8 +1,11 @@
+from datetime import date
+
 from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.home.models import Organism_List, Referral_Criteria
+from apps.home.models import Antibiotic_List, Organism_List, Referral_Criteria, SiteData
+from apps.home_final.models import Final_AntibioticEntry, Final_Data
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReferralTag, ReceivingEvent
 from apps.receiving import tests as receiving_fixtures
 from .referral_tags import matching_criteria
@@ -180,3 +183,138 @@ class ReferralTagTests(TestCase):
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
         self.assertContains(response, "No referral criteria configured for KPN.")
         self.assertNotContains(response, 'class="matrix-checkbox"')
+
+    def test_n439_summary_counts_final_missing_antibiotics_and_exports(self):
+        Antibiotic_List.objects.create(Whonet_Abx="CIP_NM", Abx_code="CIP", For_N439=True)
+        Antibiotic_List.objects.create(Whonet_Abx="GEN_ND10", Abx_code="GEN", For_N439=True)
+        Antibiotic_List.objects.create(Whonet_Abx="AMP_NM", Abx_code="AMP", For_N439=True)
+        Antibiotic_List.objects.create(Whonet_Abx="MEM_NM", Abx_code="MEM", For_N439=False)
+        Antibiotic_List.objects.create(Whonet_Abx="TCY_NM", Abx_code="TCY", For_N439=True)
+        final = Final_Data.objects.create(
+            f_AccessionNo=self.isolate.accession_number, f_SiteCode="RI",
+            f_Referral_Date=date(2025, 12, 31),
+        )
+
+        def entry(isolate=final, **fields):
+            return Final_AntibioticEntry.objects.create(ab_idNum_f_referred=isolate, **fields)
+
+        # Two methods and duplicate rows for the same missing drug count once.
+        entry(ab_Abx_code=" cip_nd5 ", ab_Disk_value=0)
+        entry(ab_Abx_code="CIP_NM", ab_MIC_value=1)
+        # A separate row/other method is a valid ARSRL retest.
+        entry(ab_Abx_code="GEN_ND10", ab_Disk_value=15)
+        entry(ab_Retest_Abx_code="GEN_NM", ab_Retest_MIC_enRIS="S")
+        # RIS-only site result counts; a placeholder retest does not.
+        entry(ab_Abx_code="AMP_NM", ab_MIC_enRIS="R", ab_Retest_Abx_code="AMP_NM",
+              ab_Retest_MIC_enRIS="NT")
+        entry(ab_Abx_code="MEM_NM", ab_MIC_value=2)  # not flagged
+        # Retested drug must not satisfy a different antibiotic.
+        entry(ab_Retest_Abx_code="MEM_NM", ab_Retest_MICValue=2)
+        entry(ab_Retest_Abx_code="TCY_NM", ab_Retest_MICValue=2)  # ARSRL-only result
+
+        # Legacy final records have no Laboratory Receiving accession.
+        SiteData.objects.create(SiteCode="CRH", SiteName="Other Site")
+        other = Final_Data.objects.create(f_AccessionNo="LEGACY-N439-01", f_SiteCode="CRH",
+                                          f_Referral_Date=date(2026, 8, 1))
+        entry(other, ab_Abx_code="GEN_ND10", ab_Disk_value=10)
+        entry(other, ab_Abx_code="CIP_NM", ab_MIC_enRIS="NT")  # site not tested
+        older = Final_Data.objects.create(f_AccessionNo="LEGACY-N439-02", f_SiteCode="RI",
+                                          f_Referral_Date=date(2025, 8, 1))
+        entry(older, ab_Abx_code="CIP_NM", ab_MIC_value=1)
+
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+
+        def n439_rows(**filters):
+            response = self.client.get(url, {"year": 2026, "tab": "summary", **filters})
+            self.assertEqual(response.status_code, 200)
+            rows = response.context["receiving_rows"]
+            self.assertEqual([row["label"] for row in rows][:6],
+                             ["Overall Received", "Overall Rejected", "Overall Accepted",
+                              "FOR N439 - Tagged Isolates", "N439 - Site Tested (AST)",
+                              "N439 - ARSRL Not Tested (AST)"])
+            self.assertEqual(rows[3]["total"], 0)
+            return rows[4], rows[5], response.context["columns"]
+
+        site_row, missing_row, columns = n439_rows()
+        self.assertEqual(site_row["total"], 4)
+        self.assertEqual(missing_row["total"], 3)
+        self.assertEqual(site_row["counts"][columns.index("RI")], 3)
+        self.assertEqual(missing_row["counts"][columns.index("RI")], 2)
+        self.assertEqual(site_row["counts"][columns.index("CRH")], 1)
+        self.assertEqual(missing_row["counts"][columns.index("CRH")], 1)
+        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [3, 2])
+        self.assertEqual([row["total"] for row in n439_rows(year=2025)[:2]], [1, 1])
+        self.assertEqual([row["total"] for row in n439_rows(stage="confirmatory")[:2]], [4, 3])
+        export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
+        self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,0,0")
+        self.assertContains(export, "N439,,N439 - Site Tested (AST),,3,3")
+        self.assertContains(export, "N439,,N439 - ARSRL Not Tested (AST),,2,2")
+        from io import BytesIO
+        from openpyxl import load_workbook
+        xlsx = self.client.get(url, {"year": 2026, "site": "RI", "export": "xlsx"})
+        self.assertEqual(xlsx.status_code, 200)
+        workbook = load_workbook(BytesIO(xlsx.content), read_only=True)
+        try:
+            exported = list(workbook.active.values)
+            self.assertIn(("N439", None, "FOR N439 - Tagged Isolates", None, 0, 0), exported)
+            self.assertIn(("N439", None, "N439 - Site Tested (AST)", None, 3, 3), exported)
+            self.assertIn(("N439", None, "N439 - ARSRL Not Tested (AST)", None, 2, 2), exported)
+        finally:
+            workbook.close()
+
+        # New ARSRL results change the missing count, not the site-tested count.
+        entry(ab_Retest_Abx_code="CIP_NM", ab_Retest_MICValue=0)
+        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [3, 1])
+        Antibiotic_List.objects.filter(Abx_code="AMP").update(For_N439=False)
+        self.assertEqual([row["total"] for row in n439_rows(site="RI")[:2]], [2, 0])
+
+    def test_manual_n439_is_independent_of_organism_criteria_and_automatic_count(self):
+        self.referral.delete()
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+        pk = self.isolate.pk
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
+        self.assertContains(response, f'name="n439_{pk}"')
+        self.assertContains(response, "Save Changes")
+        self.assertEqual(response.context["matrix_n439_total"], 0)
+        save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
+        data = {"matrix_row": [pk], f"original_{pk}": "", f"original_n439_{pk}": "0",
+                f"n439_{pk}": "1"}
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertTrue(self.isolate.for_n439)
+        self.assertFalse(self.isolate.referral_tags.exists())
+        self.assertTrue(ReceivingEvent.objects.filter(
+            performed_by=self.lab_user, remarks__contains="FOR N439 tag").exists())
+
+        summary = self.client.get(url, {"year": 2026, "tab": "summary", "site": "RI"})
+        rows = summary.context["receiving_rows"]
+        self.assertEqual(rows[3]["label"], "FOR N439 - Tagged Isolates")
+        self.assertEqual(rows[3]["total"], 1)
+        self.assertEqual(rows[4]["total"], 0)
+        self.assertEqual(rows[5]["total"], 0)
+        self.assertEqual(self.client.get(url, {"year": 2025, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
+        export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
+        self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,1,1")
+
+        # Same isolate-level tag is visible in the confirmatory stage.
+        self.client.force_login(self.main_user)
+        response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "confirmatory"})
+        self.assertEqual(response.context["matrix_n439_total"], 1)
+        self.assertEqual(self.client.post(save_url, data).status_code, 403)
+        self.client.force_login(self.lab_user)
+        # Old forms leave the tag unchanged; current form can explicitly untick.
+        self.client.post(save_url, {"matrix_row": [pk], f"original_{pk}": ""})
+        self.isolate.refresh_from_db()
+        self.assertTrue(self.isolate.for_n439)
+        data[f"original_n439_{pk}"] = "1"
+        del data[f"n439_{pk}"]
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertFalse(self.isolate.for_n439)
+        self.assertEqual(self.client.get(url, {"year": 2026, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
+        # Stale baseline claiming it is already tagged cannot clear/rewrite the new state.
+        audit_count = ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count()
+        self.client.post(save_url, data)
+        self.assertEqual(ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count(), audit_count)

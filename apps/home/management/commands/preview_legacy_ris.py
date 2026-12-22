@@ -9,7 +9,7 @@ from apps.home.models import AntibioticEntry
 from apps.home_final.models import Final_AntibioticEntry
 from apps.home.ris_save import METHODS
 from apps.home.ris_recovery import preview_missing_ris
-from apps.home.ris_catalog_diagnostics import CatalogDiagnostics
+from apps.home.ris_catalog_diagnostics import CatalogDiagnostics, make_specimen_preview_resolver
 from apps.home_final.utils import make_cached_breakpoint_diagnostic_resolver, _year_as_int
 
 
@@ -21,12 +21,17 @@ class Command(BaseCommand):
         parser.add_argument("--accession", help="Optionally restrict to one accession.")
         parser.add_argument("--diagnostics", action="store_true",
                             help="Show aggregate catalog years, specimen matches and threshold patterns.")
+        parser.add_argument("--specimen-preview", action="store_true",
+                            help="Preview matching specimen/group-specific catalog rows when general lookup fails.")
         parser.add_argument("--top", type=int, default=10,
                             help="Maximum number of patterns per diagnostic category.")
 
     def handle(self, *args, **options):
         resolver = make_cached_breakpoint_diagnostic_resolver()
         diagnostics = CatalogDiagnostics() if options["diagnostics"] else None
+        specimen_resolver = make_specimen_preview_resolver() if options["specimen_preview"] else None
+        if specimen_resolver is not None:
+            self.stdout.write("Specimen-aware fallback preview enabled; no saved results will change.")
         self.stdout.write(f"Database: {connection.settings_dict['NAME']}")
         with transaction.atomic():
             if connection.vendor == "postgresql":
@@ -48,7 +53,7 @@ class Command(BaseCommand):
                     )
                     if options["accession"]:
                         queryset = queryset.filter(ab_AccessionNo=options["accession"])
-                    if diagnostics is not None:
+                    if diagnostics is not None or specimen_resolver is not None:
                         specimen_field = "f_Spec_Type" if final else "Spec_Type"
                         queryset = queryset.select_related(
                             parent_field + "__" + specimen_field + "__Specimen_Code_Grp"
@@ -58,6 +63,7 @@ class Command(BaseCommand):
                         parent = getattr(entry, parent_field, None)
                         status, proposed, bp = preview_missing_ris(
                             entry, parent, resolver, retest=retest, disk=disk, final=final,
+                            specimen_resolver=specimen_resolver,
                         )
                         counts[status] += 1
                         if diagnostics is not None:
@@ -65,7 +71,7 @@ class Command(BaseCommand):
                                                retest=retest, disk=disk)
                         if options["accession"]:
                             code = entry.ab_Retest_Abx_code if retest else entry.ab_Abx_code
-                            evidence = (f" | breakpoint={bp.pk} org={bp.Org} year={bp.Year}"
+                            evidence = (f" | breakpoint={bp.pk} org={bp.Org} year={bp.Year} specimen={bp.Spec_code!r}"
                                         if bp is not None else "")
                             self.stdout.write(
                                 f"  {model.__name__} {side} {method} {code} "

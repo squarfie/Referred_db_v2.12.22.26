@@ -84,5 +84,16 @@
         </table></div>
     </section>
     {% endif %}
+    <section class="whonet-panel mb-4">
+        <div class="whonet-heading"><h3>Synchronization history (latest 20)</h3></div>
+        <div class="table-responsive"><table class="whonet-review">
+            <thead><tr><th>Date and time</th><th>User</th><th>Resource digest</th><th>Result</th><th>Counts</th></tr></thead>
+            <tbody>{% for entry in sync_history %}<tr>
+                <td>{{ entry.created_at|date:"Y-m-d H:i:s" }}</td><td>{{ entry.username }}</td>
+                <td><code title="{{ entry.digest }}">{{ entry.digest|slice:":12" }}</code></td><td>Completed</td>
+                <td><details><summary>View counts</summary>{% for label, count in entry.counts.items %}<div>{{ label }}: {{ count }}</div>{% endfor %}</details></td>
+            </tr>{% empty %}<tr><td colspan="5">No synchronization history yet.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
 </div>
 {% endblock %}

@@ -10,6 +10,7 @@ import json
 import os
 import re
 from types import SimpleNamespace
+from apps.home.breakpoint_associations import reset_side_breakpoints
 from django.conf import settings
 from django.forms import inlineformset_factory
 from django.templatetags.static import static
@@ -3147,9 +3148,7 @@ def raw_data(request, id):
         )
 
         # ALWAYS reset breakpoints before re-applying
-        entry.site_disk_breakpoint = None
-        entry.site_mic_breakpoint = None
-        entry.ab_breakpoints_id.clear()
+        reset_side_breakpoints(entry, "site")
 
         bp_applied = False
 
@@ -3263,9 +3262,7 @@ def raw_data(request, id):
         )
 
         # ALWAYS reset breakpoints before re-applying
-        entry.retest_disk_breakpoint = None
-        entry.retest_mic_breakpoint = None
-        entry.ab_breakpoints_id.clear()
+        reset_side_breakpoints(entry, "retest")
 
         ret_bp_applied = False
         # apply disk breakpoints for retest antibiotics if existing
@@ -4813,9 +4810,7 @@ def edit_data(request, id):
         entry.save()
 
 
-        entry.site_disk_breakpoint = None
-        entry.site_mic_breakpoint = None
-        entry.ab_breakpoints_id.clear()  
+        reset_side_breakpoints(entry, "site")
 
         bp_applied = False
 
@@ -4978,9 +4973,7 @@ def edit_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
-        entry.retest_disk_breakpoint = None
-        entry.retest_mic_breakpoint = None
-        entry.ab_breakpoints_id.clear()  
+        reset_side_breakpoints(entry, "retest")
 
         ret_bp_applied = False
        # apply retest disk value breakpoints

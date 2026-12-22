@@ -1,0 +1,81 @@
+"""Preview missing historical RIS against saved metadata and the current catalog."""
+from collections import Counter
+
+from django.core.management.base import BaseCommand
+from django.db import connection, transaction
+from django.db.models import Q
+
+from apps.home.models import AntibioticEntry
+from apps.home_final.models import Final_AntibioticEntry
+from apps.home.ris_save import METHODS
+from apps.home.ris_recovery import preview_missing_ris
+from apps.home_final.utils import make_cached_breakpoint_diagnostic_resolver, _year_as_int
+
+
+class Command(BaseCommand):
+    help = "Preview historical calculated RIS without writing results or breakpoint links."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--method", choices=("disk", "mic", "all"), default="all")
+        parser.add_argument("--accession", help="Optionally restrict to one accession.")
+
+    def handle(self, *args, **options):
+        resolver = make_cached_breakpoint_diagnostic_resolver()
+        self.stdout.write(f"Database: {connection.settings_dict['NAME']}")
+        with transaction.atomic():
+            if connection.vendor == "postgresql":
+                with connection.cursor() as cursor:
+                    cursor.execute("SET TRANSACTION READ ONLY")
+            for model, parent_field, final in (
+                (AntibioticEntry, "ab_idNum_referred", False),
+                (Final_AntibioticEntry, "ab_idNum_f_referred", True),
+            ):
+                for side, method, value_field, result_field in METHODS:
+                    if options["method"] not in (method, "all"):
+                        continue
+                    retest, disk = side == "retest", method == "disk"
+                    encoded_field = result_field.replace("_RIS", "_enRIS")
+                    queryset = (
+                        model.objects.filter(**{value_field + "__isnull": False})
+                        .filter(Q(**{result_field: ""}) | Q(**{result_field + "__isnull": True}))
+                        .select_related(parent_field, side + "_disk_breakpoint", side + "_mic_breakpoint")
+                    )
+                    if options["accession"]:
+                        queryset = queryset.filter(ab_AccessionNo=options["accession"])
+                    counts, comparisons = Counter(), Counter()
+                    for entry in queryset.iterator(chunk_size=500):
+                        parent = getattr(entry, parent_field, None)
+                        status, proposed, bp = preview_missing_ris(
+                            entry, parent, resolver, retest=retest, disk=disk, final=final,
+                        )
+                        counts[status] += 1
+                        if options["accession"]:
+                            code = entry.ab_Retest_Abx_code if retest else entry.ab_Abx_code
+                            evidence = (f" | breakpoint={bp.pk} org={bp.Org} year={bp.Year}"
+                                        if bp is not None else "")
+                            self.stdout.write(
+                                f"  {model.__name__} {side} {method} {code} "
+                                f"value={getattr(entry, value_field)} "
+                                f"encoded={getattr(entry, encoded_field)!r} "
+                                f"preview={proposed!r} status={status}{evidence}"
+                            )
+                        if not proposed:
+                            continue
+                        encoded = str(getattr(entry, encoded_field) or "").strip().upper()
+                        comparisons[status + (
+                            "_encoded_missing" if not encoded else
+                            "_encoded_agrees" if encoded == proposed else "_encoded_differs"
+                        )] += 1
+                        if bp is not None:
+                            date = getattr(parent, "f_Spec_Date" if final else "Spec_Date")
+                            comparisons["catalog_exact_year" if _year_as_int(bp.Year) == date.year
+                                        else "catalog_previous_year"] += 1
+                            comparisons["catalog_organism_specific_or_group" if bp.Org
+                                        else "catalog_generic_organism"] += 1
+                    self.stdout.write(f"\n{model.__name__} {side} {method}:")
+                    self.stdout.write(f"  missing_stored: {sum(counts.values())}")
+                    for key, count in sorted(counts.items()):
+                        self.stdout.write(f"  {key}: {count}")
+                    for key, count in sorted(comparisons.items()):
+                        self.stdout.write(f"  {key}: {count}")
+        self.stdout.write("READ-ONLY PREVIEW COMPLETE. No data or associations changed.")

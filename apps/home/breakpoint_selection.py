@@ -23,12 +23,14 @@ def is_flag_only(bp):
 
 
 def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_int, *,
-                              interpretation_only=False):
+                              interpretation_only=False, allow_future_year=False):
     """Return (breakpoint, reason) for one antibiotic, method and guideline.
 
     Legacy flag selection and RIS selection are separate. RIS ignores specimen
     metadata and skips threshold-free flag records, without guessing past a
     blank general breakpoint at the most applicable year/organism rank.
+    Opt-in retrospective previews may select the earliest future year only
+    if no exact or previous year exists; normal encoding remains unchanged.
     """
     candidates = list(candidates)
     if not candidates:
@@ -57,9 +59,12 @@ def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_in
     if not by_year:
         return None, "invalid_breakpoint_year"
     eligible = [year for year in by_year if target_year is None or year <= target_year]
-    if not eligible:
+    if eligible:
+        year = max(eligible)
+    elif interpretation_only and allow_future_year:
+        year = min(by_year)
+    else:
         return None, "future_year_only"
-    year = max(eligible)
     best_rank = max(ranks.get(_text(bp.Org), 0) for bp in by_year[year])
     best = [bp for bp in by_year[year] if ranks.get(_text(bp.Org), 0) == best_rank]
     if interpretation_only and not any(has_thresholds(bp) for bp in best):

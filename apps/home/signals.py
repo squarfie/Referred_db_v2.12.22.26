@@ -101,7 +101,7 @@ from django.db.models import Q, F
 
 # version 2
 
-from apps.home.ris_calculation import determine_ris
+from apps.home.ris_calculation import determine_ris, calculate_entry_ris
 
 
 @receiver(post_save, sender=AntibioticEntry)
@@ -112,25 +112,25 @@ def update_ris_interpretation(sender, instance, **kwargs):
 
     # Update ab_Disk_RIS
     
-    disk_ris = determine_ris(instance.ab_Disk_value, instance.ab_R_breakpoint, instance.ab_I_breakpoint, instance.ab_S_breakpoint, instance.ab_SDD_breakpoint, is_disk=True)
+    disk_ris = calculate_entry_ris(instance, is_retest=False, is_disk=True)
     if disk_ris != (instance.ab_Disk_RIS or ""):
         instance.ab_Disk_RIS = disk_ris
         updated_fields.append("ab_Disk_RIS")
 
     # Update ab_MIC_RIS
-    mic_ris = determine_ris(instance.ab_MIC_value, instance.ab_R_breakpoint, instance.ab_I_breakpoint, instance.ab_S_breakpoint, instance.ab_SDD_breakpoint, operand=getattr(instance, 'ab_MIC_operand', ''))
+    mic_ris = calculate_entry_ris(instance, is_retest=False, is_disk=False)
     if mic_ris != (instance.ab_MIC_RIS or ""):
         instance.ab_MIC_RIS = mic_ris
         updated_fields.append("ab_MIC_RIS")
 
     # Update ab_Retest_Disk_RIS
-    retest_disk_ris = determine_ris(instance.ab_Retest_DiskValue, instance.ab_Ret_R_breakpoint, instance.ab_Ret_I_breakpoint, instance.ab_Ret_S_breakpoint, instance.ab_Ret_SDD_breakpoint, is_disk=True)
+    retest_disk_ris = calculate_entry_ris(instance, is_retest=True, is_disk=True)
     if retest_disk_ris != (instance.ab_Retest_Disk_RIS or ""):
         instance.ab_Retest_Disk_RIS = retest_disk_ris
         updated_fields.append("ab_Retest_Disk_RIS")
 
     # Update ab_Retest_MIC_RIS
-    retest_mic_ris = determine_ris(instance.ab_Retest_MICValue, instance.ab_Ret_R_breakpoint, instance.ab_Ret_I_breakpoint, instance.ab_Ret_S_breakpoint, instance.ab_Ret_SDD_breakpoint, operand=getattr(instance, 'ab_Retest_MIC_operand', ''))
+    retest_mic_ris = calculate_entry_ris(instance, is_retest=True, is_disk=False)
     if retest_mic_ris != (instance.ab_Retest_MIC_RIS or ""):
         instance.ab_Retest_MIC_RIS = retest_mic_ris
         updated_fields.append("ab_Retest_MIC_RIS")

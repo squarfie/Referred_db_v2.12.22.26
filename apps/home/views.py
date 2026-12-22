@@ -11,6 +11,7 @@ import os
 import re
 from types import SimpleNamespace
 from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
+from apps.home.ris_form_inputs import preserve_omitted_inputs, save_without_breakpoint_refresh
 from django.conf import settings
 from django.forms import inlineformset_factory
 from django.templatetags.static import static
@@ -277,19 +278,6 @@ def _parse_disk_value(value):
     if disk_value is not None and disk_value < 6:
         return None
     return disk_value
-
-
-def _entry_values_match(entry, values):
-    for field, value in values.items():
-        current = getattr(entry, field)
-        if current == value:
-            continue
-        if current is None and value == "":
-            continue
-        if current == "" and value is None:
-            continue
-        return False
-    return True
 
 
 MAIN_ANTIBIOTIC_FIELDS = [
@@ -3129,6 +3117,13 @@ def raw_data(request, id):
             mic_value = None
 
         # Save ONLY if something was entered
+        disk_value, mic_value, disk_enris, mic_enris, mic_operand, alert_mic = preserve_omitted_inputs(
+            request.POST, abx_code, existing_main_entries.get(abx_code),
+            retest=False, disk_value=disk_value, mic_value=mic_value,
+            disk_enris=disk_enris, mic_enris=mic_enris, mic_operand=mic_operand,
+            alert_mic=alert_mic,
+        )
+
         if disk_value is None and mic_value is None and not disk_enris and not mic_enris:
             continue
 
@@ -3144,7 +3139,10 @@ def raw_data(request, id):
             "ab_AlertMIC": alert_mic,
         }
         existing_entry = existing_main_entries.get(abx_code)
-        if existing_entry and _entry_values_match(existing_entry, entry_defaults):
+        if save_without_breakpoint_refresh(
+            existing_entry, entry_defaults, retest=False,
+            context_unchanged=not set(changed_raw_fields).intersection({"Site_Org", "Spec_Date"}),
+        ):
             continue
 
         entry, _ = AntibioticEntry.objects.update_or_create(
@@ -3251,6 +3249,13 @@ def raw_data(request, id):
         except ValueError:
             mic_value = None
 
+        disk_value, mic_value, disk_enris, mic_enris, mic_operand, alert_mic = preserve_omitted_inputs(
+            request.POST, abx_code, existing_retest_entries.get(abx_code),
+            retest=True, disk_value=disk_value, mic_value=mic_value,
+            disk_enris=disk_enris, mic_enris=mic_enris, mic_operand=mic_operand,
+            alert_mic=alert_mic,
+        )
+
         if disk_value is None and mic_value is None and not disk_enris and not mic_enris:
             continue
 
@@ -3265,7 +3270,10 @@ def raw_data(request, id):
             "ab_Retest_AlertMIC": alert_mic,
         }
         existing_entry = existing_retest_entries.get(abx_code)
-        if existing_entry and _entry_values_match(existing_entry, entry_defaults):
+        if save_without_breakpoint_refresh(
+            existing_entry, entry_defaults, retest=True,
+            context_unchanged=not set(changed_raw_fields).intersection({"ars_OrgCode", "Spec_Date"}),
+        ):
             continue
 
         entry, _ = AntibioticEntry.objects.update_or_create(
@@ -4790,6 +4798,13 @@ def edit_data(request, id):
         except ValueError:
             mic_value = None
 
+        disk_value, mic_value, disk_enris, mic_enris, mic_operand, alert_mic = preserve_omitted_inputs(
+            request.POST, abx_code, existing_main_entries.get(abx_code),
+            retest=False, disk_value=disk_value, mic_value=mic_value,
+            disk_enris=disk_enris, mic_enris=mic_enris, mic_operand=mic_operand,
+            alert_mic=alert_mic,
+        )
+
         if disk_value is None and mic_value is None and not disk_enris and not mic_enris:
             for entry in AntibioticEntry.objects.filter(
                 ab_idNum_referred=isolates,
@@ -4811,10 +4826,9 @@ def edit_data(request, id):
             "ab_AlertMIC": alert_mic,
         }
         existing_entry = existing_main_entries.get(abx_code)
-        if (
-            can_skip_main_entries
-            and existing_entry
-            and _entry_values_match(existing_entry, entry_defaults)
+        if save_without_breakpoint_refresh(
+            existing_entry, entry_defaults, retest=False,
+            context_unchanged=can_skip_main_entries,
         ):
             continue
 
@@ -4961,6 +4975,13 @@ def edit_data(request, id):
             mic_value = None
 
 
+        disk_value, mic_value, disk_enris, mic_enris, mic_operand, alert_mic = preserve_omitted_inputs(
+            request.POST, abx_code, existing_retest_entries.get(abx_code),
+            retest=True, disk_value=disk_value, mic_value=mic_value,
+            disk_enris=disk_enris, mic_enris=mic_enris, mic_operand=mic_operand,
+            alert_mic=alert_mic,
+        )
+
         if disk_value is None and mic_value is None and not disk_enris and not mic_enris:
             for entry in AntibioticEntry.objects.filter(
                 ab_idNum_referred=isolates,
@@ -4982,10 +5003,9 @@ def edit_data(request, id):
             "ab_Retest_AlertMIC": alert_mic,
         }
         existing_entry = existing_retest_entries.get(abx_code)
-        if (
-            can_skip_retest_entries
-            and existing_entry
-            and _entry_values_match(existing_entry, entry_defaults)
+        if save_without_breakpoint_refresh(
+            existing_entry, entry_defaults, retest=True,
+            context_unchanged=can_skip_retest_entries,
         ):
             continue
 

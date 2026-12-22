@@ -5,6 +5,8 @@ import zipfile
 from collections import defaultdict
 
 from django.conf import settings
+from django.db import transaction
+from .models import WhonetSyncHistory
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
@@ -30,7 +32,12 @@ def whonet_settings(request):
             raise ValueError('Explicit confirmation is required before synchronization.')
         download = not apply and request.GET.get('download') == 'review'
         review = defaultdict(list) if download else None
-        digest, counts = synchronize(apply=apply, expected_digest=request.POST.get('digest', '') if apply else None, review=review)
+        with transaction.atomic():
+            digest, counts = synchronize(apply=apply, expected_digest=request.POST.get('digest', '') if apply else None, review=review)
+            if apply:
+                WhonetSyncHistory.objects.create(performed_by=request.user,
+                                                 username=request.user.get_username(),
+                                                 digest=digest, counts=counts)
         if download:
             archive = io.BytesIO()
             with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
@@ -64,4 +71,5 @@ def whonet_settings(request):
         context['new_total'] = sum(card['new'] for card in context['reference_cards'])
     except (OSError, ValueError) as exc:
         context['error'] = str(exc)
+    context['sync_history'] = WhonetSyncHistory.objects.all()[:20]
     return render(request, 'settings/whonet_resources.html', context)

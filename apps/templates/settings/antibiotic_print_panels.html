@@ -38,6 +38,7 @@
                 <div class="col-md-6 mb-3 mb-md-0">
                     <label for="available-tests">Available antibiotic tests</label>
                     <input type="search" id="antibiotic-search" class="form-control mb-2" placeholder="Search antibiotic or WHONET code" aria-label="Search antibiotics">
+                    <div class="mb-2"><button type="button" id="review-coverage" class="btn btn-outline-primary btn-sm">Review WHONET coverage</button> <label class="small mb-0"><input type="checkbox" id="coverage-only" disabled> Covered tests only</label><div id="coverage-status" class="print-panel-note" role="status"></div></div>
                     <select id="available-tests" class="form-control" multiple size="12">{% for value, label in available_tests %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
                     <button type="button" id="add-tests" class="btn btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Add selected</button>
                 </div>
@@ -87,7 +88,54 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     };
     filter('scope-search', scope);
-    filter('antibiotic-search', available);
+    const coverageOnly = document.getElementById('coverage-only');
+    const coverageStatus = document.getElementById('coverage-status');
+    const reviewButton = document.getElementById('review-coverage');
+    const search = document.getElementById('antibiotic-search');
+    let coverage = {};
+    let requestVersion = 0;
+    Array.from(available.options).forEach(option => { option.dataset.label = option.text; });
+    function filterAvailable() {
+        const query = search.value.trim().toLowerCase();
+        Array.from(available.options).forEach(option => {
+            const years = coverage[option.value];
+            option.text = option.dataset.label + (years ? ' — WHONET ' + years[0] : '');
+            option.hidden = (coverageOnly.checked && !years) ||
+                (!option.text.toLowerCase().includes(query) && !option.value.toLowerCase().includes(query));
+            if (option.hidden) option.selected = false;
+        });
+    }
+    search.addEventListener('input', filterAvailable);
+    coverageOnly.addEventListener('change', filterAvailable);
+    scope.addEventListener('change', () => {
+        requestVersion++;
+        coverage = {};
+        coverageOnly.checked = false;
+        coverageOnly.disabled = true;
+        coverageStatus.textContent = '';
+        reviewButton.disabled = false;
+        filterAvailable();
+    });
+    reviewButton.addEventListener('click', async () => {
+        if (!scope.value) { coverageStatus.textContent = 'Select an organism or group first.'; return; }
+        const version = ++requestVersion;
+        reviewButton.disabled = true;
+        coverageStatus.textContent = 'Reviewing references…';
+        try {
+            const response = await fetch('?coverage_scope=' + encodeURIComponent(scope.value), {credentials: 'same-origin'});
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Coverage unavailable.');
+            if (version !== requestVersion) return;
+            coverage = data.coverage;
+            coverageOnly.disabled = false;
+            coverageStatus.textContent = Object.keys(coverage).length + ' eligible catalog tests. Coverage is not a testing recommendation.';
+            filterAvailable();
+        } catch (error) {
+            if (version === requestVersion) coverageStatus.textContent = error.message;
+        } finally {
+            if (version === requestVersion) reviewButton.disabled = false;
+        }
+    });
     const update = () => {
         const codes = new Set(Array.from(selected.options, option => option.value));
         Array.from(available.options).forEach(option => { option.disabled = codes.has(option.value); });
@@ -95,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     document.getElementById('add-tests').addEventListener('click', () => {
         Array.from(available.selectedOptions).filter(option => !option.disabled).forEach(option => {
-            selected.add(new Option(option.text, option.value));
+            selected.add(new Option(option.dataset.label, option.value));
             option.selected = false;
         });
         update();

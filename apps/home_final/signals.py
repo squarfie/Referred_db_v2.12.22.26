@@ -204,25 +204,25 @@ def update_ris_interpretation(sender, instance, **kwargs):
 
     # Update ab_Disk_RIS
     disk_ris = determine_ris(instance.ab_Disk_value, instance.ab_R_breakpoint, instance.ab_I_breakpoint, instance.ab_S_breakpoint, instance.ab_SDD_breakpoint, is_disk=True)
-    if disk_ris and disk_ris != instance.ab_Disk_RIS:
+    if disk_ris != (instance.ab_Disk_RIS or ""):
         instance.ab_Disk_RIS = disk_ris
         updated_fields.append("ab_Disk_RIS")
 
     # Update ab_MIC_RIS
     mic_ris = determine_ris(instance.ab_MIC_value, instance.ab_R_breakpoint, instance.ab_I_breakpoint, instance.ab_S_breakpoint, instance.ab_SDD_breakpoint)
-    if mic_ris and mic_ris != instance.ab_MIC_RIS:
+    if mic_ris != (instance.ab_MIC_RIS or ""):
         instance.ab_MIC_RIS = mic_ris
         updated_fields.append("ab_MIC_RIS")
 
     # Update ab_Retest_Disk_RIS
     retest_disk_ris = determine_ris(instance.ab_Retest_DiskValue, instance.ab_Ret_R_breakpoint, instance.ab_Ret_I_breakpoint, instance.ab_Ret_S_breakpoint, instance.ab_Ret_SDD_breakpoint, is_disk=True)
-    if retest_disk_ris and retest_disk_ris != instance.ab_Retest_Disk_RIS:
+    if retest_disk_ris != (instance.ab_Retest_Disk_RIS or ""):
         instance.ab_Retest_Disk_RIS = retest_disk_ris
         updated_fields.append("ab_Retest_Disk_RIS")
 
     # Update ab_Retest_MIC_RIS
     retest_mic_ris = determine_ris(instance.ab_Retest_MICValue, instance.ab_Ret_R_breakpoint, instance.ab_Ret_I_breakpoint, instance.ab_Ret_S_breakpoint, instance.ab_Ret_SDD_breakpoint)
-    if retest_mic_ris and retest_mic_ris != instance.ab_Retest_MIC_RIS:
+    if retest_mic_ris != (instance.ab_Retest_MIC_RIS or ""):
         instance.ab_Retest_MIC_RIS = retest_mic_ris
         updated_fields.append("ab_Retest_MIC_RIS")
 

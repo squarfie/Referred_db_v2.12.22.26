@@ -51,3 +51,27 @@ class RISCalculationTests(SimpleTestCase):
                 self.assertEqual(entry.ab_Disk_enRIS, "R")
                 self.assertEqual(entry.ab_Retest_Disk_enRIS, "S")
                 entry.save.assert_called_once()
+
+    def test_stale_calculated_ris_is_cleared(self):
+        for module in (raw_signals, final_signals):
+            with self.subTest(module=module.__name__):
+                entry = SimpleNamespace(
+                    ab_Antibiotic="Synthetic test",
+                    ab_Disk_value=18, ab_MIC_value=None,
+                    ab_Retest_DiskValue=None, ab_Retest_MICValue=8,
+                    ab_R_breakpoint=None, ab_I_breakpoint=None,
+                    ab_S_breakpoint=None, ab_SDD_breakpoint=None,
+                    ab_Ret_R_breakpoint=None, ab_Ret_I_breakpoint=None,
+                    ab_Ret_S_breakpoint=None, ab_Ret_SDD_breakpoint=None,
+                    ab_Disk_RIS="S", ab_MIC_RIS="R",
+                    ab_Retest_Disk_RIS="I", ab_Retest_MIC_RIS="S",
+                    ab_Disk_enRIS="R", ab_Retest_MIC_enRIS="I",
+                    ab_breakpoints_id=Mock(), save=Mock(),
+                )
+                module.update_ris_interpretation(None, entry)
+                for field in ("ab_Disk_RIS", "ab_MIC_RIS",
+                              "ab_Retest_Disk_RIS", "ab_Retest_MIC_RIS"):
+                    self.assertEqual(getattr(entry, field), "")
+                self.assertEqual(entry.ab_Disk_enRIS, "R")
+                self.assertEqual(entry.ab_Retest_MIC_enRIS, "I")
+                entry.save.assert_called_once()

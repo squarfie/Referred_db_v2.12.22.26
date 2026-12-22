@@ -1,6 +1,6 @@
 import re
 
-from apps.home.breakpoint_associations import reset_side_breakpoints
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
 from django.db import models
 from django.db.models import Q, Case, When
 from django.apps import apps
@@ -536,6 +536,7 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
 
         if bp:
             setattr(entry, f'{side}_disk_breakpoint', bp)
+            capture_breakpoint_snapshot(entry, side, "disk", bp)
             entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
@@ -566,6 +567,7 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
 
         if bp:
             setattr(entry, f'{side}_mic_breakpoint', bp)
+            capture_breakpoint_snapshot(entry, side, "mic", bp)
             entry.ab_breakpoints_id.add(bp)
 
             if is_retest:

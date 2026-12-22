@@ -30,7 +30,7 @@ class PrintPanelForm(forms.ModelForm):
         scopes = []
         for field, label in AntibioticPrintPanel.SCOPES:
             if field == 'ARSP_Group':
-                scopes.append((label, [(f'{field}|{code}', name) for code, name in ARSP_GROUPS.items()]))
+                scopes.append((label, [(f'{field}|{code}', f'{code} — {name}') for code, name in ARSP_GROUPS.items()]))
                 continue
             rows = Organism_List.objects.exclude(**{field: ''}).exclude(**{field + '__isnull': True})
             if field == 'Whonet_Org_Code':

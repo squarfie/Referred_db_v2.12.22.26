@@ -3110,6 +3110,10 @@ def raw_data(request, id):
 
         abx_code = (abx.Whonet_Abx or "").strip().upper()
 
+        # An omitted row is not an instruction to erase stored results.
+        if not any(f"{field}_{abx_code}" in request.POST
+                   for field in ("disk", "mic", "disk_enris", "mic_enris")):
+            continue
         disk_value  = request.POST.get(f"disk_{abx_code}")
         mic_value   = request.POST.get(f"mic_{abx_code}")
         disk_enris  = request.POST.get(f"disk_enris_{abx_code}", "").strip()
@@ -3227,6 +3231,10 @@ def raw_data(request, id):
     ## FOR RETEST ANTIBIOITCS
     for abx in antibiotics_retest:
         abx_code = (abx.Whonet_Abx or "").strip().upper()
+        # An omitted row is not an instruction to erase stored results.
+        if not any(f"retest_{field}_{abx_code}" in request.POST
+                   for field in ("disk", "mic", "disk_enris", "mic_enris")):
+            continue
         disk_value  = request.POST.get(f"retest_disk_{abx_code}")
         disk_enris  = request.POST.get(f"retest_disk_enris_{abx_code}", "").strip()
         mic_value   = request.POST.get(f"retest_mic_{abx_code}")
@@ -4764,6 +4772,10 @@ def edit_data(request, id):
       for abx in antibiotics_main:
         abx_code = (abx.Whonet_Abx or "").strip().upper()
 
+        # An omitted row is not an instruction to erase stored results.
+        if not any(f"{field}_{abx_code}" in request.POST
+                   for field in ("disk", "mic", "disk_enris", "mic_enris")):
+            continue
         disk_value  = request.POST.get(f"disk_{abx_code}")
         mic_value   = request.POST.get(f"mic_{abx_code}")
         disk_enris  = request.POST.get(f"disk_enris_{abx_code}", "").strip()
@@ -4926,6 +4938,10 @@ def edit_data(request, id):
       for abx in antibiotics_retest:
         abx_code = (abx.Whonet_Abx or "").strip().upper()
 
+        # An omitted row is not an instruction to erase stored results.
+        if not any(f"retest_{field}_{abx_code}" in request.POST
+                   for field in ("disk", "mic", "disk_enris", "mic_enris")):
+            continue
         disk_value  = request.POST.get(f"retest_disk_{abx_code}")
         disk_enris  = request.POST.get(f"retest_disk_enris_{abx_code}", "").strip()
        

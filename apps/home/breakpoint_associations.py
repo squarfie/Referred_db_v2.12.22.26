@@ -9,7 +9,21 @@ def reset_side_breakpoints(entry, side):
     # Unknown legacy links cannot safely be attributed to either side.
     if old - keep:
         entry.ab_breakpoints_id.remove(*(old - keep))
+    snapshots = dict(getattr(entry, 'breakpoint_snapshots', {}) or {})
+    for method in ('disk', 'mic'):
+        snapshots[f'{side}_{method}'] = None
+    entry.breakpoint_snapshots = snapshots
     for field in fields:
         setattr(entry, field, None)
     if keep:
         entry.ab_breakpoints_id.add(*keep)
+
+
+def capture_breakpoint_snapshot(entry, side, method, bp):
+    snapshots = dict(getattr(entry, "breakpoint_snapshots", {}) or {})
+    snapshots[f"{side}_{method}"] = {
+        "guideline": bp.Guidelines, "year": bp.Year, "organism": bp.Org,
+        "method": bp.Test_Method, "R": bp.R_val, "I": bp.I_val,
+        "S": bp.S_val, "SDD": bp.SDD_val,
+    }
+    entry.breakpoint_snapshots = snapshots

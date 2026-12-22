@@ -533,7 +533,7 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
         bp = resolve_breakpoint(abx_code, year, resolved_org, "DISK")
 
         if bp:
-            entry.ab_breakpoints_id.set([bp])
+            entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
                 entry.ab_Ret_Org = bp.Org
@@ -562,7 +562,7 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
         bp = resolve_breakpoint(abx_code, year, resolved_org, "MIC")
 
         if bp:
-            entry.ab_breakpoints_id.set([bp])
+            entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
                 entry.ab_Ret_Org = bp.Org

@@ -97,3 +97,61 @@ class RISCalculationTests(SimpleTestCase):
                 8, "16", "8", "4", "8"), "")
             self.assertEqual(module.determine_ris(
                 8, "", "", "4", ""), "")
+
+    def make_mixed_entry(self):
+        def bp(method, r, i, s):
+            return SimpleNamespace(Test_Method=method, R_val=r, I_val=i,
+                                   S_val=s, SDD_val="")
+        return SimpleNamespace(
+            ab_Disk_value=18, ab_MIC_value=16,
+            ab_Retest_DiskValue=18, ab_Retest_MICValue=16,
+            site_disk_breakpoint=bp("DISK", "14", "15-17", "18"),
+            site_mic_breakpoint=bp("MIC", "16", "8", "4"),
+            retest_disk_breakpoint=bp("DISK", "18", "19-20", "21"),
+            retest_mic_breakpoint=bp("MIC", "64", "32", "16"),
+            ab_Disk_RIS="", ab_MIC_RIS="",
+            ab_Retest_Disk_RIS="", ab_Retest_MIC_RIS="",
+            ab_Disk_enRIS="I", ab_MIC_enRIS="I",
+            ab_Retest_Disk_enRIS="I", ab_Retest_MIC_enRIS="I",
+            save=Mock(),
+        )
+
+    def test_four_independent_method_references(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual((entry.ab_Disk_RIS, entry.ab_MIC_RIS,
+                              entry.ab_Retest_Disk_RIS, entry.ab_Retest_MIC_RIS),
+                             ("S", "R", "R", "S"))
+            self.assertEqual((entry.ab_Disk_enRIS, entry.ab_MIC_enRIS,
+                              entry.ab_Retest_Disk_enRIS, entry.ab_Retest_MIC_enRIS),
+                             ("I", "I", "I", "I"))
+
+    def test_missing_method_does_not_borrow_other_thresholds(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            entry.site_mic_breakpoint = None
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual(entry.ab_Disk_RIS, "S")
+            self.assertEqual(entry.ab_MIC_RIS, "")
+
+    def test_wrong_method_reference_is_rejected(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            entry.site_disk_breakpoint = entry.site_mic_breakpoint
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual(entry.ab_Disk_RIS, "")
+            self.assertEqual(entry.ab_MIC_RIS, "R")
+
+    def test_ambiguous_legacy_thresholds_are_not_used(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            entry.site_disk_breakpoint = None
+            entry.site_mic_breakpoint = None
+            entry.ab_R_breakpoint = "14"
+            entry.ab_I_breakpoint = "15-17"
+            entry.ab_S_breakpoint = "18"
+            entry.ab_SDD_breakpoint = ""
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual(entry.ab_Disk_RIS, "")
+            self.assertEqual(entry.ab_MIC_RIS, "")

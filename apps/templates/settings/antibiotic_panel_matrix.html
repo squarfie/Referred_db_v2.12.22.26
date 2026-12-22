@@ -42,7 +42,7 @@
         {% if panels %}
         <div class="p-3 border-bottom">
             {% if coverage_enabled %}<a href="{% url 'print_panel_matrix' %}" class="btn btn-outline-primary btn-sm">Hide WHONET coverage</a>{% else %}<a href="?coverage=1" class="btn btn-outline-primary btn-sm">Show WHONET coverage</a>{% endif %}
-            <small class="text-muted d-block mt-2">Shows eligible new and matching existing breakpoint references for the exact panel scope only. Not a testing recommendation; existing assignments are unchanged.</small>
+            <small class="text-muted d-block mt-2">Shows eligible new and matching existing breakpoint references for the exact panel scope and applicable organism ancestors. Group panels do not inherit individual member references. Not a testing recommendation; existing assignments are unchanged.</small>
             {% if coverage_error %}<div class="alert alert-warning">{{ coverage_error }}</div>{% endif %}
         </div>
         <form method="post" id="matrix-form">

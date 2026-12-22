@@ -40,3 +40,25 @@ class CatalogMatchingTests(TestCase):
         row.save()
         self.assertEqual(resolve_breakpoint_with_reason("ZZZ_ND10", 2026, "zzt", "DISK"),
                          (None, "future_year_only"))
+
+    def test_interpretation_preview_ignores_specimen_flag_metadata(self):
+        from apps.home.ris_catalog_diagnostics import catalog_rows, make_interpretation_preview_resolver
+
+        catalog_rows.cache_clear()
+        self.addCleanup(catalog_rows.cache_clear)
+        row = self.create_bp(Spec_code="bl|ur", Emerging_specimen=True)
+        preview = make_interpretation_preview_resolver()
+        self.assertEqual(preview("ZZZ_ND10", 2026, "zzt", "DISK"), (row, "matched"))
+        # Existing encoding and emerging-flag behavior has not been switched yet.
+        self.assertIsNone(resolve_breakpoint("ZZZ_ND10", 2026, "zzt", "DISK"))
+
+    def test_interpretation_preview_skips_threshold_free_flag_only_rows(self):
+        from apps.home.ris_catalog_diagnostics import catalog_rows, make_interpretation_preview_resolver
+
+        catalog_rows.cache_clear()
+        self.addCleanup(catalog_rows.cache_clear)
+        self.create_bp(Spec_code="bl|ur", Emerging_specimen=True, Org="zzt",
+                       R_val="", I_val="", S_val="", SDD_val="")
+        actual = self.create_bp(Year="2025")
+        self.assertEqual(make_interpretation_preview_resolver()("ZZZ_ND10", 2026, "zzt", "DISK"),
+                         (actual, "matched"))

@@ -77,6 +77,13 @@ class PrintPanelForm(forms.ModelForm):
 @require_http_methods(['GET', 'POST'])
 def print_panel_settings(request, pk=None):
     panel = get_object_or_404(AntibioticPrintPanel, pk=pk) if pk else None
+    if request.method == 'POST' and request.POST.get('action') == 'delete':
+        if panel is None:
+            return JsonResponse({'error': 'Select a panel to delete.'}, status=400)
+        with transaction.atomic():
+            panel.delete()
+        messages.success(request, 'Antibiotic print panel deleted.')
+        return redirect('print_panel_settings')
     form = PrintPanelForm(request.POST if request.method == 'POST' else None, instance=panel)
     if request.method == 'GET' and 'coverage_scope' in request.GET:
         scope_key = request.GET['coverage_scope']

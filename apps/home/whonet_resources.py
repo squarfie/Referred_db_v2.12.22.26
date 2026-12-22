@@ -1,5 +1,6 @@
 """Import the bundled WHONET catalogs into the existing reference tables."""
 import csv
+from decimal import Decimal
 import hashlib
 import io
 import re
@@ -69,6 +70,14 @@ def antibiotic_identity_issue(abx, base, method, potency):
     if method == 'DISK':
         expected = normalized_potency(potency)
         actual = normalized_potency(abx.Potency)
+        # Legacy unitless single-dose disk potency is stored in micrograms.
+        if re.fullmatch(NUMBER, actual):
+            actual += 'µg'
+        def canonical_single_dose(value):
+            match = re.fullmatch(f'({NUMBER})µg', value)
+            return (Decimal(match.group(1)), 'µg') if match else value
+        expected = canonical_single_dose(expected)
+        actual = canonical_single_dose(actual)
         if not expected or not actual:
             return 'Missing disk potency'
         if expected != actual:
@@ -179,7 +188,10 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
         year, org, test, method = key
         base, potency, org_type, r, i, sdd, s = next(iter(variants))
         abx = existing_abx.get(test) or new_abx.get(test)
-        issue = ('Ambiguous WHONET test identity' if test in ambiguous_tests else
+        # Existing references may disambiguate method and potency, but never
+        # resolve a test code shared by different antibiotic base codes.
+        conflicting_bases = len({variant[0] for variant in tests[test]}) > 1
+        issue = ('Conflicting antibiotic base codes' if conflicting_bases else
                  antibiotic_identity_issue(abx, base, method, potency))
         if issue:
             counts['Breakpoint without compatible antibiotic skipped'] += 1

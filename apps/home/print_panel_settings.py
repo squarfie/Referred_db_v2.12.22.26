@@ -1,9 +1,11 @@
 import json
 from collections import defaultdict
+from types import SimpleNamespace
 
 from django import forms
 from django.contrib import messages
 from django.db import IntegrityError, transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -76,6 +78,25 @@ class PrintPanelForm(forms.ModelForm):
 def print_panel_settings(request, pk=None):
     panel = get_object_or_404(AntibioticPrintPanel, pk=pk) if pk else None
     form = PrintPanelForm(request.POST if request.method == 'POST' else None, instance=panel)
+    if request.method == 'GET' and 'coverage_scope' in request.GET:
+        scope_key = request.GET['coverage_scope']
+        valid = {value for _, options in form.fields['scope_key'].choices
+                 if isinstance(options, (list, tuple)) for value, _ in options}
+        if scope_key not in valid:
+            return JsonResponse({'error': 'Select a valid organism or group.'}, status=400)
+        scope, code = scope_key.split('|', 1)
+        eligible = []
+        try:
+            synchronize(apply=False, coverage=eligible)
+        except (OSError, ValueError):
+            return JsonResponse({'error': 'WHONET reference coverage is unavailable.'}, status=503)
+        coverage = defaultdict(set)
+        for kind, organism, test, year in eligible:
+            coverage[(kind, organism.upper(), test.upper())].add(year)
+        years = panel_coverage(SimpleNamespace(scope=scope, organism_code=code),
+                               list(Organism_List.objects.all()), coverage)
+        return JsonResponse({'coverage': {row.Whonet_Abx: years[row.Whonet_Abx.upper()]
+                                          for row in form.catalog if row.Whonet_Abx.upper() in years}})
     if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():

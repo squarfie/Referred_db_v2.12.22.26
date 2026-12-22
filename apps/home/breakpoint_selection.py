@@ -26,10 +26,9 @@ def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_in
                               interpretation_only=False):
     """Return (breakpoint, reason) for one antibiotic, method and guideline.
 
-    The live legacy selector remains unchanged until the revised interpretation
-    resolver is validated. The preview selector ignores specimen metadata and
-    skips threshold-free flag records, without guessing past a blank general
-    breakpoint at the most applicable year/organism rank.
+    Legacy flag selection and RIS selection are separate. RIS ignores specimen
+    metadata and skips threshold-free flag records, without guessing past a
+    blank general breakpoint at the most applicable year/organism rank.
     """
     candidates = list(candidates)
     if not candidates:

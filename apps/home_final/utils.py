@@ -390,7 +390,8 @@ def sort_abx_codes_by_antibiotic(abx_codes):
     )
 
 
-def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", test_method="", *, diagnose=True, interpretation_only=False):
+def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", test_method="", *,
+                                   diagnose=True, interpretation_only=False, allow_future_year=False):
     """Resolve by taxonomy, test identity and year, independently of panels."""
     abx_code = (abx_code or "").strip().upper()
     org_code = (org_code or "").strip()
@@ -427,7 +428,7 @@ def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", te
         return None, "specimen_specific_only"
     return select_catalog_breakpoint(
         selected, organism_keys, _year_as_int(specimen_year), _year_as_int,
-        interpretation_only=interpretation_only,
+        interpretation_only=interpretation_only, allow_future_year=allow_future_year,
     )
 
 
@@ -436,14 +437,16 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
     return bp
 
 
-def make_cached_breakpoint_diagnostic_resolver(*, interpretation_only=False):
+def make_cached_breakpoint_diagnostic_resolver(*, interpretation_only=False, allow_future_year=False):
     cache = {}
 
     def resolve(abx_code, specimen_year, org_code, test_method):
         key = ((abx_code or "").strip().upper(), _year_as_int(specimen_year),
                (org_code or "").strip().lower(), (test_method or "").strip().upper())
         if key not in cache:
-            cache[key] = resolve_breakpoint_with_reason(*key, interpretation_only=interpretation_only)
+            cache[key] = resolve_breakpoint_with_reason(
+                *key, interpretation_only=interpretation_only, allow_future_year=allow_future_year,
+            )
         return cache[key]
 
     return resolve

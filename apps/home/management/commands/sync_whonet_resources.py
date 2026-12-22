@@ -24,7 +24,7 @@ class Command(BaseCommand):
             if directory is not None:
                 directory.mkdir(parents=True, exist_ok=True)
                 for category in ('new_antibiotics', 'ambiguous_antibiotics', 'breakpoint_differences',
-                                 'unmatched_breakpoints', 'new_breakpoints', 'new_organisms', 'ambiguous_organisms'):
+                                 'unmatched_breakpoints', 'new_breakpoints', 'new_organisms', 'ambiguous_organisms', 'ambiguous_breakpoints'):
                     rows = review[category]
                     fields = list(dict.fromkeys(key for row in rows for key in row)) or ['status']
                     with (directory / f'whonet_{category}.csv').open('w', encoding='utf-8-sig', newline='') as stream:

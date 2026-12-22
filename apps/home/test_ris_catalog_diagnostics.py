@@ -36,10 +36,7 @@ class CatalogDiagnosticTests(SimpleTestCase):
         self.assertEqual(result.details[("emerging_rules_only",
             "TEST_ND10 org=test flag_spec_codes=bl|ur")], 1)
 
-    @patch("apps.home.ris_catalog_diagnostics._organism_panel_keys", return_value=["test"])
-    @patch("apps.home.ris_catalog_diagnostics.catalog_rows")
-    def test_preview_resolver_ignores_flag_specimen(self, rows, organism_keys):
-        candidate = row(Spec_code="bl|ur")
-        rows.return_value = [candidate]
-        resolver = make_interpretation_preview_resolver()
-        self.assertEqual(resolver("TEST_ND10", 2026, "test", "DISK"), (candidate, "matched"))
+    @patch("apps.home.ris_catalog_diagnostics.make_cached_breakpoint_diagnostic_resolver")
+    def test_preview_requests_interpretation_only_resolver(self, factory):
+        self.assertIs(make_interpretation_preview_resolver(), factory.return_value)
+        factory.assert_called_once_with(interpretation_only=True)

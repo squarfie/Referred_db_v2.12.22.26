@@ -2,7 +2,7 @@
 from apps.home.ris_calculation import calculate_entry_ris, determine_ris
 
 
-def preview_missing_ris(entry, parent, resolver, *, retest=False, disk=False, final=False):
+def preview_missing_ris(entry, parent, resolver, *, retest=False, disk=False, final=False, specimen_resolver=None):
     """Return (status, proposed RIS, breakpoint).
 
     Never write interpretations or links. A catalog match is a new
@@ -32,11 +32,21 @@ def preview_missing_ris(entry, parent, resolver, *, retest=False, disk=False, fi
     if not (str(abx or "").strip() and str(org or "").strip() and getattr(date, "year", None)):
         return "missing_parent_context", "", None
     bp, reason = resolver(abx, date.year, org, method.upper())
+    specimen_match = False
+    if bp is None and specimen_resolver is not None and reason in ("specimen_specific_only", "future_year_only"):
+        specimen = getattr(parent, prefix + "Spec_Type", None)
+        group = getattr(specimen, "Specimen_Code_Grp", None)
+        keys = tuple(sorted({str(getattr(obj, "Specimen_code", None) or "").strip().lower()
+                             for obj in (specimen, group)} - {""}))
+        bp, specimen_reason = specimen_resolver(abx, date.year, org, method.upper(), keys)
+        if bp is None:
+            return "specimen_preview_" + specimen_reason, "", None
+        specimen_match = True
     if bp is None:
         return reason, "", None
     operand = "" if disk else (entry.ab_Retest_MIC_operand if retest else entry.ab_MIC_operand)
     result = determine_ris(value, bp.R_val, bp.I_val, bp.S_val, bp.SDD_val,
                            is_disk=disk, operand=operand)
     if not result:
-        return "matched_but_not_interpretable", "", bp
-    return "catalog_proposed", result, bp
+        return ("specimen_matched_but_not_interpretable" if specimen_match else "matched_but_not_interpretable"), "", bp
+    return ("specimen_catalog_proposed" if specimen_match else "catalog_proposed"), result, bp

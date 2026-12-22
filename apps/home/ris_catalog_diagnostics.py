@@ -5,6 +5,7 @@ from functools import lru_cache
 from django.db.models import Q
 
 from apps.home.models import BreakpointsTable
+from apps.home.breakpoint_selection import specimen_code_tokens, select_catalog_breakpoint
 from apps.home_final.utils import _organism_panel_keys, _panel_key_filter, _year_as_int
 
 
@@ -49,9 +50,10 @@ class CatalogDiagnostics:
                 group = getattr(specimen, "Specimen_Code_Grp", None)
                 keys = {norm(getattr(specimen, "Specimen_code", None)),
                         norm(getattr(group, "Specimen_code", None))} - {""}
-                eligible = {norm(s) for y, s in rows if norm(s) and
-                            _year_as_int(y) is not None and year is not None and _year_as_int(y) <= year}
-                available = {norm(s) for _, s in rows if norm(s)}
+                eligible = {token for y, s in rows
+                            if _year_as_int(y) is not None and year is not None and _year_as_int(y) <= year
+                            for token in specimen_code_tokens(s)}
+                available = {token for _, s in rows for token in specimen_code_tokens(s)}
                 if not keys:
                     reason = "missing specimen code/group"
                 elif keys & eligible:
@@ -64,9 +66,13 @@ class CatalogDiagnostics:
                 self.details[("specimen_candidate_codes",
                               f"isolate={','.join(sorted(keys)) or '(blank)'} "
                               f"catalog={','.join(sorted(available)) or '(blank)'}")] += 1
-        elif status == "matched_but_not_interpretable" and bp is not None:
+        elif status in ("matched_but_not_interpretable", "specimen_matched_but_not_interpretable") and bp is not None:
             # Group by the actual reference row's thresholds, rather than
             # emitting isolate IDs or individual patient records.
+            threshold_values = (bp.R_val, bp.I_val, bp.SDD_val, bp.S_val)
+            blank = all(norm(v) in ("", "-") for v in threshold_values)
+            self.details[("uninterpretable_threshold_type",
+                          "all thresholds blank/dash" if blank else "nonblank thresholds unresolved")] += 1
             self.details[(status,
                           f"{code.upper()} org={bp.Org} year={bp.Year} "
                           f"R={bp.R_val!r} I={bp.I_val!r} SDD={bp.SDD_val!r} S={bp.S_val!r}")] += 1
@@ -80,3 +86,17 @@ class CatalogDiagnostics:
             counts = Counter({detail: count for (key, detail), count in self.details.items() if key == category})
             for detail, count in counts.most_common(limit):
                 yield f"    {count}: {detail}"
+
+def make_specimen_preview_resolver():
+    """Use the same antibiotic/method/taxonomy filters; never select future years."""
+    @lru_cache(maxsize=10000)
+    def resolve(code, year, org, method, specimen_keys):
+        organism_keys = _organism_panel_keys(org)
+        candidates = BreakpointsTable.objects.filter(
+            Q(Antibiotic_list_id=code.upper()) | Q(Whonet_Abx__iexact=code),
+            Test_Method__iexact=method, Guidelines__iexact="CLSI",
+        ).filter(_panel_key_filter(organism_keys))
+        return select_catalog_breakpoint(
+            candidates, organism_keys, year, _year_as_int, specimen_keys=specimen_keys,
+        )
+    return resolve

@@ -2,7 +2,7 @@ import re
 
 from apps.home.breakpoint_selection import select_catalog_breakpoint
 
-from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot, capture_legacy_flag_links
 from django.db import models
 from django.db.models import Q, Case, When
 from django.apps import apps
@@ -390,7 +390,7 @@ def sort_abx_codes_by_antibiotic(abx_codes):
     )
 
 
-def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", test_method="", *, diagnose=True):
+def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", test_method="", *, diagnose=True, interpretation_only=False):
     """Resolve by taxonomy, test identity and year, independently of panels."""
     abx_code = (abx_code or "").strip().upper()
     org_code = (org_code or "").strip()
@@ -409,8 +409,9 @@ def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", te
         Guidelines__iexact="CLSI",
     ).filter(
         _panel_key_filter(organism_keys),
-        Q(Spec_code__isnull=True) | Q(Spec_code=""),
     )
+    if not interpretation_only:
+        eligible = eligible.filter(Q(Spec_code__isnull=True) | Q(Spec_code=""))
     selected = list(eligible)
     if not selected and diagnose:
         # Explain why the actual lookup found no rows. Do not use the broader
@@ -426,6 +427,7 @@ def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", te
         return None, "specimen_specific_only"
     return select_catalog_breakpoint(
         selected, organism_keys, _year_as_int(specimen_year), _year_as_int,
+        interpretation_only=interpretation_only,
     )
 
 
@@ -434,45 +436,49 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
     return bp
 
 
-def make_cached_breakpoint_diagnostic_resolver():
+def make_cached_breakpoint_diagnostic_resolver(*, interpretation_only=False):
     cache = {}
 
     def resolve(abx_code, specimen_year, org_code, test_method):
         key = ((abx_code or "").strip().upper(), _year_as_int(specimen_year),
                (org_code or "").strip().lower(), (test_method or "").strip().upper())
         if key not in cache:
-            cache[key] = resolve_breakpoint_with_reason(*key)
+            cache[key] = resolve_breakpoint_with_reason(*key, interpretation_only=interpretation_only)
         return cache[key]
 
     return resolve
 
 
-def make_cached_breakpoint_resolver():
+def make_cached_breakpoint_resolver(*, interpretation_only=False):
+    """Request-local cache. Legacy flag matching remains separately accessible."""
     cache = {}
 
-    def cached_resolve_breakpoint(
-        abx_code,
-        specimen_year=None,
-        org_code="",
-        test_method="",
-    ):
+    def cached_resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""):
         key = (
-            (abx_code or "").strip().upper(),
-            _year_as_int(specimen_year),
-            (org_code or "").strip().lower(),
-            (test_method or "").strip().upper(),
+            (abx_code or "").strip().upper(), _year_as_int(specimen_year),
+            (org_code or "").strip().lower(), (test_method or "").strip().upper(),
         )
         if key not in cache:
-            cache[key] = resolve_breakpoint(
-                abx_code,
-                specimen_year,
-                org_code,
-                test_method,
-            )
+            if interpretation_only:
+                cache[key], _ = resolve_breakpoint_with_reason(
+                    *key, diagnose=False, interpretation_only=True,
+                )
+            else:
+                cache[key] = resolve_breakpoint(*key)
         return cache[key]
 
     return cached_resolve_breakpoint
 
+
+def make_cached_encoding_breakpoint_resolver():
+    """Return distinct interpretation and legacy flag references for each lookup."""
+    interpretation = make_cached_breakpoint_resolver(interpretation_only=True)
+    flag = make_cached_breakpoint_resolver()
+
+    def resolve(*args):
+        return interpretation(*args), flag(*args)
+
+    return resolve
 
 
 def resolve_organism_name(org_code):
@@ -512,6 +518,8 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
     side = 'retest' if is_retest else 'site'
     reset_side_breakpoints(entry, side)
     applied = False
+    resolve = make_cached_encoding_breakpoint_resolver()
+    legacy_disk = legacy_mic = None
 
     # ============================
     # DISK
@@ -522,12 +530,11 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
     )
 
     if disk_value is not None:
-        bp = resolve_breakpoint(abx_code, year, resolved_org, "DISK")
+        bp, legacy_disk = resolve(abx_code, year, resolved_org, "DISK")
 
         if bp:
             setattr(entry, f'{side}_disk_breakpoint', bp)
             capture_breakpoint_snapshot(entry, side, "disk", bp)
-            entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
                 entry.ab_Ret_Org = bp.Org
@@ -553,12 +560,11 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
     )
 
     if mic_value is not None:
-        bp = resolve_breakpoint(abx_code, year, resolved_org, "MIC")
+        bp, legacy_mic = resolve(abx_code, year, resolved_org, "MIC")
 
         if bp:
             setattr(entry, f'{side}_mic_breakpoint', bp)
             capture_breakpoint_snapshot(entry, side, "mic", bp)
-            entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
                 entry.ab_Ret_Org = bp.Org
@@ -566,18 +572,12 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
                 entry.ab_Ret_I_breakpoint = bp.I_val
                 entry.ab_Ret_SDD_breakpoint = bp.SDD_val
                 entry.ab_Ret_S_breakpoint = bp.S_val
-                entry.ab_Retest_Alert_val = (
-                    bp.Alert_val if entry.ab_Retest_AlertMIC else ""
-                )
             else:
                 entry.ab_Site_Org = bp.Org
                 entry.ab_R_breakpoint = bp.R_val
                 entry.ab_I_breakpoint = bp.I_val
                 entry.ab_SDD_breakpoint = bp.SDD_val
                 entry.ab_S_breakpoint = bp.S_val
-                entry.ab_Alert_val = (
-                    bp.Alert_val if entry.ab_AlertMIC else ""
-                )
 
             applied = True
 
@@ -600,4 +600,10 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
             entry.ab_S_breakpoint = None
             entry.ab_Alert_val = ""
 
+    capture_legacy_flag_links(entry, side, legacy_disk, legacy_mic)
+    # This utility did not assign emerging flags before; keep that behavior.
+    alert_field = "ab_Retest_AlertMIC" if is_retest else "ab_AlertMIC"
+    alert_value = "ab_Retest_Alert_val" if is_retest else "ab_Alert_val"
+    setattr(entry, alert_value, legacy_mic.Alert_val
+            if legacy_mic is not None and getattr(entry, alert_field) else "")
     entry.save()

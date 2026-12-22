@@ -5,11 +5,17 @@ def _text(value):
     return str(value or "").strip().lower()
 
 
-def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_int):
+def specimen_code_tokens(value):
+    """WHONET catalog specimen lists may contain pipe-delimited codes."""
+    return frozenset(_text(token) for token in str(value or "").split("|") if _text(token))
+
+
+def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_int, *, specimen_keys=None):
     """Return (breakpoint, reason); candidates are for one test code and method.
 
-    Keep the existing year-first policy and exclude specimen-specific rows
-    until a validated specimen-aware lookup is available.
+    Keep the existing year-first policy. By default select general rows only.
+    Explicit specimen_keys selects only applicable specimen-specific rows for
+    a separate, read-only preview.
     """
     candidates = list(candidates)
     if not candidates:
@@ -21,9 +27,17 @@ def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_in
     candidates = [bp for bp in candidates if not _text(bp.Org) or _text(bp.Org) in ranks]
     if not candidates:
         return None, "no_organism_match"
-    candidates = [bp for bp in candidates if not _text(bp.Spec_code)]
-    if not candidates:
-        return None, "specimen_specific_only"
+    if specimen_keys is None:
+        candidates = [bp for bp in candidates if not _text(bp.Spec_code)]
+        if not candidates:
+            return None, "specimen_specific_only"
+    else:
+        keys = frozenset(_text(key) for key in specimen_keys if _text(key))
+        if not keys:
+            return None, "missing_specimen_context"
+        candidates = [bp for bp in candidates if specimen_code_tokens(bp.Spec_code) & keys]
+        if not candidates:
+            return None, "no_specimen_match"
 
     by_year = {}
     for bp in candidates:

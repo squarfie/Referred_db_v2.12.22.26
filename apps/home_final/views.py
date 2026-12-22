@@ -1764,7 +1764,7 @@ def edit_final_data(request, id):
             )
 
             if bp_disk:
-                entry.ab_breakpoints_id.set([bp_disk])
+                entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Site_Org = bp_disk.Org 
                 entry.ab_R_breakpoint = bp_disk.R_val
                 entry.ab_I_breakpoint = bp_disk.I_val
@@ -1782,7 +1782,7 @@ def edit_final_data(request, id):
             )
 
             if bp_mic:
-                entry.ab_breakpoints_id.set([bp_mic])
+                entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint = bp_mic.R_val
                 entry.ab_I_breakpoint = bp_mic.I_val
@@ -1901,7 +1901,7 @@ def edit_final_data(request, id):
             )
 
             if bp_disk:
-                entry.ab_breakpoints_id.set([bp_disk])
+                entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Ret_Org = bp_disk.Org
                 entry.ab_Org_Flag = bool(bp_disk.Emerging_Org_Flag)
                 entry.ab_Abx_Flag = bool(bp_disk.Emerging_Abx_Flag)
@@ -1921,7 +1921,7 @@ def edit_final_data(request, id):
             )
 
             if bp_mic:
-                entry.ab_breakpoints_id.set([bp_mic])
+                entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Ret_Org = bp_mic.Org
                 entry.ab_Org_Flag = bool(bp_mic.Emerging_Org_Flag)
                 entry.ab_Abx_Flag = bool(bp_mic.Emerging_Abx_Flag)

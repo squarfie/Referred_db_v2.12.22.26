@@ -56,3 +56,27 @@ def determine_ris(value, r_breakpoint, i_breakpoint, s_breakpoint,
     matches = [label for label, a, b in ranges if a <= low and high <= b]
     overlaps = [label for label, a, b in ranges if a <= high and low <= b]
     return matches[0] if len(matches) == 1 and overlaps == matches else ""
+
+
+def calculate_entry_ris(entry, *, is_retest=False, is_disk=False):
+    """Use explicit method references; never share ambiguous legacy thresholds."""
+    side = "retest" if is_retest else "site"
+    disk_value = entry.ab_Retest_DiskValue if is_retest else entry.ab_Disk_value
+    mic_value = entry.ab_Retest_MICValue if is_retest else entry.ab_MIC_value
+    value = disk_value if is_disk else mic_value
+    if value is None:
+        return ""
+    disk_bp = getattr(entry, f"{side}_disk_breakpoint", None)
+    mic_bp = getattr(entry, f"{side}_mic_breakpoint", None)
+    bp = disk_bp if is_disk else mic_bp
+    if bp is not None:
+        if (bp.Test_Method or "").upper() != ("DISK" if is_disk else "MIC"):
+            return ""
+        thresholds = (bp.R_val, bp.I_val, bp.S_val, bp.SDD_val)
+    elif disk_bp is not None or mic_bp is not None or (disk_value is not None and mic_value is not None):
+        return ""
+    else:
+        prefix = "ab_Ret_" if is_retest else "ab_"
+        thresholds = tuple(getattr(entry, prefix + key + "_breakpoint") for key in ("R", "I", "S", "SDD"))
+    operand = "" if is_disk else getattr(entry, "ab_Retest_MIC_operand" if is_retest else "ab_MIC_operand", "")
+    return determine_ris(value, *thresholds, is_disk=is_disk, operand=operand)

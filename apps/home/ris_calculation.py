@@ -69,7 +69,14 @@ def calculate_entry_ris(entry, *, is_retest=False, is_disk=False):
     disk_bp = getattr(entry, f"{side}_disk_breakpoint", None)
     mic_bp = getattr(entry, f"{side}_mic_breakpoint", None)
     bp = disk_bp if is_disk else mic_bp
-    if bp is not None:
+    snapshots = getattr(entry, 'breakpoint_snapshots', {}) or {}
+    key = f"{side}_{'disk' if is_disk else 'mic'}"
+    if key in snapshots:
+        snapshot = snapshots[key]
+        if not snapshot or (snapshot.get('method') or '').upper() != ('DISK' if is_disk else 'MIC'):
+            return ""
+        thresholds = tuple(snapshot.get(k) for k in ('R', 'I', 'S', 'SDD'))
+    elif bp is not None:
         if (bp.Test_Method or "").upper() != ("DISK" if is_disk else "MIC"):
             return ""
         thresholds = (bp.R_val, bp.I_val, bp.S_val, bp.SDD_val)

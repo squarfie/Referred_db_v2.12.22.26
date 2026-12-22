@@ -527,6 +527,7 @@ class AntibioticEntry(models.Model):
     site_mic_breakpoint = models.ForeignKey('home.BreakpointsTable', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     retest_disk_breakpoint = models.ForeignKey('home.BreakpointsTable', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     retest_mic_breakpoint = models.ForeignKey('home.BreakpointsTable', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    breakpoint_snapshots = models.JSONField(default=dict, blank=True)
     
     ab_Antibiotic = models.CharField(max_length=100, blank=True, null=True)
     ab_Abx_code= models.CharField(max_length=100, blank=True, null=True)

@@ -75,3 +75,25 @@ class RISCalculationTests(SimpleTestCase):
                 self.assertEqual(entry.ab_Disk_enRIS, "R")
                 self.assertEqual(entry.ab_Retest_MIC_enRIS, "I")
                 entry.save.assert_called_once()
+
+    def test_mic_operands(self):
+        for module in (raw_signals, final_signals):
+            for value, operand, expected in [
+                (4, "<=", "S"), (4, "<", "S"), (4, ">", ""),
+                (16, ">=", "R"), (16, ">", "R"), (8, "<=", ""),
+                (8, ">=", ""), (4, "=", ""),
+            ]:
+                with self.subTest(value=value, operand=operand):
+                    self.assertEqual(module.determine_ris(
+                        value, "16", "8", "4", "", operand=operand), expected)
+
+    def test_explicit_sdd_and_unclassified_gap(self):
+        for module in (raw_signals, final_signals):
+            for value, expected in [(4, "S"), (8, "SDD"), (16, "SDD"),
+                                    (20, ""), (32, "R")]:
+                self.assertEqual(module.determine_ris(
+                    value, "32", "", "4", "8-16"), expected)
+            self.assertEqual(module.determine_ris(
+                8, "16", "8", "4", "8"), "")
+            self.assertEqual(module.determine_ris(
+                8, "", "", "4", ""), "")

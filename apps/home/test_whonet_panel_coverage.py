@@ -27,6 +27,20 @@ class PanelCoverageTests(SimpleTestCase):
         self.assertEqual(panel_coverage(panel, [self.org, self.org], self.coverage),
                          {'AMP_NM': ['2025']})
 
-    def test_custom_group_not_inferred(self):
+    def test_custom_group_without_members(self):
         panel = SimpleNamespace(scope='ARSP_Group', organism_code='EBC')
-        self.assertEqual(panel_coverage(panel, [self.org], self.coverage), {})
+        self.assertEqual(panel_coverage(panel, [], self.coverage), {})
+
+    def test_custom_group_requires_common_test_and_year(self):
+        other = SimpleNamespace(Whonet_Org_Code='kpn', Genus_Code='KLE',
+                                Family_Code='EBC', Species_Group='', Genus_Group='')
+        panel = SimpleNamespace(scope='ARSP_Group', organism_code='EBC')
+        self.assertEqual(panel_coverage(panel, [self.org, other], self.coverage),
+                         {'AMP_NM': ['2026']})
+
+    def test_custom_group_excludes_salmonella(self):
+        other = SimpleNamespace(Whonet_Org_Code='sal', Genus_Code='SAL',
+                                Family_Code='EBC', Species_Group='', Genus_Group='')
+        panel = SimpleNamespace(scope='ARSP_Group', organism_code='EBC')
+        self.assertEqual(panel_coverage(panel, [self.org, other], self.coverage),
+                         {'AMP_NM': ['2026', '2025'], 'CIP_NM': ['2024']})

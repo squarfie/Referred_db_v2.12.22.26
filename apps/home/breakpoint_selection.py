@@ -5,17 +5,31 @@ def _text(value):
     return str(value or "").strip().lower()
 
 
-def specimen_code_tokens(value):
-    """WHONET catalog specimen lists may contain pipe-delimited codes."""
-    return frozenset(_text(token) for token in str(value or "").split("|") if _text(token))
+def has_thresholds(bp):
+    """Nonblank threshold information, not a guarantee of interpretability."""
+    return any(_text(getattr(bp, field, None)) not in ("", "-")
+               for field in ("R_val", "I_val", "SDD_val", "S_val"))
 
 
-def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_int, *, specimen_keys=None):
-    """Return (breakpoint, reason); candidates are for one test code and method.
+def is_flag_only(bp):
+    """Identify threshold-free emerging rules, not general missing breakpoints."""
+    return not has_thresholds(bp) and (
+        _text(getattr(bp, "Spec_code", "")) not in ("", "-")
+        or any(bool(getattr(bp, name, False)) for name in (
+            "Emerging_specimen", "Emerging_Org_Flag", "Emerging_Abx_Flag"))
+        or any(_text(getattr(bp, name, "")) not in ("", "-") for name in (
+            "Emerging_Pheno_Flag", "Emerging_Pheno_Flag_Other"))
+    )
 
-    Keep the existing year-first policy. By default select general rows only.
-    Explicit specimen_keys selects only applicable specimen-specific rows for
-    a separate, read-only preview.
+
+def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_int, *,
+                              interpretation_only=False):
+    """Return (breakpoint, reason) for one antibiotic, method and guideline.
+
+    The live legacy selector remains unchanged until the revised interpretation
+    resolver is validated. The preview selector ignores specimen metadata and
+    skips threshold-free flag records, without guessing past a blank general
+    breakpoint at the most applicable year/organism rank.
     """
     candidates = list(candidates)
     if not candidates:
@@ -27,17 +41,14 @@ def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_in
     candidates = [bp for bp in candidates if not _text(bp.Org) or _text(bp.Org) in ranks]
     if not candidates:
         return None, "no_organism_match"
-    if specimen_keys is None:
+    if interpretation_only:
+        candidates = [bp for bp in candidates if not is_flag_only(bp)]
+        if not candidates:
+            return None, "emerging_rules_only"
+    else:
         candidates = [bp for bp in candidates if not _text(bp.Spec_code)]
         if not candidates:
             return None, "specimen_specific_only"
-    else:
-        keys = frozenset(_text(key) for key in specimen_keys if _text(key))
-        if not keys:
-            return None, "missing_specimen_context"
-        candidates = [bp for bp in candidates if specimen_code_tokens(bp.Spec_code) & keys]
-        if not candidates:
-            return None, "no_specimen_match"
 
     by_year = {}
     for bp in candidates:
@@ -52,6 +63,8 @@ def select_catalog_breakpoint(candidates, organism_keys, target_year, year_as_in
     year = max(eligible)
     best_rank = max(ranks.get(_text(bp.Org), 0) for bp in by_year[year])
     best = [bp for bp in by_year[year] if ranks.get(_text(bp.Org), 0) == best_rank]
+    if interpretation_only and not any(has_thresholds(bp) for bp in best):
+        return min(best, key=lambda bp: bp.pk), "no_thresholds"
     signatures = {(bp.R_val, bp.I_val, bp.SDD_val, bp.S_val, bp.Potency) for bp in best}
     if len(signatures) != 1:
         return None, "conflicting_breakpoints"

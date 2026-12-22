@@ -1,5 +1,6 @@
 """Preview missing historical RIS against saved metadata and the current catalog."""
 from collections import Counter
+from contextlib import nullcontext
 
 from django.core.management.base import BaseCommand
 from django.db import connection, transaction
@@ -9,6 +10,7 @@ from apps.home.models import AntibioticEntry
 from apps.home_final.models import Final_AntibioticEntry
 from apps.home.ris_save import METHODS
 from apps.home.ris_recovery import preview_missing_ris
+from apps.home.ris_review import review_row, csv_safe, review_csv_writer
 from apps.home.ris_catalog_diagnostics import CatalogDiagnostics, make_interpretation_preview_resolver
 from apps.home_final.utils import _year_as_int
 
@@ -21,6 +23,7 @@ class Command(BaseCommand):
         parser.add_argument("--accession", help="Optionally restrict to one accession.")
         parser.add_argument("--diagnostics", action="store_true",
                             help="Show aggregate catalog years, emerging-only rules and threshold patterns.")
+        parser.add_argument("--review-csv", help="Write candidates and their evidence to a new local CSV.")
         parser.add_argument("--top", type=int, default=10,
                             help="Maximum number of patterns per diagnostic category.")
 
@@ -29,7 +32,9 @@ class Command(BaseCommand):
         diagnostics = CatalogDiagnostics() if options["diagnostics"] else None
         self.stdout.write("Interpretation-only preview: specimen flag codes do not restrict RIS.")
         self.stdout.write(f"Database: {connection.settings_dict['NAME']}")
-        with transaction.atomic():
+        csv_context = review_csv_writer(options["review_csv"]) if options["review_csv"] else nullcontext(None)
+        review_counts = Counter()
+        with csv_context as writer, transaction.atomic():
             if connection.vendor == "postgresql":
                 with connection.cursor() as cursor:
                     cursor.execute("SET TRANSACTION READ ONLY")
@@ -71,6 +76,15 @@ class Command(BaseCommand):
                             )
                         if not proposed:
                             continue
+                        if writer is not None:
+                            row = review_row(
+                                entry, parent, database=connection.settings_dict["NAME"],
+                                model=model.__name__, side=side, method=method,
+                                value_field=value_field, result_field=result_field,
+                                status=status, proposed=proposed, bp=bp,
+                            )
+                            writer.writerow(csv_safe(row))
+                            review_counts[(status, row["comparison"])] += 1
                         encoded = str(getattr(entry, encoded_field) or "").strip().upper()
                         comparisons[status + (
                             "_encoded_missing" if not encoded else
@@ -92,4 +106,7 @@ class Command(BaseCommand):
                 self.stdout.write("\n=== AGGREGATE DIAGNOSTIC PATTERNS (RAW AND FINAL COMBINED) ===")
                 for line in diagnostics.lines(max(1, options["top"])):
                     self.stdout.write(line)
+        if options["review_csv"]:
+            self.stdout.write(f"Review CSV: {options['review_csv']} ({sum(review_counts.values())} candidates)")
+            self.stdout.write("Review only. Mark individual saved-evidence rows YES after verification.")
         self.stdout.write("READ-ONLY PREVIEW COMPLETE. No data or associations changed.")

@@ -27,7 +27,7 @@ class CatalogDiagnosticTests(SimpleTestCase):
 
     @patch("apps.home.ris_catalog_diagnostics.catalog_rows")
     def test_specimen_group_matches_eligible_year(self, rows):
-        rows.return_value = [("2025", "UR"), ("2026", "urn")]
+        rows.return_value = [("2025", "BL|UR"), ("2026", "urn")]
         result = CatalogDiagnostics()
         result.record("specimen_specific_only", self.entry, self.parent, None,
                       final=False, retest=False, disk=True)

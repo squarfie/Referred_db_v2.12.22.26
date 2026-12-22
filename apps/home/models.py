@@ -1374,3 +1374,14 @@ class Org_Columns(models.Model):
     
     def __str__(self):
         return self.Org_Col_Code or ""
+
+
+class WhonetSyncHistory(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    performed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    username = models.CharField(max_length=150)
+    digest = models.CharField(max_length=64)
+    counts = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']

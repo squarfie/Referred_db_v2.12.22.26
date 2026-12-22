@@ -104,40 +104,19 @@ from django.db.models import Q, F
 from apps.home.ris_calculation import determine_ris, calculate_entry_ris
 
 
+from apps.home.ris_save import prepare_ris_save, update_saved_ris
+
+@receiver(pre_save, sender=AntibioticEntry)
+def capture_ris_inputs(sender, instance, **kwargs):
+    prepare_ris_save(sender, instance, **kwargs)
+
+
 @receiver(post_save, sender=AntibioticEntry)
 def update_ris_interpretation(sender, instance, **kwargs):
-    updated_fields = []
+    update_saved_ris(sender, instance, **kwargs)
 
-    # Disk result fields always use disk diameter comparison direction.
 
-    # Update ab_Disk_RIS
-    
-    disk_ris = calculate_entry_ris(instance, is_retest=False, is_disk=True)
-    if disk_ris != (instance.ab_Disk_RIS or ""):
-        instance.ab_Disk_RIS = disk_ris
-        updated_fields.append("ab_Disk_RIS")
 
-    # Update ab_MIC_RIS
-    mic_ris = calculate_entry_ris(instance, is_retest=False, is_disk=False)
-    if mic_ris != (instance.ab_MIC_RIS or ""):
-        instance.ab_MIC_RIS = mic_ris
-        updated_fields.append("ab_MIC_RIS")
-
-    # Update ab_Retest_Disk_RIS
-    retest_disk_ris = calculate_entry_ris(instance, is_retest=True, is_disk=True)
-    if retest_disk_ris != (instance.ab_Retest_Disk_RIS or ""):
-        instance.ab_Retest_Disk_RIS = retest_disk_ris
-        updated_fields.append("ab_Retest_Disk_RIS")
-
-    # Update ab_Retest_MIC_RIS
-    retest_mic_ris = calculate_entry_ris(instance, is_retest=True, is_disk=False)
-    if retest_mic_ris != (instance.ab_Retest_MIC_RIS or ""):
-        instance.ab_Retest_MIC_RIS = retest_mic_ris
-        updated_fields.append("ab_Retest_MIC_RIS")
-
-    # Only save if there are updates
-    if updated_fields:
-        instance.save(update_fields=updated_fields)
 
 
 

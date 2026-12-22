@@ -1,0 +1,44 @@
+"""Read-only preview of RIS based on the current breakpoint catalog."""
+from apps.home.ris_calculation import calculate_entry_ris, determine_ris
+
+
+def preview_missing_ris(entry, parent, resolver, *, retest=False, disk=False, final=False):
+    """Return (status, proposed RIS, breakpoint).
+
+    Never write interpretations or links. A catalog match is a new
+    calculation, not proof of the originally applied breakpoint.
+    """
+    stored = getattr(entry, ("ab_Retest_" if retest else "ab_") + ("Disk_RIS" if disk else "MIC_RIS"))
+    if stored:
+        return "already_stored", "", None
+    value = (entry.ab_Retest_DiskValue if disk else entry.ab_Retest_MICValue) if retest else (
+        entry.ab_Disk_value if disk else entry.ab_MIC_value)
+    if value is None:
+        return "no_measurement", "", None
+    calculated = calculate_entry_ris(entry, is_retest=retest, is_disk=disk)
+    if calculated:
+        return "saved_metadata", calculated, None
+    side = "retest" if retest else "site"
+    method = "disk" if disk else "mic"
+    # Explicit, but unusable, sources must be reviewed before substituting a
+    # catalog threshold. A snapshot can deliberately mark a missing breakpoint.
+    if (side + "_" + method in (getattr(entry, "breakpoint_snapshots", {}) or {})
+            or getattr(entry, side + "_" + method + "_breakpoint_id", None) is not None):
+        return "unusable_explicit_metadata", "", None
+    prefix = "f_" if final else ""
+    org = getattr(parent, prefix + ("ars_OrgCode" if retest else "Site_Org"), None)
+    date = getattr(parent, prefix + "Spec_Date", None)
+    abx = entry.ab_Retest_Abx_code if retest else entry.ab_Abx_code
+    if not (str(abx or "").strip() and str(org or "").strip() and getattr(date, "year", None)):
+        return "missing_parent_context", "", None
+    bp, reason = resolver(abx, date.year, org, method.upper())
+    if bp is None:
+        return reason, "", None
+    if reason == "no_thresholds":
+        return reason, "", bp
+    operand = "" if disk else (entry.ab_Retest_MIC_operand if retest else entry.ab_MIC_operand)
+    result = determine_ris(value, bp.R_val, bp.I_val, bp.S_val, bp.SDD_val,
+                           is_disk=disk, operand=operand)
+    if not result:
+        return "matched_but_not_interpretable", "", bp
+    return "catalog_proposed", result, bp

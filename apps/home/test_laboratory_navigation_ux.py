@@ -13,7 +13,7 @@ from apps.home.permissions import (
 
 class LaboratoryNavigationUXTests(SimpleTestCase):
     areas = {
-        "receiving": "Bench A / Laboratory Receiving",
+        "receiving": ">Bench A</span>",
         "main_lab": "Main Laboratory",
         "biobank": "Biobank Inventory",
     }
@@ -47,14 +47,14 @@ class LaboratoryNavigationUXTests(SimpleTestCase):
                 self.assertNotIn(">Identification Testing</span>", rendered)
                 self.assertNotIn(">Revival &amp; Processing</span>", rendered)
                 if role == ROLE_LAB_STAFF:
-                    self.assertNotIn("Bench A / Laboratory Receiving", rendered)
+                    self.assertNotIn(">Bench A</span>", rendered)
 
     def test_stage_pages_keep_single_laboratory_navigation_active(self):
         for route in ("laboratory_worklist", "laboratory_processing_worklist",
                       "laboratory_batch_detail", "laboratory_isolate_detail"):
             with self.subTest(route=route):
                 rendered = self.render_sidebar(ROLE_ADMIN, "processing", route)
-                self.assertIn("Bench A / Laboratory Receiving", rendered)
+                self.assertIn(">Bench A</span>", rendered)
                 self.assertRegex(
                     rendered,
                     r'class="nav-link active" href="' + reverse("laboratory_receiving_dashboard") + '"',

@@ -31,7 +31,7 @@
             <div class="row">
                 <div class="col-md-4 form-group"><label for="{{ form.name.id_for_label }}">Panel name</label>{{ form.name }}{{ form.name.errors }}</div>
                 <div class="col-md-8 form-group"><label for="{{ form.scope_key.id_for_label }}">Organism or group</label>
-                    <div class="row"><div class="col-md-5 mb-2 mb-md-0"><input type="search" id="scope-search" class="form-control" placeholder="Search code or organism" aria-label="Search organisms and groups"></div><div class="col-md-7">{{ form.scope_key }}</div></div>{{ form.scope_key.errors }}
+                    <div class="position-relative" id="scope-picker">{{ form.scope_key }}<input type="search" id="scope-search" class="form-control" placeholder="Search and select organism or group" aria-label="Search organisms and groups" autocomplete="off" hidden><div id="scope-results" class="list-group position-absolute w-100 shadow" style="z-index:1050;max-height:260px;overflow:auto;background:white" hidden></div></div>{{ form.scope_key.errors }}
                 </div>
             </div>
             <div class="row mb-3">
@@ -87,7 +87,57 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     };
-    filter('scope-search', scope);
+    const picker = document.getElementById('scope-picker');
+    const scopeSearch = document.getElementById('scope-search');
+    const scopeResults = document.getElementById('scope-results');
+    const scopeOptions = Array.from(scope.options).filter(option => option.value);
+    const scopeLabel = option => option.text + ' — ' + (option.parentElement.label || '');
+    function showScopeResults() {
+        const query = scopeSearch.value.trim().toLowerCase();
+        const matches = scopeOptions.filter(option => (scopeLabel(option) + ' ' + option.value).toLowerCase().includes(query));
+        scopeResults.replaceChildren();
+        matches.slice(0, 100).forEach(option => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'list-group-item list-group-item-action py-2';
+            button.textContent = scopeLabel(option);
+            button.addEventListener('click', () => {
+                scope.value = option.value;
+                scopeSearch.value = scopeLabel(option);
+                scopeResults.hidden = true;
+                scope.dispatchEvent(new Event('change', {bubbles: true}));
+            });
+            scopeResults.append(button);
+        });
+        if (!matches.length) scopeResults.textContent = 'No matching group. Try EBC or Enterobacterales.';
+        scopeResults.hidden = false;
+    }
+    scopeSearch.hidden = false;
+    scope.hidden = true;
+    scope.style.display = 'none';
+    scope.removeAttribute('required');
+    if (scope.value) scopeSearch.value = scopeLabel(scope.selectedOptions[0]);
+    scopeSearch.addEventListener('focus', () => { scopeSearch.select(); showScopeResults(); });
+    scopeSearch.addEventListener('input', () => {
+        scope.value = '';
+        scope.dispatchEvent(new Event('change', {bubbles: true}));
+        showScopeResults();
+    });
+    scopeSearch.addEventListener('keydown', event => {
+        if (event.key === 'Escape') scopeResults.hidden = true;
+        if (event.key === 'Enter' && !scopeResults.hidden) {
+            event.preventDefault();
+            const first = scopeResults.querySelector('button');
+            if (first && scopeResults.querySelectorAll('button').length === 1) first.click();
+        }
+        if (event.key === 'ArrowDown' && !scopeResults.hidden) {
+            event.preventDefault();
+            scopeResults.querySelector('button')?.focus();
+        }
+    });
+    document.addEventListener('click', event => {
+        if (!picker.contains(event.target)) scopeResults.hidden = true;
+    });
     const coverageOnly = document.getElementById('coverage-only');
     const coverageStatus = document.getElementById('coverage-status');
     const reviewButton = document.getElementById('review-coverage');
@@ -115,6 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
         coverageStatus.textContent = '';
         reviewButton.disabled = false;
         filterAvailable();
+        if (scope.value) reviewButton.click();
     });
     reviewButton.addEventListener('click', async () => {
         if (!scope.value) { coverageStatus.textContent = 'Select an organism or group first.'; return; }

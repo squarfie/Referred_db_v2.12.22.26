@@ -1,13 +1,18 @@
 import json
+from collections import defaultdict
+from types import SimpleNamespace
 
 from django import forms
 from django.contrib import messages
 from django.db import IntegrityError, transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from .models import Antibiotic_List, AntibioticPrintPanel, Organism_List
 from .arsp_panel_groups import ARSP_GROUPS
+from .whonet_resources import synchronize
+from .whonet_panel_coverage import panel_coverage
 from .permissions import ROLE_ADMIN, ROLE_CHECKER, role_required
 
 
@@ -25,7 +30,7 @@ class PrintPanelForm(forms.ModelForm):
         scopes = []
         for field, label in AntibioticPrintPanel.SCOPES:
             if field == 'ARSP_Group':
-                scopes.append((label, [(f'{field}|{code}', name) for code, name in ARSP_GROUPS.items()]))
+                scopes.append((label, [(f'{field}|{code}', f'{code} — {name}') for code, name in ARSP_GROUPS.items()]))
                 continue
             rows = Organism_List.objects.exclude(**{field: ''}).exclude(**{field + '__isnull': True})
             if field == 'Whonet_Org_Code':
@@ -47,6 +52,8 @@ class PrintPanelForm(forms.ModelForm):
         self.fields['test_codes'].choices = choices
         if self.instance.pk:
             self.initial['scope_key'] = f'{self.instance.scope}|{self.instance.organism_code}'
+        if self.instance.pk and not self.is_bound:
+            self.initial['test_codes'] = self.instance.test_codes
         self.selected_tests = self['test_codes'].value() or []
 
     def clean(self):
@@ -72,7 +79,33 @@ class PrintPanelForm(forms.ModelForm):
 @require_http_methods(['GET', 'POST'])
 def print_panel_settings(request, pk=None):
     panel = get_object_or_404(AntibioticPrintPanel, pk=pk) if pk else None
+    if request.method == 'POST' and request.POST.get('action') == 'delete':
+        if panel is None:
+            return JsonResponse({'error': 'Select a panel to delete.'}, status=400)
+        with transaction.atomic():
+            panel.delete()
+        messages.success(request, 'Antibiotic print panel deleted.')
+        return redirect('print_panel_settings')
     form = PrintPanelForm(request.POST if request.method == 'POST' else None, instance=panel)
+    if request.method == 'GET' and 'coverage_scope' in request.GET:
+        scope_key = request.GET['coverage_scope']
+        valid = {value for _, options in form.fields['scope_key'].choices
+                 if isinstance(options, (list, tuple)) for value, _ in options}
+        if scope_key not in valid:
+            return JsonResponse({'error': 'Select a valid organism or group.'}, status=400)
+        scope, code = scope_key.split('|', 1)
+        eligible = []
+        try:
+            synchronize(apply=False, coverage=eligible)
+        except (OSError, ValueError):
+            return JsonResponse({'error': 'WHONET reference coverage is unavailable.'}, status=503)
+        coverage = defaultdict(set)
+        for kind, organism, test, year in eligible:
+            coverage[(kind, organism.upper(), test.upper())].add(year)
+        years = panel_coverage(SimpleNamespace(scope=scope, organism_code=code),
+                               list(Organism_List.objects.all()), coverage)
+        return JsonResponse({'coverage': {row.Whonet_Abx: years[row.Whonet_Abx.upper()]
+                                          for row in form.catalog if row.Whonet_Abx.upper() in years}})
     if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():
@@ -136,11 +169,26 @@ def print_panel_matrix(request):
     panels = list(AntibioticPrintPanel.objects.all())
     memberships = {panel.pk: set(panel.test_codes) for panel in panels}
     missing = sorted(set().union(*memberships.values()) - set(by_code))
+    coverage = defaultdict(set)
+    coverage_error = ''
+    if request.GET.get('coverage') == '1' and panels:
+        eligible = []
+        try:
+            synchronize(apply=False, coverage=eligible)
+        except (OSError, ValueError):
+            coverage_error = 'WHONET reference coverage is unavailable.'
+        else:
+            for scope, organism, test, year in eligible:
+                coverage[(scope, organism.upper(), test.upper())].add(year)
+    organisms = list(Organism_List.objects.all()) if coverage else []
+    panel_years = {panel.pk: panel_coverage(panel, organisms, coverage) for panel in panels}
     rows = []
     for code in [*by_code, *missing]:
         antibiotic = by_code.get(code)
         rows.append({'code': code, 'name': antibiotic.Antibiotic if antibiotic else 'Unavailable in catalog',
                      'method': antibiotic.Test_Method if antibiotic else '', 'potency': antibiotic.Potency if antibiotic else '',
                      'available': antibiotic is not None,
-                     'cells': [(panel.pk, code in memberships[panel.pk]) for panel in panels]})
-    return render(request, 'settings/antibiotic_panel_matrix.html', {'panels': panels, 'rows': rows})
+                     'cells': [(panel.pk, code in memberships[panel.pk],
+                                panel_years[panel.pk].get(code.upper(), []))
+                               for panel in panels]})
+    return render(request, 'settings/antibiotic_panel_matrix.html', {'panels': panels, 'rows': rows, 'coverage_enabled': request.GET.get('coverage') == '1', 'coverage_error': coverage_error})

@@ -86,7 +86,7 @@ def antibiotic_identity_issue(abx, base, method, potency):
 
 
 @transaction.atomic
-def synchronize(directory=None, *, apply=False, expected_digest=None, review=None):
+def synchronize(directory=None, *, apply=False, expected_digest=None, review=None, coverage=None):
     digest, (organisms, antibiotics, breakpoints) = read_resources(directory or resource_directory())
     if expected_digest is not None and digest != expected_digest:
         raise ValueError('Reference files changed. Preview the updated files before synchronizing.')
@@ -203,7 +203,11 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
                 record('breakpoint_differences', year=year, organism=org, test=test, method=method, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s, existing=repr([(obj.pk, obj.R_val, obj.I_val, obj.SDD_val, obj.S_val) for obj in existing_bp[key]]))
             else:
                 counts['Existing matching breakpoints retained'] += 1
+                if coverage is not None and all((obj.Org_Code_type or '').upper() == org_type for obj in existing_bp[key]):
+                    coverage.append((org_type, org, test, year))
             continue
+        if coverage is not None:
+            coverage.append((org_type, org, test, year))
         record('new_breakpoints', year=year, organism=org, test=test, method=method, base=base, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s)
         new_bp.append(BreakpointsTable(Guidelines='CLSI', Year=year, Org=org, Org_Code_type=org_type,
             Test_Method=method, Potency=potency, Abx_code=base, Antibiotic=abx.Antibiotic,

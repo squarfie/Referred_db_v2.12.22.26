@@ -31,13 +31,14 @@
             <div class="row">
                 <div class="col-md-4 form-group"><label for="{{ form.name.id_for_label }}">Panel name</label>{{ form.name }}{{ form.name.errors }}</div>
                 <div class="col-md-8 form-group"><label for="{{ form.scope_key.id_for_label }}">Organism or group</label>
-                    <div class="row"><div class="col-md-5 mb-2 mb-md-0"><input type="search" id="scope-search" class="form-control" placeholder="Search code or organism" aria-label="Search organisms and groups"></div><div class="col-md-7">{{ form.scope_key }}</div></div>{{ form.scope_key.errors }}
+                    <div class="position-relative" id="scope-picker">{{ form.scope_key }}<input type="search" id="scope-search" class="form-control" placeholder="Search and select organism or group" aria-label="Search organisms and groups" autocomplete="off" hidden><div id="scope-results" class="list-group position-absolute w-100 shadow" style="z-index:1050;max-height:260px;overflow:auto;background:white" hidden></div></div>{{ form.scope_key.errors }}
                 </div>
             </div>
             <div class="row mb-3">
                 <div class="col-md-6 mb-3 mb-md-0">
                     <label for="available-tests">Available antibiotic tests</label>
                     <input type="search" id="antibiotic-search" class="form-control mb-2" placeholder="Search antibiotic or WHONET code" aria-label="Search antibiotics">
+                    <div class="mb-2"><button type="button" id="review-coverage" class="btn btn-outline-primary btn-sm">Review WHONET coverage</button> <label class="small mb-0"><input type="checkbox" id="coverage-only" disabled> Covered tests only</label><div id="coverage-status" class="print-panel-note" role="status"></div></div>
                     <select id="available-tests" class="form-control" multiple size="12">{% for value, label in available_tests %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
                     <button type="button" id="add-tests" class="btn btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Add selected</button>
                 </div>
@@ -69,7 +70,7 @@
         <div class="print-panel-heading"><i class="fas fa-list mr-2"></i> Configured panels</div>
         <div class="table-responsive"><table class="table table-striped mb-0">
             <thead><tr><th>Panel name</th><th>Organism or group</th><th>Tests</th><th>Printing stages</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>{% for item in panels %}<tr><td>{{ item.name }}</td><td>{{ item.get_scope_display }} · {{ item.organism_code }}</td><td>{{ item.test_codes|length }}</td><td>{% if item.raw_enabled %}Raw{% endif %}{% if item.raw_enabled and item.final_enabled %} / {% endif %}{% if item.final_enabled %}Final{% endif %}</td><td><span class="badge {% if item.active %}badge-success{% else %}badge-secondary{% endif %}">{% if item.active %}Active{% else %}Inactive{% endif %}</span></td><td><a href="{% url 'print_panel_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit mr-1"></i> Edit</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No custom panels configured. Existing breakpoint-based panels are in use.</td></tr>{% endfor %}</tbody>
+            <tbody>{% for item in panels %}<tr><td>{{ item.name }}</td><td>{{ item.get_scope_display }} · {{ item.organism_code }}</td><td>{{ item.test_codes|length }}</td><td>{% if item.raw_enabled %}Raw{% endif %}{% if item.raw_enabled and item.final_enabled %} / {% endif %}{% if item.final_enabled %}Final{% endif %}</td><td><span class="badge {% if item.active %}badge-success{% else %}badge-secondary{% endif %}">{% if item.active %}Active{% else %}Inactive{% endif %}</span></td><td><a href="{% url 'print_panel_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit mr-1"></i> Edit</a> <form method="post" action="{% url 'print_panel_edit' item.pk %}" class="d-inline" onsubmit="return confirm('Delete this antibiotic panel? Existing encoded results will not be deleted.');">{% csrf_token %}<input type="hidden" name="action" value="delete"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i> Delete</button></form></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No custom panels configured. Existing breakpoint-based panels are in use.</td></tr>{% endfor %}</tbody>
         </table></div>
     </section>
 </div>
@@ -86,8 +87,106 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     };
-    filter('scope-search', scope);
-    filter('antibiotic-search', available);
+    const picker = document.getElementById('scope-picker');
+    const scopeSearch = document.getElementById('scope-search');
+    const scopeResults = document.getElementById('scope-results');
+    const scopeOptions = Array.from(scope.options).filter(option => option.value);
+    const scopeLabel = option => option.text + ' — ' + (option.parentElement.label || '');
+    function showScopeResults() {
+        const query = scopeSearch.value.trim().toLowerCase();
+        const matches = scopeOptions.filter(option => (scopeLabel(option) + ' ' + option.value).toLowerCase().includes(query));
+        scopeResults.replaceChildren();
+        matches.slice(0, 100).forEach(option => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'list-group-item list-group-item-action py-2';
+            button.textContent = scopeLabel(option);
+            button.addEventListener('click', () => {
+                scope.value = option.value;
+                scopeSearch.value = scopeLabel(option);
+                scopeResults.hidden = true;
+                scope.dispatchEvent(new Event('change', {bubbles: true}));
+            });
+            scopeResults.append(button);
+        });
+        if (!matches.length) scopeResults.textContent = 'No matching group. Try EBC or Enterobacterales.';
+        scopeResults.hidden = false;
+    }
+    scopeSearch.hidden = false;
+    scope.hidden = true;
+    scope.style.display = 'none';
+    scope.removeAttribute('required');
+    if (scope.value) scopeSearch.value = scopeLabel(scope.selectedOptions[0]);
+    scopeSearch.addEventListener('focus', () => { scopeSearch.select(); showScopeResults(); });
+    scopeSearch.addEventListener('input', () => {
+        scope.value = '';
+        scope.dispatchEvent(new Event('change', {bubbles: true}));
+        showScopeResults();
+    });
+    scopeSearch.addEventListener('keydown', event => {
+        if (event.key === 'Escape') scopeResults.hidden = true;
+        if (event.key === 'Enter' && !scopeResults.hidden) {
+            event.preventDefault();
+            const first = scopeResults.querySelector('button');
+            if (first && scopeResults.querySelectorAll('button').length === 1) first.click();
+        }
+        if (event.key === 'ArrowDown' && !scopeResults.hidden) {
+            event.preventDefault();
+            scopeResults.querySelector('button')?.focus();
+        }
+    });
+    document.addEventListener('click', event => {
+        if (!picker.contains(event.target)) scopeResults.hidden = true;
+    });
+    const coverageOnly = document.getElementById('coverage-only');
+    const coverageStatus = document.getElementById('coverage-status');
+    const reviewButton = document.getElementById('review-coverage');
+    const search = document.getElementById('antibiotic-search');
+    let coverage = {};
+    let requestVersion = 0;
+    Array.from(available.options).forEach(option => { option.dataset.label = option.text; });
+    function filterAvailable() {
+        const query = search.value.trim().toLowerCase();
+        Array.from(available.options).forEach(option => {
+            const years = coverage[option.value];
+            option.text = option.dataset.label + (years ? ' — WHONET ' + years[0] : '');
+            option.hidden = (coverageOnly.checked && !years) ||
+                (!option.text.toLowerCase().includes(query) && !option.value.toLowerCase().includes(query));
+            if (option.hidden) option.selected = false;
+        });
+    }
+    search.addEventListener('input', filterAvailable);
+    coverageOnly.addEventListener('change', filterAvailable);
+    scope.addEventListener('change', () => {
+        requestVersion++;
+        coverage = {};
+        coverageOnly.checked = false;
+        coverageOnly.disabled = true;
+        coverageStatus.textContent = '';
+        reviewButton.disabled = false;
+        filterAvailable();
+        if (scope.value) reviewButton.click();
+    });
+    reviewButton.addEventListener('click', async () => {
+        if (!scope.value) { coverageStatus.textContent = 'Select an organism or group first.'; return; }
+        const version = ++requestVersion;
+        reviewButton.disabled = true;
+        coverageStatus.textContent = 'Reviewing references…';
+        try {
+            const response = await fetch('?coverage_scope=' + encodeURIComponent(scope.value), {credentials: 'same-origin'});
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Coverage unavailable.');
+            if (version !== requestVersion) return;
+            coverage = data.coverage;
+            coverageOnly.disabled = false;
+            coverageStatus.textContent = Object.keys(coverage).length + ' eligible catalog tests. Coverage is not a testing recommendation.';
+            filterAvailable();
+        } catch (error) {
+            if (version === requestVersion) coverageStatus.textContent = error.message;
+        } finally {
+            if (version === requestVersion) reviewButton.disabled = false;
+        }
+    });
     const update = () => {
         const codes = new Set(Array.from(selected.options, option => option.value));
         Array.from(available.options).forEach(option => { option.disabled = codes.has(option.value); });
@@ -95,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     document.getElementById('add-tests').addEventListener('click', () => {
         Array.from(available.selectedOptions).filter(option => !option.disabled).forEach(option => {
-            selected.add(new Option(option.text, option.value));
+            selected.add(new Option(option.dataset.label, option.value));
             option.selected = false;
         });
         update();

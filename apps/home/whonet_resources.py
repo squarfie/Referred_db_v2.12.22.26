@@ -54,6 +54,28 @@ def breakpoint_key(year, org, test, method):
     return str(year).strip(), org.upper(), test.upper(), method.upper()
 
 
+def normalized_potency(value):
+    # Normalize typography only; never equate units or combination doses.
+    return re.sub(r'\s+', '', (value or '').casefold().replace('μ', 'µ'))
+
+
+def antibiotic_identity_issue(abx, base, method, potency):
+    if abx is None:
+        return 'Missing antibiotic reference'
+    if (abx.Abx_code or '').upper() != base:
+        return 'Base code mismatch'
+    if (abx.Test_Method or '').upper() != method:
+        return 'Test method mismatch'
+    if method == 'DISK':
+        expected = normalized_potency(potency)
+        actual = normalized_potency(abx.Potency)
+        if not expected or not actual:
+            return 'Missing disk potency'
+        if expected != actual:
+            return 'Disk potency mismatch'
+    return ''
+
+
 @transaction.atomic
 def synchronize(directory=None, *, apply=False, expected_digest=None, review=None):
     digest, (organisms, antibiotics, breakpoints) = read_resources(directory or resource_directory())
@@ -122,15 +144,18 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
         candidates[key].add((base, row['POTENCY'], row['ORGANISM_CODE_TYPE'], r, i, sdd, s))
 
     new_abx = {}
+    ambiguous_tests = set()
     for test, variants in sorted(tests.items()):
         if len(variants) != 1:
             counts['Ambiguous antibiotic tests skipped'] += 1
+            ambiguous_tests.add(test)
             record('ambiguous_antibiotics', test=test, reason='Conflicting test variants', candidates=repr(sorted(variants)))
             continue
         base, method, potency = next(iter(variants))
         descriptions = {(row['ANTIBIOTIC'], row['CLASS'], row['SUBCLASS']) for row in catalog[base]}
         if len(descriptions) != 1:
             counts['Ambiguous antibiotic tests skipped'] += 1
+            ambiguous_tests.add(test)
             record('ambiguous_antibiotics', test=test, reason='Conflicting descriptions', candidates=repr(sorted(descriptions)))
             continue
         if test in existing_abx:
@@ -148,13 +173,17 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
     for key, variants in sorted(candidates.items()):
         if len(variants) != 1:
             counts['Ambiguous breakpoint keys skipped'] += 1
+            year, org, test, method = key
+            record('ambiguous_breakpoints', year=year, organism=org, test=test, method=method, candidates=repr(sorted(variants)))
             continue
         year, org, test, method = key
         base, potency, org_type, r, i, sdd, s = next(iter(variants))
         abx = existing_abx.get(test) or new_abx.get(test)
-        if not abx or abx.Test_Method.upper() != method or abx.Abx_code.upper() != base:
+        issue = ('Ambiguous WHONET test identity' if test in ambiguous_tests else
+                 antibiotic_identity_issue(abx, base, method, potency))
+        if issue:
             counts['Breakpoint without compatible antibiotic skipped'] += 1
-            record('unmatched_breakpoints', year=year, organism=org, test=test, method=method, base=base, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s, existing_base=abx.Abx_code if abx else '', existing_method=abx.Test_Method if abx else '')
+            record('unmatched_breakpoints', reason=issue, existing_potency=abx.Potency if abx else '', year=year, organism=org, test=test, method=method, base=base, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s, existing_base=abx.Abx_code if abx else '', existing_method=abx.Test_Method if abx else '')
             continue
         if key in existing_bp:
             if any((obj.R_val, obj.I_val, obj.SDD_val, obj.S_val) != (r, i, sdd, s) for obj in existing_bp[key]):

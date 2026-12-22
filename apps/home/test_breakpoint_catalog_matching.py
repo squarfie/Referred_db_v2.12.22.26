@@ -62,3 +62,26 @@ class CatalogMatchingTests(TestCase):
         actual = self.create_bp(Year="2025")
         self.assertEqual(make_interpretation_preview_resolver()("ZZZ_ND10", 2026, "zzt", "DISK"),
                          (actual, "matched"))
+
+
+    def test_encoding_uses_independent_legacy_and_interpretation_references(self):
+        from apps.home_final.utils import make_cached_encoding_breakpoint_resolver
+
+        flags = self.create_bp(Org="ZZF", Emerging_Abx_Flag=True,
+                               R_val="14", S_val="18")
+        interpretation = self.create_bp(Org="zzt", Spec_code="bl|ur",
+                                        R_val="13", S_val="18")
+        resolver = make_cached_encoding_breakpoint_resolver()
+        self.assertEqual(resolver("ZZZ_ND10", 2026, "zzt", "DISK"),
+                         (interpretation, flags))
+
+    def test_encoding_does_not_cache_across_requests(self):
+        from apps.home_final.utils import make_cached_encoding_breakpoint_resolver
+
+        first = self.create_bp(Org="zzt", Spec_code="bl|ur")
+        self.assertEqual(make_cached_encoding_breakpoint_resolver()(
+            "ZZZ_ND10", 2026, "zzt", "DISK")[0], first)
+        first.delete()
+        second = self.create_bp(Org="zzt", Spec_code="bl|ur", R_val="13")
+        self.assertEqual(make_cached_encoding_breakpoint_resolver()(
+            "ZZZ_ND10", 2026, "zzt", "DISK")[0], second)

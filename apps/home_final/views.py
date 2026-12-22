@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import date, datetime
 from collections import OrderedDict, defaultdict
 from urllib.parse import urlparse
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
 from django.templatetags.static import static
 # ================================
 # Django Core
@@ -402,6 +403,7 @@ def _has_printable_retest_antibiotic_result(entry):
 
 
 def _clear_main_antibiotic_data(entry):
+    reset_side_breakpoints(entry, "site")
     for field in MAIN_ANTIBIOTIC_FIELDS:
         field_obj = entry._meta.get_field(field)
         if field_obj.get_internal_type() == "BooleanField":
@@ -415,6 +417,7 @@ def _clear_main_antibiotic_data(entry):
 
 
 def _clear_retest_antibiotic_data(entry):
+    reset_side_breakpoints(entry, "retest")
     for field in RETEST_ANTIBIOTIC_FIELDS:
         field_obj = entry._meta.get_field(field)
         if field_obj.get_internal_type() == "BooleanField":
@@ -1751,7 +1754,7 @@ def edit_final_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
-        entry.ab_breakpoints_id.clear()
+        reset_side_breakpoints(entry, "site")
         bp_applied = False
 
         # DISK
@@ -1764,7 +1767,9 @@ def edit_final_data(request, id):
             )
 
             if bp_disk:
-                entry.ab_breakpoints_id.set([bp_disk])
+                entry.site_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "site", "disk", bp_disk)
+                entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Site_Org = bp_disk.Org 
                 entry.ab_R_breakpoint = bp_disk.R_val
                 entry.ab_I_breakpoint = bp_disk.I_val
@@ -1782,7 +1787,9 @@ def edit_final_data(request, id):
             )
 
             if bp_mic:
-                entry.ab_breakpoints_id.set([bp_mic])
+                entry.site_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "site", "mic", bp_mic)
+                entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint = bp_mic.R_val
                 entry.ab_I_breakpoint = bp_mic.I_val
@@ -1889,7 +1896,7 @@ def edit_final_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
-        entry.ab_breakpoints_id.clear()
+        reset_side_breakpoints(entry, "retest")
         ret_bp_applied = False
 
         if disk_value is not None:
@@ -1901,7 +1908,9 @@ def edit_final_data(request, id):
             )
 
             if bp_disk:
-                entry.ab_breakpoints_id.set([bp_disk])
+                entry.retest_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "retest", "disk", bp_disk)
+                entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Ret_Org = bp_disk.Org
                 entry.ab_Org_Flag = bool(bp_disk.Emerging_Org_Flag)
                 entry.ab_Abx_Flag = bool(bp_disk.Emerging_Abx_Flag)
@@ -1921,7 +1930,9 @@ def edit_final_data(request, id):
             )
 
             if bp_mic:
-                entry.ab_breakpoints_id.set([bp_mic])
+                entry.retest_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "retest", "mic", bp_mic)
+                entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Ret_Org = bp_mic.Org
                 entry.ab_Org_Flag = bool(bp_mic.Emerging_Org_Flag)
                 entry.ab_Abx_Flag = bool(bp_mic.Emerging_Abx_Flag)

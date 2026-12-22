@@ -108,89 +108,7 @@ def get_active_value_and_mode(instance, is_retest=False):
 
 
 
-def determine_ris(value, r_breakpoint, i_breakpoint, s_breakpoint, sdd_breakpoint, is_disk=False):
-    """
-    Safely determine RIS interpretation for Disk or MIC results.
-    Returns "" if interpretation cannot be determined.
-    """
-
-    # --- Guard: value must exist ---
-    if value in ("", None):
-        return ""
-
-    # --- Convert value ---
-    try:
-        value = int(value) if is_disk else float(value)
-    except (TypeError, ValueError):
-        return ""
-
-    # --- Helper to convert breakpoint safely ---
-    def to_number(bp):
-        if bp in ("", None):
-            return None
-        try:
-            return int(bp) if is_disk else float(bp)
-        except (TypeError, ValueError):
-            return None
-
-    r = to_number(r_breakpoint)
-    s = to_number(s_breakpoint)
-    sdd = to_number(sdd_breakpoint)
-
-    # --- INTERMEDIATE (range support) ---
-    if i_breakpoint not in ("", None):
-        try:
-            if "-" in str(i_breakpoint):
-                low, high = str(i_breakpoint).split("-")
-                low = to_number(low)
-                high = to_number(high)
-                if low is not None and high is not None and low <= value <= high:
-                    return "I"
-            else:
-                i = to_number(i_breakpoint)
-                if i is not None and value == i:
-                    return "I"
-        except Exception:
-            pass
-
-    # --- SDD ---
-    if sdd is not None:
-        if value == sdd:
-            return "SDD"
-
-    # --- BOTH R AND S EXIST ---
-    if r is not None and s is not None:
-        if is_disk:
-            if value <= r:
-                return "R"
-            elif value >= s:
-                return "S"
-            else:
-                return "I"
-        else:  # MIC
-            if value >= r:
-                return "R"
-            elif value <= s:
-                return "S"
-            else:
-                return "I"
-
-    # --- ONLY S EXISTS ---
-    if s is not None:
-        if is_disk:
-            return "S" if value >= s else "R"
-        else:
-            return "S" if value <= s else "R"
-
-    # --- ONLY R EXISTS ---
-    if r is not None:
-        if is_disk:
-            return "R" if value <= r else "S"
-        else:
-            return "R" if value >= r else "S"
-
-    # --- No interpretation possible ---
-    return ""
+from apps.home.ris_calculation import determine_ris, calculate_entry_ris
 
 
 @receiver(post_save, sender=Final_AntibioticEntry)
@@ -200,31 +118,29 @@ def update_ris_interpretation(sender, instance, **kwargs):
 
     updated_fields = []
 
-    # Retrieve the BreakpointsTable entry associated with the AntibioticEntry
-    breakpoint_entry = instance.ab_breakpoints_id.first()
-    is_disk = breakpoint_entry.Disk_Abx if breakpoint_entry else False
+    # Disk result fields always use disk diameter comparison direction.
 
     # Update ab_Disk_RIS
-    disk_ris = determine_ris(instance.ab_Disk_value, instance.ab_R_breakpoint, instance.ab_I_breakpoint, instance.ab_S_breakpoint, instance.ab_SDD_breakpoint, is_disk=is_disk)
-    if disk_ris and disk_ris != instance.ab_Disk_RIS:
+    disk_ris = calculate_entry_ris(instance, is_retest=False, is_disk=True)
+    if disk_ris != (instance.ab_Disk_RIS or ""):
         instance.ab_Disk_RIS = disk_ris
         updated_fields.append("ab_Disk_RIS")
 
     # Update ab_MIC_RIS
-    mic_ris = determine_ris(instance.ab_MIC_value, instance.ab_R_breakpoint, instance.ab_I_breakpoint, instance.ab_S_breakpoint, instance.ab_SDD_breakpoint)
-    if mic_ris and mic_ris != instance.ab_MIC_RIS:
+    mic_ris = calculate_entry_ris(instance, is_retest=False, is_disk=False)
+    if mic_ris != (instance.ab_MIC_RIS or ""):
         instance.ab_MIC_RIS = mic_ris
         updated_fields.append("ab_MIC_RIS")
 
     # Update ab_Retest_Disk_RIS
-    retest_disk_ris = determine_ris(instance.ab_Retest_DiskValue, instance.ab_Ret_R_breakpoint, instance.ab_Ret_I_breakpoint, instance.ab_Ret_S_breakpoint, instance.ab_Ret_SDD_breakpoint, is_disk=is_disk)
-    if retest_disk_ris and retest_disk_ris != instance.ab_Retest_Disk_RIS:
+    retest_disk_ris = calculate_entry_ris(instance, is_retest=True, is_disk=True)
+    if retest_disk_ris != (instance.ab_Retest_Disk_RIS or ""):
         instance.ab_Retest_Disk_RIS = retest_disk_ris
         updated_fields.append("ab_Retest_Disk_RIS")
 
     # Update ab_Retest_MIC_RIS
-    retest_mic_ris = determine_ris(instance.ab_Retest_MICValue, instance.ab_Ret_R_breakpoint, instance.ab_Ret_I_breakpoint, instance.ab_Ret_S_breakpoint, instance.ab_Ret_SDD_breakpoint)
-    if retest_mic_ris and retest_mic_ris != instance.ab_Retest_MIC_RIS:
+    retest_mic_ris = calculate_entry_ris(instance, is_retest=True, is_disk=False)
+    if retest_mic_ris != (instance.ab_Retest_MIC_RIS or ""):
         instance.ab_Retest_MIC_RIS = retest_mic_ris
         updated_fields.append("ab_Retest_MIC_RIS")
 

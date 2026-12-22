@@ -1,5 +1,6 @@
 import re
 
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
 from django.db import models
 from django.db.models import Q, Case, When
 from django.apps import apps
@@ -394,7 +395,7 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
     Priority:
     1. Exact specimen year
     2. Latest previous year
-    3. Earliest later year
+    3. No match if only later years exist
     4. Latest year if specimen year is missing
 
     For the selected year, organism-specific rows beat generic rows.
@@ -403,19 +404,21 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
     org_code = (org_code or "").strip()
     test_method = (test_method or "").strip().upper()
 
-    if not abx_code or not test_method:
+    if not abx_code or not org_code or test_method not in ("DISK", "MIC"):
         return None
 
+    panel_keys = _organism_panel_keys(org_code)
+    ranks = {key.lower(): index + 1 for index, key in enumerate(panel_keys)}
     candidates = list(
         apps.get_model("home", "BreakpointsTable").objects
         .filter(
             Q(Antibiotic_list_id=abx_code) | Q(Whonet_Abx__iexact=abx_code),
             Test_Method__iexact=test_method,
+            Guidelines__iexact="CLSI",
         )
         .filter(
-            Q(Org__iexact=org_code) |
-            Q(Org__isnull=True) |
-            Q(Org="")
+            _panel_key_filter(panel_keys),
+            Q(Spec_code__isnull=True) | Q(Spec_code="")
         )
     )
 
@@ -443,15 +446,15 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
         if previous_years:
             selected_year = max(previous_years)
         else:
-            selected_year = min(by_year)
+            return None
 
-    return sorted(
-        by_year[selected_year],
-        key=lambda bp: (
-            0 if (bp.Org or "").strip().lower() == org_code.lower() else 1,
-            0 if not (bp.Spec_code or "").strip() else 1,
-        ),
-    )[0]
+    rows = by_year[selected_year]
+    best_rank = max(ranks.get((bp.Org or "").strip().lower(), 0) for bp in rows)
+    best = [bp for bp in rows if ranks.get((bp.Org or "").strip().lower(), 0) == best_rank]
+    # Conflicting thresholds must not be selected arbitrarily.
+    if len({(bp.R_val, bp.I_val, bp.SDD_val, bp.S_val, bp.Potency) for bp in best}) != 1:
+        return None
+    return min(best, key=lambda bp: bp.pk)
 
 
 def make_cached_breakpoint_resolver():
@@ -516,7 +519,8 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
 
     resolved_org = (org_code or "").strip()
 
-    entry.ab_breakpoints_id.clear()
+    side = 'retest' if is_retest else 'site'
+    reset_side_breakpoints(entry, side)
     applied = False
 
     # ============================
@@ -531,7 +535,9 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
         bp = resolve_breakpoint(abx_code, year, resolved_org, "DISK")
 
         if bp:
-            entry.ab_breakpoints_id.set([bp])
+            setattr(entry, f'{side}_disk_breakpoint', bp)
+            capture_breakpoint_snapshot(entry, side, "disk", bp)
+            entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
                 entry.ab_Ret_Org = bp.Org
@@ -560,7 +566,9 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
         bp = resolve_breakpoint(abx_code, year, resolved_org, "MIC")
 
         if bp:
-            entry.ab_breakpoints_id.set([bp])
+            setattr(entry, f'{side}_mic_breakpoint', bp)
+            capture_breakpoint_snapshot(entry, side, "mic", bp)
+            entry.ab_breakpoints_id.add(bp)
 
             if is_retest:
                 entry.ab_Ret_Org = bp.Org

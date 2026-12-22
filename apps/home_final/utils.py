@@ -403,9 +403,11 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
     org_code = (org_code or "").strip()
     test_method = (test_method or "").strip().upper()
 
-    if not abx_code or not test_method:
+    if not abx_code or not org_code or test_method not in ("DISK", "MIC"):
         return None
 
+    panel_keys = _organism_panel_keys(org_code)
+    ranks = {key.lower(): index + 1 for index, key in enumerate(panel_keys)}
     candidates = list(
         apps.get_model("home", "BreakpointsTable").objects
         .filter(
@@ -414,9 +416,8 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
             Guidelines__iexact="CLSI",
         )
         .filter(
-            Q(Org__iexact=org_code) |
-            Q(Org__isnull=True) |
-            Q(Org="")
+            _panel_key_filter(panel_keys),
+            Q(Spec_code__isnull=True) | Q(Spec_code="")
         )
     )
 
@@ -446,13 +447,13 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
         else:
             return None
 
-    return sorted(
-        by_year[selected_year],
-        key=lambda bp: (
-            0 if (bp.Org or "").strip().lower() == org_code.lower() else 1,
-            0 if not (bp.Spec_code or "").strip() else 1,
-        ),
-    )[0]
+    rows = by_year[selected_year]
+    best_rank = max(ranks.get((bp.Org or "").strip().lower(), 0) for bp in rows)
+    best = [bp for bp in rows if ranks.get((bp.Org or "").strip().lower(), 0) == best_rank]
+    # Conflicting thresholds must not be selected arbitrarily.
+    if len({(bp.R_val, bp.I_val, bp.SDD_val, bp.S_val, bp.Potency) for bp in best}) != 1:
+        return None
+    return min(best, key=lambda bp: bp.pk)
 
 
 def make_cached_breakpoint_resolver():

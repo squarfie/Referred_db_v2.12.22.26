@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import date, datetime
 from collections import OrderedDict, defaultdict
 from urllib.parse import urlparse
+from apps.home.breakpoint_associations import reset_side_breakpoints
 from django.templatetags.static import static
 # ================================
 # Django Core
@@ -1751,9 +1752,7 @@ def edit_final_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
-        entry.site_disk_breakpoint = None
-        entry.site_mic_breakpoint = None
-        entry.ab_breakpoints_id.clear()
+        reset_side_breakpoints(entry, "site")
         bp_applied = False
 
         # DISK
@@ -1893,9 +1892,7 @@ def edit_final_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
-        entry.retest_disk_breakpoint = None
-        entry.retest_mic_breakpoint = None
-        entry.ab_breakpoints_id.clear()
+        reset_side_breakpoints(entry, "retest")
         ret_bp_applied = False
 
         if disk_value is not None:

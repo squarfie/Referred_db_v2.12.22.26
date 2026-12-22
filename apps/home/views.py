@@ -10,7 +10,7 @@ import json
 import os
 import re
 from types import SimpleNamespace
-from apps.home.breakpoint_associations import reset_side_breakpoints
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
 from django.conf import settings
 from django.forms import inlineformset_factory
 from django.templatetags.static import static
@@ -3163,6 +3163,7 @@ def raw_data(request, id):
 
             if bp_disk:
                 entry.site_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "site", "disk", bp_disk)
                 entry.ab_breakpoints_id.add(bp_disk)  # for disk
                 entry.ab_Site_Org = bp_disk.Org
 
@@ -3183,6 +3184,7 @@ def raw_data(request, id):
 
             if bp_mic:
                 entry.site_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "site", "mic", bp_mic)
                 entry.ab_breakpoints_id.add(bp_mic)  # for mic
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint   = bp_mic.R_val
@@ -3201,6 +3203,7 @@ def raw_data(request, id):
             entry.ab_Alert_val = ""
 
         entry.save(update_fields=[
+            "breakpoint_snapshots",
             "site_disk_breakpoint",
             "site_mic_breakpoint",
             "ab_AccessionNo",
@@ -3276,6 +3279,7 @@ def raw_data(request, id):
 
             if bp_disk:
                 entry.retest_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "retest", "disk", bp_disk)
                 entry.ab_breakpoints_id.add(bp_disk)  # for disk
                 entry.ab_Ret_Org = bp_disk.Org
                 entry.ab_Org_Flag = bp_disk.Emerging_Org_Flag
@@ -3300,6 +3304,7 @@ def raw_data(request, id):
 
             if bp_mic:
                 entry.retest_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "retest", "mic", bp_mic)
                 entry.ab_breakpoints_id.add(bp_mic)  # for mic
                 entry.ab_Ret_Org = bp_mic.Org
                 entry.ab_Org_Flag = bp_mic.Emerging_Org_Flag
@@ -3327,6 +3332,7 @@ def raw_data(request, id):
 
 
         entry.save(update_fields=[
+            "breakpoint_snapshots",
             "retest_disk_breakpoint",
             "retest_mic_breakpoint",
             "ab_AccessionNo",
@@ -4825,6 +4831,7 @@ def edit_data(request, id):
 
             if bp_disk:
                 entry.site_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "site", "disk", bp_disk)
                 entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Site_Org = bp_disk.Org
                 entry.ab_R_breakpoint   = bp_disk.R_val
@@ -4845,6 +4852,7 @@ def edit_data(request, id):
 
             if bp_mic:
                 entry.site_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "site", "mic", bp_mic)
                 entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint   = bp_mic.R_val
@@ -4865,6 +4873,7 @@ def edit_data(request, id):
 
 
         entry.save(update_fields=[
+            "breakpoint_snapshots",
             "site_disk_breakpoint",
             "site_mic_breakpoint",
             "ab_AccessionNo",
@@ -4987,6 +4996,7 @@ def edit_data(request, id):
 
             if bp_disk:
                 entry.retest_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "retest", "disk", bp_disk)
                 entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Ret_Org = bp_disk.Org
                 entry.ab_Org_Flag = bp_disk.Emerging_Org_Flag
@@ -5011,6 +5021,7 @@ def edit_data(request, id):
 
             if bp_mic:
                 entry.retest_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "retest", "mic", bp_mic)
                 entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Ret_Org = bp_mic.Org
                 entry.ab_Org_Flag = bp_mic.Emerging_Org_Flag
@@ -5038,6 +5049,7 @@ def edit_data(request, id):
 
 
         entry.save(update_fields=[
+            "breakpoint_snapshots",
             "retest_disk_breakpoint",
             "retest_mic_breakpoint",
             "ab_AccessionNo",
@@ -9571,6 +9583,7 @@ def copy_batch_to_final(request, batch_id):
 
                 ab_AccessionNo=e.ab_AccessionNo,
                 ab_RefNo=e.ab_RefNo,
+                breakpoint_snapshots=e.breakpoint_snapshots,
                 site_disk_breakpoint_id=e.site_disk_breakpoint_id,
                 site_mic_breakpoint_id=e.site_mic_breakpoint_id,
                 retest_disk_breakpoint_id=e.retest_disk_breakpoint_id,
@@ -9970,6 +9983,7 @@ def copy_data_to_final(request, id):
 
             ab_AccessionNo=e.ab_AccessionNo,
             ab_RefNo=e.ab_RefNo,
+            breakpoint_snapshots=e.breakpoint_snapshots,
             site_disk_breakpoint_id=e.site_disk_breakpoint_id,
             site_mic_breakpoint_id=e.site_mic_breakpoint_id,
             retest_disk_breakpoint_id=e.retest_disk_breakpoint_id,

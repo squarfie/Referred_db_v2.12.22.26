@@ -41,8 +41,8 @@
         <div class="panel-matrix-heading"><div><strong><i class="fas fa-table mr-2"></i> Antibiotic assignments</strong><div class="small mt-1">Select the tests used for each organism or group.</div></div><a href="{% url 'print_panel_settings' %}" class="btn btn-light btn-sm"><i class="fas fa-plus mr-1"></i> Add organism or group panel</a></div>
         {% if panels %}
         <div class="p-3 border-bottom">
-            {% if coverage_enabled %}<a href="{% url 'print_panel_matrix' %}" class="btn btn-outline-primary btn-sm">Hide proposed WHONET coverage</a>{% else %}<a href="?coverage=1" class="btn btn-outline-primary btn-sm">Show proposed WHONET coverage</a>{% endif %}
-            <small class="text-muted d-block mt-2">Shows eligible new breakpoint references for the exact panel scope only. Not a testing recommendation; existing assignments are unchanged.</small>
+            {% if coverage_enabled %}<a href="{% url 'print_panel_matrix' %}" class="btn btn-outline-primary btn-sm">Hide WHONET coverage</a>{% else %}<a href="?coverage=1" class="btn btn-outline-primary btn-sm">Show WHONET coverage</a>{% endif %}
+            <small class="text-muted d-block mt-2">Shows eligible new and matching existing breakpoint references for the exact panel scope only. Not a testing recommendation; existing assignments are unchanged.</small>
             {% if coverage_error %}<div class="alert alert-warning">{{ coverage_error }}</div>{% endif %}
         </div>
         <form method="post" id="matrix-form">
@@ -63,12 +63,12 @@
             <div class="panel-matrix-scroll" tabindex="0" aria-label="Scrollable antibiotic assignments">
                 <table class="panel-matrix" id="panel-matrix" data-no-sort>
                     <thead><tr><th scope="col">Antibiotic / test code</th>{% for panel in panels %}<th scope="col" data-panel="{{ panel.pk }}"><a href="{% url 'print_panel_edit' panel.pk %}" title="Edit panel and antibiotic sequence">{{ panel.name }}</a><small>{{ panel.organism_code }}{% if not panel.active %} · Inactive{% endif %}</small><small>{% if panel.raw_enabled %}Raw{% endif %}{% if panel.raw_enabled and panel.final_enabled %} / {% endif %}{% if panel.final_enabled %}Final{% endif %}</small></th>{% endfor %}</tr></thead>
-                    <tbody>{% for row in rows %}<tr data-method="{% if row.available %}{{ row.method }}{% else %}unavailable{% endif %}" data-search="{{ row.name }} {{ row.code }} {{ row.potency }} {{ row.method }}"><td><strong>{{ row.name }}</strong><small>{{ row.code }}{% if row.method %} · {{ row.method }}{% endif %}{% if row.potency %} · {{ row.potency }}{% endif %}</small></td>{% for panel_id, checked, years in row.cells %}<td data-panel="{{ panel_id }}"{% if checked %} class="is-assigned"{% endif %}><input type="checkbox" class="assignment" data-panel="{{ panel_id }}" data-code="{{ row.code }}" data-original="{% if checked %}1{% else %}0{% endif %}" aria-label="{{ row.code }} for panel {{ panel_id }}" {% if checked %}checked{% elif not row.available %}disabled{% endif %}>{% if years %}<small title="Proposed breakpoint years: {{ years|join:', ' }}">WHONET · {{ years.0 }}</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+                    <tbody>{% for row in rows %}<tr data-method="{% if row.available %}{{ row.method }}{% else %}unavailable{% endif %}" data-search="{{ row.name }} {{ row.code }} {{ row.potency }} {{ row.method }}"><td><strong>{{ row.name }}</strong><small>{{ row.code }}{% if row.method %} · {{ row.method }}{% endif %}{% if row.potency %} · {{ row.potency }}{% endif %}</small></td>{% for panel_id, checked, years in row.cells %}<td data-panel="{{ panel_id }}"{% if checked %} class="is-assigned"{% endif %}><input type="checkbox" class="assignment" data-panel="{{ panel_id }}" data-code="{{ row.code }}" data-original="{% if checked %}1{% else %}0{% endif %}" aria-label="{{ row.code }} for panel {{ panel_id }}" {% if checked %}checked{% elif not row.available %}disabled{% endif %}>{% if years %}<small title="Eligible breakpoint years: {{ years|join:', ' }}">WHONET · {{ years.0 }}</small>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
                 </table>
             </div>
             <div class="panel-matrix-footer"><span class="small text-muted" id="matrix-status" aria-live="polite"></span><div class="d-flex align-items-center" style="gap:.5rem"><button type="button" id="reset-matrix" class="btn btn-outline-primary">Reset changes</button><button type="submit" id="save-matrix" class="btn btn-primary" disabled><i class="fas fa-save mr-1"></i> Save assignments</button></div></div>
         </form>
-        {% else %}<div class="p-4 text-center text-muted">Create an organism or group panel to start assigning antibiotics.</div>{% endif %}
+        {% else %}<div class="p-4 text-center text-muted"><p class="mb-2">No antibiotic panels have been configured yet.</p><p>Create an organism or group panel first to review WHONET coverage and assign antibiotics.</p><a href="{% url 'print_panel_settings' %}" class="btn btn-primary btn-sm">Create first panel</a></div>{% endif %}
     </section>
 </div>
 {% if panels %}

@@ -10,7 +10,8 @@ import json
 import os
 import re
 from types import SimpleNamespace
-from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot, capture_legacy_flag_links
+from apps.home.ris_encoding import apply_legacy_encoding_flags
 from apps.home.ris_form_inputs import preserve_omitted_inputs, save_without_breakpoint_refresh
 from django.conf import settings
 from django.forms import inlineformset_factory
@@ -33,7 +34,7 @@ from apps.home_final.utils import (
     apply_final_breakpoints,
     get_breakpoint_panel_abx_codes,
     get_filtered_antibiotics,
-    make_cached_breakpoint_resolver,
+    make_cached_encoding_breakpoint_resolver,
     resolve_breakpoint,
     resolve_organism_name,
     sort_abx_codes_by_antibiotic,
@@ -3044,7 +3045,7 @@ def raw_data(request, id):
     resolved_ars_org  = (isolates.ars_OrgCode or "").strip()
     site_org_is_na = _is_no_organism(resolved_site_org)
     ars_org_is_na = _is_no_organism(resolved_ars_org)
-    resolve_bp = make_cached_breakpoint_resolver()
+    resolve_bp = make_cached_encoding_breakpoint_resolver()
 
     existing_main_entries = {
         (entry.ab_Abx_code or "").strip().upper(): entry
@@ -3155,10 +3156,11 @@ def raw_data(request, id):
         reset_side_breakpoints(entry, "site")
 
         bp_applied = False
+        legacy_disk = legacy_mic = None
 
         # apply the disk breakpoints if existing
         if disk_value is not None:
-            bp_disk = resolve_bp(
+            bp_disk, legacy_disk = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_site_org,
@@ -3168,7 +3170,6 @@ def raw_data(request, id):
             if bp_disk:
                 entry.site_disk_breakpoint = bp_disk
                 capture_breakpoint_snapshot(entry, "site", "disk", bp_disk)
-                entry.ab_breakpoints_id.add(bp_disk)  # for disk
                 entry.ab_Site_Org = bp_disk.Org
 
                 entry.ab_R_breakpoint   = bp_disk.R_val
@@ -3179,7 +3180,7 @@ def raw_data(request, id):
 
         # apply the mic breakpoints if existing
         if mic_value is not None:
-            bp_mic = resolve_bp(
+            bp_mic, legacy_mic = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_site_org,
@@ -3189,13 +3190,11 @@ def raw_data(request, id):
             if bp_mic:
                 entry.site_mic_breakpoint = bp_mic
                 capture_breakpoint_snapshot(entry, "site", "mic", bp_mic)
-                entry.ab_breakpoints_id.add(bp_mic)  # for mic
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint   = bp_mic.R_val
                 entry.ab_I_breakpoint   = bp_mic.I_val
                 entry.ab_SDD_breakpoint = bp_mic.SDD_val
                 entry.ab_S_breakpoint   = bp_mic.S_val
-                entry.ab_Alert_val = bp_mic.Alert_val if alert_mic else ""
                 bp_applied = True
             
         if not bp_applied:
@@ -3204,7 +3203,11 @@ def raw_data(request, id):
             entry.ab_I_breakpoint = None
             entry.ab_SDD_breakpoint = None
             entry.ab_S_breakpoint = None
-            entry.ab_Alert_val = ""
+
+        capture_legacy_flag_links(entry, "site", legacy_disk, legacy_mic)
+        apply_legacy_encoding_flags(
+            entry, legacy_disk, legacy_mic, retest=False, final=False,
+        )
 
         entry.save(update_fields=[
             "breakpoint_snapshots",
@@ -3286,9 +3289,10 @@ def raw_data(request, id):
         reset_side_breakpoints(entry, "retest")
 
         ret_bp_applied = False
+        legacy_disk = legacy_mic = None
         # apply disk breakpoints for retest antibiotics if existing
         if disk_value is not None:
-            bp_disk = resolve_bp(
+            bp_disk, legacy_disk = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_ars_org,
@@ -3298,12 +3302,7 @@ def raw_data(request, id):
             if bp_disk:
                 entry.retest_disk_breakpoint = bp_disk
                 capture_breakpoint_snapshot(entry, "retest", "disk", bp_disk)
-                entry.ab_breakpoints_id.add(bp_disk)  # for disk
                 entry.ab_Ret_Org = bp_disk.Org
-                entry.ab_Org_Flag = bp_disk.Emerging_Org_Flag
-                entry.ab_Abx_Flag = bp_disk.Emerging_Abx_Flag
-                entry.ab_Abx_Phenotype = bp_disk.Emerging_Pheno_Flag
-                entry.ab_Abx_Phenotype_Other = bp_disk.Emerging_Pheno_Flag_Other
                 entry.ab_Ret_R_breakpoint   = bp_disk.R_val
                 entry.ab_Ret_I_breakpoint   = bp_disk.I_val
                 entry.ab_Ret_SDD_breakpoint = bp_disk.SDD_val
@@ -3313,7 +3312,7 @@ def raw_data(request, id):
 
         # apply mic breakpoints for retest antibiotics if existing
         if mic_value is not None:
-            bp_mic = resolve_bp(
+            bp_mic, legacy_mic = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_ars_org,
@@ -3323,31 +3322,24 @@ def raw_data(request, id):
             if bp_mic:
                 entry.retest_mic_breakpoint = bp_mic
                 capture_breakpoint_snapshot(entry, "retest", "mic", bp_mic)
-                entry.ab_breakpoints_id.add(bp_mic)  # for mic
                 entry.ab_Ret_Org = bp_mic.Org
-                entry.ab_Org_Flag = bp_mic.Emerging_Org_Flag
-                entry.ab_Abx_Flag = bp_mic.Emerging_Abx_Flag
-                entry.ab_Abx_Phenotype = bp_mic.Emerging_Pheno_Flag
-                entry.ab_Abx_Phenotype_Other = bp_mic.Emerging_Pheno_Flag_Other
                 entry.ab_Ret_R_breakpoint   = bp_mic.R_val
                 entry.ab_Ret_I_breakpoint   = bp_mic.I_val
                 entry.ab_Ret_SDD_breakpoint = bp_mic.SDD_val
                 entry.ab_Ret_S_breakpoint   = bp_mic.S_val
-                entry.ab_Retest_Alert_val = bp_mic.Alert_val if alert_mic else ""
                 ret_bp_applied = True
             
         if not ret_bp_applied:
             entry.ab_Ret_Org = None
-            entry.ab_Org_Flag = False
-            entry.ab_Abx_Flag = False
-            entry.ab_Abx_Phenotype = None
-            entry.ab_Abx_Phenotype_Other = None
             entry.ab_Ret_R_breakpoint   = None
             entry.ab_Ret_I_breakpoint   = None
             entry.ab_Ret_SDD_breakpoint = None
             entry.ab_Ret_S_breakpoint   = None
-            entry.ab_Retest_Alert_val = ""
 
+        capture_legacy_flag_links(entry, "retest", legacy_disk, legacy_mic)
+        apply_legacy_encoding_flags(
+            entry, legacy_disk, legacy_mic, retest=True, final=False,
+        )
 
         entry.save(update_fields=[
             "breakpoint_snapshots",
@@ -4726,7 +4718,7 @@ def edit_data(request, id):
     # resolve organism codes
     resolved_site_org = (isolates.Site_Org or "").strip()
     resolved_ars_org  = (isolates.ars_OrgCode or "").strip()
-    resolve_bp = make_cached_breakpoint_resolver()
+    resolve_bp = make_cached_encoding_breakpoint_resolver()
 
 
 
@@ -4847,10 +4839,11 @@ def edit_data(request, id):
         reset_side_breakpoints(entry, "site")
 
         bp_applied = False
+        legacy_disk = legacy_mic = None
 
       # Apply breakpoints
         if disk_value is not None:
-            bp_disk = resolve_bp(
+            bp_disk, legacy_disk = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_site_org,
@@ -4860,7 +4853,6 @@ def edit_data(request, id):
             if bp_disk:
                 entry.site_disk_breakpoint = bp_disk
                 capture_breakpoint_snapshot(entry, "site", "disk", bp_disk)
-                entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Site_Org = bp_disk.Org
                 entry.ab_R_breakpoint   = bp_disk.R_val
                 entry.ab_I_breakpoint   = bp_disk.I_val
@@ -4871,7 +4863,7 @@ def edit_data(request, id):
 
         # apply mic breakpoints
         if mic_value is not None:
-            bp_mic = resolve_bp(
+            bp_mic, legacy_mic = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_site_org,
@@ -4881,14 +4873,12 @@ def edit_data(request, id):
             if bp_mic:
                 entry.site_mic_breakpoint = bp_mic
                 capture_breakpoint_snapshot(entry, "site", "mic", bp_mic)
-                entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint   = bp_mic.R_val
                 entry.ab_I_breakpoint   = bp_mic.I_val
                 entry.ab_SDD_breakpoint = bp_mic.SDD_val
                 entry.ab_S_breakpoint   = bp_mic.S_val
 
-                entry.ab_Alert_val = bp_mic.Alert_val if alert_mic else ""
                 bp_applied = True
         
         if not bp_applied:
@@ -4897,8 +4887,11 @@ def edit_data(request, id):
             entry.ab_I_breakpoint = None
             entry.ab_SDD_breakpoint = None
             entry.ab_S_breakpoint = None
-            entry.ab_Alert_val = ""
 
+        capture_legacy_flag_links(entry, "site", legacy_disk, legacy_mic)
+        apply_legacy_encoding_flags(
+            entry, legacy_disk, legacy_mic, retest=False, final=False,
+        )
 
         entry.save(update_fields=[
             "breakpoint_snapshots",
@@ -5023,9 +5016,10 @@ def edit_data(request, id):
         reset_side_breakpoints(entry, "retest")
 
         ret_bp_applied = False
+        legacy_disk = legacy_mic = None
        # apply retest disk value breakpoints
         if disk_value is not None:
-            bp_disk = resolve_bp(
+            bp_disk, legacy_disk = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_ars_org,
@@ -5035,12 +5029,7 @@ def edit_data(request, id):
             if bp_disk:
                 entry.retest_disk_breakpoint = bp_disk
                 capture_breakpoint_snapshot(entry, "retest", "disk", bp_disk)
-                entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Ret_Org = bp_disk.Org
-                entry.ab_Org_Flag = bp_disk.Emerging_Org_Flag
-                entry.ab_Abx_Flag = bp_disk.Emerging_Abx_Flag
-                entry.ab_Abx_Phenotype = bp_disk.Emerging_Pheno_Flag
-                entry.ab_Abx_Phenotype_Other = bp_disk.Emerging_Pheno_Flag_Other
                 entry.ab_Ret_R_breakpoint   = bp_disk.R_val
                 entry.ab_Ret_I_breakpoint   = bp_disk.I_val
                 entry.ab_Ret_SDD_breakpoint = bp_disk.SDD_val
@@ -5050,7 +5039,7 @@ def edit_data(request, id):
 
         # apply retest mic breakpoints
         if mic_value is not None:
-            bp_mic = resolve_bp(
+            bp_mic, legacy_mic = resolve_bp(
                 abx_code,
                 specimen_year,
                 resolved_ars_org,
@@ -5060,31 +5049,24 @@ def edit_data(request, id):
             if bp_mic:
                 entry.retest_mic_breakpoint = bp_mic
                 capture_breakpoint_snapshot(entry, "retest", "mic", bp_mic)
-                entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Ret_Org = bp_mic.Org
-                entry.ab_Org_Flag = bp_mic.Emerging_Org_Flag
-                entry.ab_Abx_Flag = bp_mic.Emerging_Abx_Flag
-                entry.ab_Abx_Phenotype = bp_mic.Emerging_Pheno_Flag
-                entry.ab_Abx_Phenotype_Other = bp_mic.Emerging_Pheno_Flag_Other
                 entry.ab_Ret_R_breakpoint   = bp_mic.R_val
                 entry.ab_Ret_I_breakpoint   = bp_mic.I_val
                 entry.ab_Ret_SDD_breakpoint = bp_mic.SDD_val
                 entry.ab_Ret_S_breakpoint   = bp_mic.S_val
-                entry.ab_Retest_Alert_val = bp_mic.Alert_val if alert_mic else ""
                 ret_bp_applied = True
         
         if not ret_bp_applied:
             entry.ab_Ret_Org = None
-            entry.ab_Org_Flag = False
-            entry.ab_Abx_Flag = False
-            entry.ab_Abx_Phenotype = None
-            entry.ab_Abx_Phenotype_Other = None
             entry.ab_Ret_R_breakpoint = None
             entry.ab_Ret_I_breakpoint = None
             entry.ab_Ret_SDD_breakpoint = None
             entry.ab_Ret_S_breakpoint = None
-            entry.ab_Retest_Alert_val = ""
 
+        capture_legacy_flag_links(entry, "retest", legacy_disk, legacy_mic)
+        apply_legacy_encoding_flags(
+            entry, legacy_disk, legacy_mic, retest=True, final=False,
+        )
 
         entry.save(update_fields=[
             "breakpoint_snapshots",

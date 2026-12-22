@@ -394,7 +394,7 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
     Priority:
     1. Exact specimen year
     2. Latest previous year
-    3. Earliest later year
+    3. No match if only later years exist
     4. Latest year if specimen year is missing
 
     For the selected year, organism-specific rows beat generic rows.
@@ -411,6 +411,7 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
         .filter(
             Q(Antibiotic_list_id=abx_code) | Q(Whonet_Abx__iexact=abx_code),
             Test_Method__iexact=test_method,
+            Guidelines__iexact="CLSI",
         )
         .filter(
             Q(Org__iexact=org_code) |
@@ -443,7 +444,7 @@ def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""
         if previous_years:
             selected_year = max(previous_years)
         else:
-            selected_year = min(by_year)
+            return None
 
     return sorted(
         by_year[selected_year],

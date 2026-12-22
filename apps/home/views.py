@@ -9578,6 +9578,10 @@ def copy_batch_to_final(request, batch_id):
 
                 ab_AccessionNo=e.ab_AccessionNo,
                 ab_RefNo=e.ab_RefNo,
+                site_disk_breakpoint_id=e.site_disk_breakpoint_id,
+                site_mic_breakpoint_id=e.site_mic_breakpoint_id,
+                retest_disk_breakpoint_id=e.retest_disk_breakpoint_id,
+                retest_mic_breakpoint_id=e.retest_mic_breakpoint_id,
 
                 ab_Antibiotic=e.ab_Antibiotic,
                 ab_Abx_code=e.ab_Abx_code,
@@ -9973,6 +9977,10 @@ def copy_data_to_final(request, id):
 
             ab_AccessionNo=e.ab_AccessionNo,
             ab_RefNo=e.ab_RefNo,
+            site_disk_breakpoint_id=e.site_disk_breakpoint_id,
+            site_mic_breakpoint_id=e.site_mic_breakpoint_id,
+            retest_disk_breakpoint_id=e.retest_disk_breakpoint_id,
+            retest_mic_breakpoint_id=e.retest_mic_breakpoint_id,
 
             ab_Antibiotic=e.ab_Antibiotic,
             ab_Abx_code=e.ab_Abx_code,

@@ -1751,6 +1751,8 @@ def edit_final_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
+        entry.site_disk_breakpoint = None
+        entry.site_mic_breakpoint = None
         entry.ab_breakpoints_id.clear()
         bp_applied = False
 
@@ -1764,6 +1766,7 @@ def edit_final_data(request, id):
             )
 
             if bp_disk:
+                entry.site_disk_breakpoint = bp_disk
                 entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Site_Org = bp_disk.Org 
                 entry.ab_R_breakpoint = bp_disk.R_val
@@ -1782,6 +1785,7 @@ def edit_final_data(request, id):
             )
 
             if bp_mic:
+                entry.site_mic_breakpoint = bp_mic
                 entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint = bp_mic.R_val
@@ -1889,6 +1893,8 @@ def edit_final_data(request, id):
             setattr(entry, field, value)
         entry.save()
 
+        entry.retest_disk_breakpoint = None
+        entry.retest_mic_breakpoint = None
         entry.ab_breakpoints_id.clear()
         ret_bp_applied = False
 
@@ -1901,6 +1907,7 @@ def edit_final_data(request, id):
             )
 
             if bp_disk:
+                entry.retest_disk_breakpoint = bp_disk
                 entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Ret_Org = bp_disk.Org
                 entry.ab_Org_Flag = bool(bp_disk.Emerging_Org_Flag)
@@ -1921,6 +1928,7 @@ def edit_final_data(request, id):
             )
 
             if bp_mic:
+                entry.retest_mic_breakpoint = bp_mic
                 entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Ret_Org = bp_mic.Org
                 entry.ab_Org_Flag = bool(bp_mic.Emerging_Org_Flag)

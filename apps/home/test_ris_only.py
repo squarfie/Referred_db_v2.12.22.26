@@ -160,3 +160,45 @@ class RisOnlyTests(TestCase):
                 self.assertIsNotNone(retest["AMC"]["disk"])
                 self.assertIsNotNone(retest["AMK"]["mic"])
                 self.assertRegex(rendered_reports[0], r">\s*I\s*<")
+
+    def test_unchanged_edit_preserves_historical_breakpoint_snapshot(self):
+        from apps.home.models import BreakpointsTable
+        from apps.home.breakpoint_associations import capture_breakpoint_snapshot
+
+        abx = self.antibiotics[0]
+        bp = BreakpointsTable.objects.create(
+            Whonet_Abx=abx.Whonet_Abx, Guidelines="CLSI", Year="2025",
+            Org="eco", Test_Method="DISK", R_val="14", I_val="15-17", S_val="18",
+        )
+        cases = (
+            (raw_views, "edit_data", self.raw, AntibioticEntry, "ab_idNum_referred", "Referred_Form", "_raw_antibiotics_for_panel"),
+            (final_views, "edit_final_data", self.final, Final_AntibioticEntry, "ab_idNum_f_referred", "FinalReferred_Form", "_final_antibiotics_for_panel"),
+        )
+        for module, view, isolate, model, fk, form_name, panel_name in cases:
+            with self.subTest(view=view):
+                bp.refresh_from_db()
+                entry = model.objects.create(**{
+                    fk: isolate, "ab_AccessionNo": "RIS-RAW" if module is raw_views else "RIS-FINAL",
+                    "ab_Abx_code": abx.Whonet_Abx, "ab_Antibiotic": abx.Antibiotic,
+                    "ab_Abx": abx.Abx_code, "ab_Disk_value": 18, "ab_Disk_enRIS": "S",
+                    "site_disk_breakpoint": bp,
+                })
+                BreakpointsTable.objects.filter(pk=bp.pk).update(R_val="14", I_val="15-17", S_val="18")
+                bp.refresh_from_db()
+                capture_breakpoint_snapshot(entry, "site", "disk", bp)
+                entry.save()
+                original = entry.breakpoint_snapshots.copy()
+                BreakpointsTable.objects.filter(pk=bp.pk).update(R_val="18", I_val="19-20", S_val="21")
+                data = {"disk_" + abx.Whonet_Abx: "18", "disk_enris_" + abx.Whonet_Abx: "S"}
+                with patch.object(module, form_name) as form, patch.object(
+                    module, panel_name, return_value=[abx],
+                ):
+                    form.return_value.is_valid.return_value = True
+                    form.return_value.save.return_value = isolate
+                    form.return_value.changed_data = []
+                    response = getattr(module, view)(self.request(data), isolate.pk)
+                self.assertEqual(response.status_code, 302)
+                entry.refresh_from_db()
+                self.assertEqual(entry.breakpoint_snapshots, original)
+                self.assertEqual(entry.ab_Disk_RIS, "S")
+                self.assertEqual(entry.site_disk_breakpoint_id, bp.pk)

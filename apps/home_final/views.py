@@ -10,7 +10,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import date, datetime
 from collections import OrderedDict, defaultdict
 from urllib.parse import urlparse
-from apps.home.breakpoint_associations import reset_side_breakpoints
+from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
 from django.templatetags.static import static
 # ================================
 # Django Core
@@ -1766,6 +1766,7 @@ def edit_final_data(request, id):
 
             if bp_disk:
                 entry.site_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "site", "disk", bp_disk)
                 entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Site_Org = bp_disk.Org 
                 entry.ab_R_breakpoint = bp_disk.R_val
@@ -1785,6 +1786,7 @@ def edit_final_data(request, id):
 
             if bp_mic:
                 entry.site_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "site", "mic", bp_mic)
                 entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Site_Org = bp_mic.Org
                 entry.ab_R_breakpoint = bp_mic.R_val
@@ -1905,6 +1907,7 @@ def edit_final_data(request, id):
 
             if bp_disk:
                 entry.retest_disk_breakpoint = bp_disk
+                capture_breakpoint_snapshot(entry, "retest", "disk", bp_disk)
                 entry.ab_breakpoints_id.add(bp_disk)
                 entry.ab_Ret_Org = bp_disk.Org
                 entry.ab_Org_Flag = bool(bp_disk.Emerging_Org_Flag)
@@ -1926,6 +1929,7 @@ def edit_final_data(request, id):
 
             if bp_mic:
                 entry.retest_mic_breakpoint = bp_mic
+                capture_breakpoint_snapshot(entry, "retest", "mic", bp_mic)
                 entry.ab_breakpoints_id.add(bp_mic)
                 entry.ab_Ret_Org = bp_mic.Org
                 entry.ab_Org_Flag = bool(bp_mic.Emerging_Org_Flag)

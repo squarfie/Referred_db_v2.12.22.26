@@ -339,6 +339,7 @@ def _has_retest_antibiotic_data(entry):
 
 
 def _clear_main_antibiotic_data(entry):
+    reset_side_breakpoints(entry, "site")
     for field in MAIN_ANTIBIOTIC_FIELDS:
         field_obj = entry._meta.get_field(field)
         if field_obj.get_internal_type() == "BooleanField":
@@ -352,6 +353,7 @@ def _clear_main_antibiotic_data(entry):
 
 
 def _clear_retest_antibiotic_data(entry):
+    reset_side_breakpoints(entry, "retest")
     for field in RETEST_ANTIBIOTIC_FIELDS:
         field_obj = entry._meta.get_field(field)
         if field_obj.get_internal_type() == "BooleanField":

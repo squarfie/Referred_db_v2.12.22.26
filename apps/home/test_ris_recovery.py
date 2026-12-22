@@ -95,39 +95,34 @@ class RISRecoveryTests(TestCase):
         self.assertEqual(preview_missing_ris(self.entry, self.parent, self.resolver, disk=True),
                          ("matched_but_not_interpretable", "", self.breakpoint))
 
-    def test_specimen_fallback_uses_exact_and_group_codes(self):
-        self.parent.Spec_Type = SimpleNamespace(
-            Specimen_code="th", Specimen_Code_Grp=SimpleNamespace(Specimen_code="RP"))
-        self.resolver.return_value = (None, "specimen_specific_only")
-        fallback = Mock(return_value=(self.breakpoint, "matched"))
-        self.assertEqual(preview_missing_ris(
-            self.entry, self.parent, self.resolver, disk=True, specimen_resolver=fallback),
-            ("specimen_catalog_proposed", "S", self.breakpoint))
-        fallback.assert_called_once_with("TEST_ND10", 2026, "site", "DISK", ("rp", "th"))
-        self.entry.save.assert_not_called()
 
-    def test_specimen_preview_does_not_replace_general_match(self):
-        fallback = Mock()
-        self.assertEqual(preview_missing_ris(
-            self.entry, self.parent, self.resolver, disk=True, specimen_resolver=fallback),
-            ("catalog_proposed", "S", self.breakpoint))
-        fallback.assert_not_called()
+class InterpretationSelectionTests(TestCase):
+    def choose(self, rows, target=2026):
+        return select_catalog_breakpoint(rows, ["FAM", "org"], target, int,
+                                         interpretation_only=True)
 
+    def test_flag_specimen_codes_do_not_restrict_valid_thresholds(self):
+        row = bp(Spec_code="bl|ur", Emerging_specimen=True)
+        self.assertEqual(self.choose([row]), (row, "matched"))
 
-class SpecimenSelectionTests(TestCase):
-    def choose(self, rows, keys):
-        return select_catalog_breakpoint(rows, ["FAM", "org"], 2026, int, specimen_keys=keys)
+    def test_blank_flag_rule_is_not_a_breakpoint(self):
+        flag = bp(Spec_code="bl|ur", R_val="", I_val="", S_val="", SDD_val="")
+        self.assertEqual(self.choose([flag]), (None, "emerging_rules_only"))
 
-    def test_pipe_delimited_matching_is_exact_and_case_insensitive(self):
-        row = bp(Spec_code="bl|sf|fl|rp|ti|ur")
-        self.assertEqual(self.choose([row], ("UR",)), (row, "matched"))
-        self.assertEqual(self.choose([row], ("r",)), (None, "no_specimen_match"))
-        self.assertEqual(self.choose([row], ("wd",)), (None, "no_specimen_match"))
+    def test_flag_only_row_does_not_shadow_actual_breakpoint(self):
+        flag = bp(Spec_code="bl|ur", Org="org", R_val="", I_val="", S_val="", SDD_val="")
+        actual = bp(2, Year="2025")
+        self.assertEqual(self.choose([flag, actual]), (actual, "matched"))
 
-    def test_specimen_preview_still_excludes_future_years(self):
-        self.assertEqual(self.choose([bp(Spec_code="bl|ur", Year="2027")], ("bl",)),
-                         (None, "future_year_only"))
+    def test_blank_general_breakpoint_does_not_fallback_silently(self):
+        blank = bp(R_val="", I_val="", S_val="", SDD_val="")
+        previous = bp(2, Year="2025")
+        self.assertEqual(self.choose([blank, previous]), (blank, "no_thresholds"))
 
-    def test_specimen_conflicts_remain_unresolved(self):
-        self.assertEqual(self.choose([bp(Spec_code="ur"), bp(2, Spec_code="ur|bl", R_val="13")], ("ur",)),
+    def test_conflicting_flag_and_general_thresholds_are_unresolved(self):
+        self.assertEqual(self.choose([bp(), bp(2, Spec_code="bl|ur", R_val="13")]),
                          (None, "conflicting_breakpoints"))
+
+    def test_future_year_not_used_even_with_specimen_metadata(self):
+        self.assertEqual(self.choose([bp(Spec_code="bl|ur", Year="2027")]),
+                         (None, "future_year_only"))

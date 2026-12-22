@@ -143,15 +143,15 @@ def print_panel_matrix(request):
     scope_types = {'Whonet_Org_Code': 'WHONET_ORG_CODE', 'Genus_Code': 'GENUS_CODE',
                    'Genus_Group': 'GENUS_GROUP', 'Species_Group': 'SPECIES_GROUP',
                    'Family_Code': 'FAMILY_CODE'}
-    if request.GET.get('coverage') == '1':
-        review = defaultdict(list)
+    if request.GET.get('coverage') == '1' and panels:
+        eligible = []
         try:
-            synchronize(apply=False, review=review)
+            synchronize(apply=False, coverage=eligible)
         except (OSError, ValueError):
             coverage_error = 'WHONET reference coverage is unavailable.'
         else:
-            for item in review['new_breakpoints']:
-                coverage[(item['organism_type'], item['organism'].upper(), item['test'].upper())].add(item['year'])
+            for scope, organism, test, year in eligible:
+                coverage[(scope, organism.upper(), test.upper())].add(year)
     rows = []
     for code in [*by_code, *missing]:
         antibiotic = by_code.get(code)

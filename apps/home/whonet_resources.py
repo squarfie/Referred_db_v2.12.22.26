@@ -55,11 +55,16 @@ def breakpoint_key(year, org, test, method):
 
 
 @transaction.atomic
-def synchronize(directory=None, *, apply=False, expected_digest=None):
+def synchronize(directory=None, *, apply=False, expected_digest=None, review=None):
     digest, (organisms, antibiotics, breakpoints) = read_resources(directory or resource_directory())
     if expected_digest is not None and digest != expected_digest:
         raise ValueError('Reference files changed. Preview the updated files before synchronizing.')
     counts = Counter()
+
+    def record(category, **values):
+        if review is not None:
+            review[category].append(values)
+
     existing_orgs = {obj.Whonet_Org_Code.lower(): obj for obj in Organism_List.objects.all()}
     existing_abx = {obj.Whonet_Abx.upper(): obj for obj in Antibiotic_List.objects.all()}
     existing_bp = defaultdict(list)
@@ -76,6 +81,7 @@ def synchronize(directory=None, *, apply=False, expected_digest=None):
         values = [{field: row[field.upper()] for field in ORG_FIELDS} for row in preferred]
         if any(value != values[0] for value in values[1:]):
             counts['Ambiguous organism codes skipped'] += 1
+            record('ambiguous_organisms', code=code, candidates=repr(values))
             continue
         if code in existing_orgs:
             counts['Existing organisms retained'] += 1
@@ -83,6 +89,7 @@ def synchronize(directory=None, *, apply=False, expected_digest=None):
         for field in Organism_List.UPPERCASE_CODE_FIELDS:
             values[0][field] = values[0][field].upper()
         new_orgs.append(Organism_List(Whonet_Org_Code=code, **values[0]))
+        record('new_organisms', code=code, **values[0])
     counts['New organisms'] = len(new_orgs)
 
     catalog = defaultdict(list)
@@ -118,16 +125,19 @@ def synchronize(directory=None, *, apply=False, expected_digest=None):
     for test, variants in sorted(tests.items()):
         if len(variants) != 1:
             counts['Ambiguous antibiotic tests skipped'] += 1
+            record('ambiguous_antibiotics', test=test, reason='Conflicting test variants', candidates=repr(sorted(variants)))
             continue
         base, method, potency = next(iter(variants))
         descriptions = {(row['ANTIBIOTIC'], row['CLASS'], row['SUBCLASS']) for row in catalog[base]}
         if len(descriptions) != 1:
             counts['Ambiguous antibiotic tests skipped'] += 1
+            record('ambiguous_antibiotics', test=test, reason='Conflicting descriptions', candidates=repr(sorted(descriptions)))
             continue
         if test in existing_abx:
             counts['Existing antibiotic tests retained'] += 1
             continue
         name, drug_class, subclass = next(iter(descriptions))
+        record('new_antibiotics', test=test, base=base, method=method, potency=potency, name=name, drug_class=drug_class, subclass=subclass)
         new_abx[test] = Antibiotic_List(Whonet_Abx=test, Abx_code=base, Test_Method=method,
             Potency=potency, Antibiotic=name, Class=drug_class, Subclass=subclass, Guidelines='CLSI',
             Disk_Abx=method == 'DISK', Show=False, Retest=False, Show_Site=False, Show_Ars=False,
@@ -144,13 +154,16 @@ def synchronize(directory=None, *, apply=False, expected_digest=None):
         abx = existing_abx.get(test) or new_abx.get(test)
         if not abx or abx.Test_Method.upper() != method or abx.Abx_code.upper() != base:
             counts['Breakpoint without compatible antibiotic skipped'] += 1
+            record('unmatched_breakpoints', year=year, organism=org, test=test, method=method, base=base, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s, existing_base=abx.Abx_code if abx else '', existing_method=abx.Test_Method if abx else '')
             continue
         if key in existing_bp:
             if any((obj.R_val, obj.I_val, obj.SDD_val, obj.S_val) != (r, i, sdd, s) for obj in existing_bp[key]):
                 counts['Existing breakpoint differences retained'] += 1
+                record('breakpoint_differences', year=year, organism=org, test=test, method=method, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s, existing=repr([(obj.pk, obj.R_val, obj.I_val, obj.SDD_val, obj.S_val) for obj in existing_bp[key]]))
             else:
                 counts['Existing matching breakpoints retained'] += 1
             continue
+        record('new_breakpoints', year=year, organism=org, test=test, method=method, base=base, potency=potency, organism_type=org_type, R=r, I=i, SDD=sdd, S=s)
         new_bp.append(BreakpointsTable(Guidelines='CLSI', Year=year, Org=org, Org_Code_type=org_type,
             Test_Method=method, Potency=potency, Abx_code=base, Antibiotic=abx.Antibiotic,
             Whonet_Abx=abx.Whonet_Abx, Antibiotic_list_id=abx.Whonet_Abx, Disk_Abx=method == 'DISK',

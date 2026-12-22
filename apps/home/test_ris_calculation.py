@@ -155,3 +155,41 @@ class RISCalculationTests(SimpleTestCase):
             module.update_ris_interpretation(None, entry)
             self.assertEqual(entry.ab_Disk_RIS, "")
             self.assertEqual(entry.ab_MIC_RIS, "")
+
+    def test_snapshot_survives_breakpoint_threshold_change(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            entry.breakpoint_snapshots = {
+                "site_disk": {"method": "DISK", "R": "14", "I": "15-17",
+                              "S": "18", "SDD": ""},
+            }
+            entry.site_disk_breakpoint.R_val = "18"
+            entry.site_disk_breakpoint.I_val = "19-20"
+            entry.site_disk_breakpoint.S_val = "21"
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual(entry.ab_Disk_RIS, "S")
+
+    def test_snapshot_survives_deleted_reference(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            entry.breakpoint_snapshots = {
+                "site_disk": {"method": "DISK", "R": "14", "I": "15-17",
+                              "S": "18", "SDD": ""},
+            }
+            entry.site_disk_breakpoint = None
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual(entry.ab_Disk_RIS, "S")
+
+    def test_explicit_missing_snapshot_blocks_legacy_fallback(self):
+        for module in (raw_signals, final_signals):
+            entry = self.make_mixed_entry()
+            entry.site_disk_breakpoint = None
+            entry.site_mic_breakpoint = None
+            entry.ab_MIC_value = None
+            entry.ab_R_breakpoint = "14"
+            entry.ab_I_breakpoint = "15-17"
+            entry.ab_S_breakpoint = "18"
+            entry.ab_SDD_breakpoint = ""
+            entry.breakpoint_snapshots = {"site_disk": None}
+            module.update_ris_interpretation(None, entry)
+            self.assertEqual(entry.ab_Disk_RIS, "")

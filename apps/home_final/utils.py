@@ -1,5 +1,6 @@
 import re
 
+from apps.home.breakpoint_associations import reset_side_breakpoints
 from django.db import models
 from django.db.models import Q, Case, When
 from django.apps import apps
@@ -519,9 +520,7 @@ def apply_final_breakpoints(entry, *, org_code, year, is_retest=False):
     resolved_org = (org_code or "").strip()
 
     side = 'retest' if is_retest else 'site'
-    setattr(entry, f'{side}_disk_breakpoint', None)
-    setattr(entry, f'{side}_mic_breakpoint', None)
-    entry.ab_breakpoints_id.clear()
+    reset_side_breakpoints(entry, side)
     applied = False
 
     # ============================

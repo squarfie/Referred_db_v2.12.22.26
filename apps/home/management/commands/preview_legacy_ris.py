@@ -9,6 +9,7 @@ from apps.home.models import AntibioticEntry
 from apps.home_final.models import Final_AntibioticEntry
 from apps.home.ris_save import METHODS
 from apps.home.ris_recovery import preview_missing_ris
+from apps.home.ris_catalog_diagnostics import CatalogDiagnostics
 from apps.home_final.utils import make_cached_breakpoint_diagnostic_resolver, _year_as_int
 
 
@@ -18,9 +19,14 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--method", choices=("disk", "mic", "all"), default="all")
         parser.add_argument("--accession", help="Optionally restrict to one accession.")
+        parser.add_argument("--diagnostics", action="store_true",
+                            help="Show aggregate catalog years, specimen matches and threshold patterns.")
+        parser.add_argument("--top", type=int, default=10,
+                            help="Maximum number of patterns per diagnostic category.")
 
     def handle(self, *args, **options):
         resolver = make_cached_breakpoint_diagnostic_resolver()
+        diagnostics = CatalogDiagnostics() if options["diagnostics"] else None
         self.stdout.write(f"Database: {connection.settings_dict['NAME']}")
         with transaction.atomic():
             if connection.vendor == "postgresql":
@@ -42,6 +48,11 @@ class Command(BaseCommand):
                     )
                     if options["accession"]:
                         queryset = queryset.filter(ab_AccessionNo=options["accession"])
+                    if diagnostics is not None:
+                        specimen_field = "f_Spec_Type" if final else "Spec_Type"
+                        queryset = queryset.select_related(
+                            parent_field + "__" + specimen_field + "__Specimen_Code_Grp"
+                        )
                     counts, comparisons = Counter(), Counter()
                     for entry in queryset.iterator(chunk_size=500):
                         parent = getattr(entry, parent_field, None)
@@ -49,6 +60,9 @@ class Command(BaseCommand):
                             entry, parent, resolver, retest=retest, disk=disk, final=final,
                         )
                         counts[status] += 1
+                        if diagnostics is not None:
+                            diagnostics.record(status, entry, parent, bp, final=final,
+                                               retest=retest, disk=disk)
                         if options["accession"]:
                             code = entry.ab_Retest_Abx_code if retest else entry.ab_Abx_code
                             evidence = (f" | breakpoint={bp.pk} org={bp.Org} year={bp.Year}"
@@ -78,4 +92,8 @@ class Command(BaseCommand):
                         self.stdout.write(f"  {key}: {count}")
                     for key, count in sorted(comparisons.items()):
                         self.stdout.write(f"  {key}: {count}")
+            if diagnostics is not None:
+                self.stdout.write("\n=== AGGREGATE DIAGNOSTIC PATTERNS (RAW AND FINAL COMBINED) ===")
+                for line in diagnostics.lines(max(1, options["top"])):
+                    self.stdout.write(line)
         self.stdout.write("READ-ONLY PREVIEW COMPLETE. No data or associations changed.")

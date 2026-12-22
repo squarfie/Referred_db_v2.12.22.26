@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 from .models import Antibiotic_List, AntibioticPrintPanel, Organism_List
 from .arsp_panel_groups import ARSP_GROUPS
 from .whonet_resources import synchronize
+from .whonet_panel_coverage import panel_coverage
 from .permissions import ROLE_ADMIN, ROLE_CHECKER, role_required
 
 
@@ -140,9 +141,6 @@ def print_panel_matrix(request):
     missing = sorted(set().union(*memberships.values()) - set(by_code))
     coverage = defaultdict(set)
     coverage_error = ''
-    scope_types = {'Whonet_Org_Code': 'WHONET_ORG_CODE', 'Genus_Code': 'GENUS_CODE',
-                   'Genus_Group': 'GENUS_GROUP', 'Species_Group': 'SPECIES_GROUP',
-                   'Family_Code': 'FAMILY_CODE'}
     if request.GET.get('coverage') == '1' and panels:
         eligible = []
         try:
@@ -152,6 +150,8 @@ def print_panel_matrix(request):
         else:
             for scope, organism, test, year in eligible:
                 coverage[(scope, organism.upper(), test.upper())].add(year)
+    organisms = list(Organism_List.objects.all()) if coverage else []
+    panel_years = {panel.pk: panel_coverage(panel, organisms, coverage) for panel in panels}
     rows = []
     for code in [*by_code, *missing]:
         antibiotic = by_code.get(code)
@@ -159,6 +159,6 @@ def print_panel_matrix(request):
                      'method': antibiotic.Test_Method if antibiotic else '', 'potency': antibiotic.Potency if antibiotic else '',
                      'available': antibiotic is not None,
                      'cells': [(panel.pk, code in memberships[panel.pk],
-                                sorted(coverage.get((scope_types.get(panel.scope), panel.organism_code.upper(), code.upper()), ()), reverse=True))
+                                panel_years[panel.pk].get(code.upper(), []))
                                for panel in panels]})
     return render(request, 'settings/antibiotic_panel_matrix.html', {'panels': panels, 'rows': rows, 'coverage_enabled': request.GET.get('coverage') == '1', 'coverage_error': coverage_error})

@@ -9634,6 +9634,12 @@ def copy_batch_to_final(request, batch_id):
                 ab_Retest_AlertMIC=e.ab_Retest_AlertMIC,
             )
 
+            # Preserve the raw row exactly when copying historical interpretations.
+            fe._preserve_ris_on_save = True
+            fe.ab_Disk_RIS = e.ab_Disk_RIS
+            fe.ab_MIC_RIS = e.ab_MIC_RIS
+            fe.ab_Retest_Disk_RIS = e.ab_Retest_Disk_RIS
+            fe.ab_Retest_MIC_RIS = e.ab_Retest_MIC_RIS
             fe.save()
 
             raw_bps = e.ab_breakpoints_id.all()
@@ -9678,6 +9684,7 @@ def copy_batch_to_final(request, batch_id):
                 "ab_Alert_val",
                 "ab_Retest_Alert_val",
             ])
+            del fe._preserve_ris_on_save
 
     from apps.receiving.data_activity import record_data_activity
     # Preserve attribution of the first Final copy for each accession.
@@ -10035,9 +10042,14 @@ def copy_data_to_final(request, id):
         )
 
         # SAVE IT FIRST
+        # Preserve the raw row exactly when copying historical interpretations.
+        fe._preserve_ris_on_save = True
+        fe.ab_Disk_RIS = e.ab_Disk_RIS
+        fe.ab_MIC_RIS = e.ab_MIC_RIS
+        fe.ab_Retest_Disk_RIS = e.ab_Retest_Disk_RIS
+        fe.ab_Retest_MIC_RIS = e.ab_Retest_MIC_RIS
         fe.save()
 
-        # COPY THE BREAKPOINTS
         raw_bps = e.ab_breakpoints_id.all()
         if raw_bps.exists():
             fe.ab_breakpoints_id.add(*raw_bps)
@@ -10080,6 +10092,7 @@ def copy_data_to_final(request, id):
             "ab_Alert_val",
             "ab_Retest_Alert_val",
         ])
+        del fe._preserve_ris_on_save
 
 
     if isolate.Batch_id_id:

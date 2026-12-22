@@ -52,6 +52,8 @@ class PrintPanelForm(forms.ModelForm):
         self.fields['test_codes'].choices = choices
         if self.instance.pk:
             self.initial['scope_key'] = f'{self.instance.scope}|{self.instance.organism_code}'
+        if self.instance.pk and not self.is_bound:
+            self.initial['test_codes'] = self.instance.test_codes
         self.selected_tests = self['test_codes'].value() or []
 
     def clean(self):

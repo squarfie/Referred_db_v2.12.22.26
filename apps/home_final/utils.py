@@ -1,5 +1,7 @@
 import re
 
+from apps.home.breakpoint_selection import select_catalog_breakpoint
+
 from apps.home.breakpoint_associations import reset_side_breakpoints, capture_breakpoint_snapshot
 from django.db import models
 from django.db.models import Q, Case, When
@@ -388,73 +390,61 @@ def sort_abx_codes_by_antibiotic(abx_codes):
     )
 
 
-def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""):
-    """
-    Finds the best breakpoint for one antibiotic/organism/method.
-
-    Priority:
-    1. Exact specimen year
-    2. Latest previous year
-    3. No match if only later years exist
-    4. Latest year if specimen year is missing
-
-    For the selected year, organism-specific rows beat generic rows.
-    """
+def resolve_breakpoint_with_reason(abx_code, specimen_year=None, org_code="", test_method="", *, diagnose=True):
+    """Resolve by taxonomy, test identity and year, independently of panels."""
     abx_code = (abx_code or "").strip().upper()
     org_code = (org_code or "").strip()
     test_method = (test_method or "").strip().upper()
-
     if not abx_code or not org_code or test_method not in ("DISK", "MIC"):
-        return None
+        return None, "missing_lookup_context"
 
-    panel_keys = _organism_panel_keys(org_code)
-    ranks = {key.lower(): index + 1 for index, key in enumerate(panel_keys)}
-    candidates = list(
-        apps.get_model("home", "BreakpointsTable").objects
-        .filter(
-            Q(Antibiotic_list_id=abx_code) | Q(Whonet_Abx__iexact=abx_code),
-            Test_Method__iexact=test_method,
-            Guidelines__iexact="CLSI",
-        )
-        .filter(
-            _panel_key_filter(panel_keys),
-            Q(Spec_code__isnull=True) | Q(Spec_code="")
-        )
+    # The shared organism-key helper reads only the organism taxonomy, not
+    # AntibioticPrintPanel or any display flags.
+    organism_keys = _organism_panel_keys(org_code)
+    candidates = apps.get_model("home", "BreakpointsTable").objects.filter(
+        Q(Antibiotic_list_id=abx_code) | Q(Whonet_Abx__iexact=abx_code),
+        Test_Method__iexact=test_method,
+    )
+    eligible = candidates.filter(
+        Guidelines__iexact="CLSI",
+    ).filter(
+        _panel_key_filter(organism_keys),
+        Q(Spec_code__isnull=True) | Q(Spec_code=""),
+    )
+    selected = list(eligible)
+    if not selected and diagnose:
+        # Explain why the actual lookup found no rows. Do not use the broader
+        # diagnostic query to select a breakpoint.
+        if not candidates.exists():
+            return None, "no_antibiotic_method"
+        clsi = candidates.filter(Guidelines__iexact="CLSI")
+        if not clsi.exists():
+            return None, "no_clsi"
+        organism = clsi.filter(_panel_key_filter(organism_keys))
+        if not organism.exists():
+            return None, "no_organism_match"
+        return None, "specimen_specific_only"
+    return select_catalog_breakpoint(
+        selected, organism_keys, _year_as_int(specimen_year), _year_as_int,
     )
 
-    if not candidates:
-        return None
 
-    target_year = _year_as_int(specimen_year)
-    by_year = {}
+def resolve_breakpoint(abx_code, specimen_year=None, org_code="", test_method=""):
+    bp, _ = resolve_breakpoint_with_reason(abx_code, specimen_year, org_code, test_method, diagnose=False)
+    return bp
 
-    for bp in candidates:
-        bp_year = _year_as_int(bp.Year)
-        if bp_year is None:
-            continue
-        by_year.setdefault(bp_year, []).append(bp)
 
-    if not by_year:
-        return None
+def make_cached_breakpoint_diagnostic_resolver():
+    cache = {}
 
-    if target_year is None:
-        selected_year = max(by_year)
-    elif target_year in by_year:
-        selected_year = target_year
-    else:
-        previous_years = [year for year in by_year if year <= target_year]
-        if previous_years:
-            selected_year = max(previous_years)
-        else:
-            return None
+    def resolve(abx_code, specimen_year, org_code, test_method):
+        key = ((abx_code or "").strip().upper(), _year_as_int(specimen_year),
+               (org_code or "").strip().lower(), (test_method or "").strip().upper())
+        if key not in cache:
+            cache[key] = resolve_breakpoint_with_reason(*key)
+        return cache[key]
 
-    rows = by_year[selected_year]
-    best_rank = max(ranks.get((bp.Org or "").strip().lower(), 0) for bp in rows)
-    best = [bp for bp in rows if ranks.get((bp.Org or "").strip().lower(), 0) == best_rank]
-    # Conflicting thresholds must not be selected arbitrarily.
-    if len({(bp.R_val, bp.I_val, bp.SDD_val, bp.S_val, bp.Potency) for bp in best}) != 1:
-        return None
-    return min(best, key=lambda bp: bp.pk)
+    return resolve
 
 
 def make_cached_breakpoint_resolver():

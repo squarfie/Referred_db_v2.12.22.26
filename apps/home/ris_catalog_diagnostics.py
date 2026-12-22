@@ -6,9 +6,12 @@ from django.db.models import Q
 
 from apps.home.models import BreakpointsTable
 from apps.home.breakpoint_selection import (
-    has_thresholds, is_flag_only, select_catalog_breakpoint,
+    has_thresholds, is_flag_only,
 )
-from apps.home_final.utils import _organism_panel_keys, _panel_key_filter, _year_as_int
+from apps.home_final.utils import (
+    _organism_panel_keys, _panel_key_filter, _year_as_int,
+    make_cached_breakpoint_diagnostic_resolver,
+)
 
 
 def norm(value):
@@ -29,29 +32,8 @@ def catalog_rows(code, org, method):
 
 
 def make_interpretation_preview_resolver():
-    """Preview the corrected policy without changing the live flagging workflow."""
-    @lru_cache(maxsize=10000)
-    def cached(code, year, org, method):
-        keys = _organism_panel_keys(org)
-        candidates = catalog_rows(code, org, method)
-        if not candidates:
-            queryset = BreakpointsTable.objects.filter(
-                Q(Antibiotic_list_id=code.upper()) | Q(Whonet_Abx__iexact=code),
-                Test_Method__iexact=method,
-            )
-            if not queryset.exists():
-                return None, "no_antibiotic_method"
-            if not queryset.filter(Guidelines__iexact="CLSI").exists():
-                return None, "no_clsi"
-            return None, "no_organism_match"
-        return select_catalog_breakpoint(
-            candidates, keys, year, _year_as_int, interpretation_only=True,
-        )
-
-    def resolve(code, year, org, method):
-        return cached(norm(code), year, norm(org), str(method or "").strip().upper())
-
-    return resolve
+    """Use the same interpretation selector as encoding, without any writes."""
+    return make_cached_breakpoint_diagnostic_resolver(interpretation_only=True)
 
 
 class CatalogDiagnostics:

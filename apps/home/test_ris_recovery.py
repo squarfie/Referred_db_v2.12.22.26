@@ -94,3 +94,40 @@ class RISRecoveryTests(TestCase):
         self.breakpoint.S_val = ""
         self.assertEqual(preview_missing_ris(self.entry, self.parent, self.resolver, disk=True),
                          ("matched_but_not_interpretable", "", self.breakpoint))
+
+    def test_specimen_fallback_uses_exact_and_group_codes(self):
+        self.parent.Spec_Type = SimpleNamespace(
+            Specimen_code="th", Specimen_Code_Grp=SimpleNamespace(Specimen_code="RP"))
+        self.resolver.return_value = (None, "specimen_specific_only")
+        fallback = Mock(return_value=(self.breakpoint, "matched"))
+        self.assertEqual(preview_missing_ris(
+            self.entry, self.parent, self.resolver, disk=True, specimen_resolver=fallback),
+            ("specimen_catalog_proposed", "S", self.breakpoint))
+        fallback.assert_called_once_with("TEST_ND10", 2026, "site", "DISK", ("rp", "th"))
+        self.entry.save.assert_not_called()
+
+    def test_specimen_preview_does_not_replace_general_match(self):
+        fallback = Mock()
+        self.assertEqual(preview_missing_ris(
+            self.entry, self.parent, self.resolver, disk=True, specimen_resolver=fallback),
+            ("catalog_proposed", "S", self.breakpoint))
+        fallback.assert_not_called()
+
+
+class SpecimenSelectionTests(TestCase):
+    def choose(self, rows, keys):
+        return select_catalog_breakpoint(rows, ["FAM", "org"], 2026, int, specimen_keys=keys)
+
+    def test_pipe_delimited_matching_is_exact_and_case_insensitive(self):
+        row = bp(Spec_code="bl|sf|fl|rp|ti|ur")
+        self.assertEqual(self.choose([row], ("UR",)), (row, "matched"))
+        self.assertEqual(self.choose([row], ("r",)), (None, "no_specimen_match"))
+        self.assertEqual(self.choose([row], ("wd",)), (None, "no_specimen_match"))
+
+    def test_specimen_preview_still_excludes_future_years(self):
+        self.assertEqual(self.choose([bp(Spec_code="bl|ur", Year="2027")], ("bl",)),
+                         (None, "future_year_only"))
+
+    def test_specimen_conflicts_remain_unresolved(self):
+        self.assertEqual(self.choose([bp(Spec_code="ur"), bp(2, Spec_code="ur|bl", R_val="13")], ("ur",)),
+                         (None, "conflicting_breakpoints"))

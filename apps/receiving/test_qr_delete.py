@@ -121,8 +121,8 @@ class QrAcknowledgmentAndDeletionTests(TestCase):
         self.assertContains(dashboard, self.receipt.tracking_number)
         self.assertContains(dashboard, 'Confirm Receipt')
         detail = self.client.get(reverse("laboratory_receiving_detail", kwargs={"receiving_id": self.receipt.receiving_id}))
-        self.assertContains(detail, 'Confirm laboratory receipt')
-        self.assertContains(detail, target)
+        self.assertContains(detail, 'Awaiting laboratory acknowledgment.')
+        self.assertNotContains(detail, target)
         self.assertContains(detail, 'Scanning is optional.')
         self.assertEqual(self.client.get(target).status_code, 200)
 

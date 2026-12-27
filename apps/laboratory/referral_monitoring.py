@@ -356,22 +356,43 @@ def monitoring(request):
             qs = qs.filter(pk__in=tagged.filter(criterion__category_id=f["category"]).values("isolate_id"))
         if f["criterion"].isdecimal() and len(f["criterion"]) <= 18:
             qs = qs.filter(pk__in=tagged.filter(criterion_id=int(f["criterion"])).values("isolate_id"))
-        page = Paginator(qs.order_by("accession_number"), f['page_size']).get_page(request.GET.get("page"))
         auto_qs = raw_cohort(f)
         if f['organism']:
             auto_qs = auto_qs.filter(**{('Site_Org' if f['stage'] == STAGE.REFERRAL else 'ars_OrgCode') + '__iexact': f['organism']})
         if f['q']:
             auto_qs = auto_qs.filter(Q(AccessionNo__icontains=f['q']) | Q(Batch_Code__icontains=f['q']))
-        auto_page = Paginator(auto_qs.order_by('AccessionNo'), f['page_size']).get_page(request.GET.get('auto_page'))
-        auto_columns, _, auto_rows = automatic_pan_s(f, matrix=True, raw_ids=[row.pk for row in auto_page.object_list])
-        context.update(automatic_columns=auto_columns, automatic_rows=auto_rows, automatic_page=auto_page,
-            auto_page_query=urlencode({**f, 'tab': 'classify', 'page': page.number, 'open_card': 'category:automatic'}))
+        if f['tag_status'] or f['category'] or f['criterion']:
+            auto_qs = auto_qs.filter(AccessionNo__in=qs.values('accession_number'))
+        accessions = qs.values_list('accession_number', flat=True).union(
+            auto_qs.values_list('AccessionNo', flat=True)).order_by('accession_number')
+        page = Paginator(accessions, f['page_size']).get_page(request.GET.get('page'))
+        keys = list(page.object_list)
+        manual_items = list(qs.filter(accession_number__in=keys).order_by('accession_number', 'pk'))
+        raw_items = list(auto_qs.filter(AccessionNo__in=keys).order_by('AccessionNo', 'pk'))
+        auto_columns, _, auto_rows = automatic_pan_s(f, matrix=True, raw_ids=[row.pk for row in raw_items])
+        context.update(automatic_columns=auto_columns, automatic_rows=auto_rows, automatic_page=page)
         context["page"] = page
         context["class_rows"] = [
             {"isolate": item, **referral_tag_context(item, f["stage"], context["can_edit"])}
-            for item in page.object_list
+            for item in manual_items
         ]
         context["matrix_columns"] = classification_matrix(context["class_rows"], f["stage"])
+        manual_by_accession = defaultdict(list)
+        raw_by_accession = defaultdict(list)
+        for row in context["class_rows"]:
+            manual_by_accession[row["isolate"].accession_number].append(row)
+        for row in auto_rows:
+            raw_by_accession[row["accession"]].append(row)
+        unified = []
+        for key in keys:
+            manual = manual_by_accession[key]
+            raw = raw_by_accession[key]
+            # Do not silently discard duplicate source records.
+            for index in range(max(len(manual), len(raw))):
+                unified.append({"accession": key,
+                    "manual": manual[index] if index < len(manual) else None,
+                    "raw": raw[index] if index < len(raw) else None})
+        context["unified_rows"] = unified
         context["matrix_categories"] = classification_cards(context["matrix_columns"], context["class_rows"])
         # Open the relevant card when arriving from a Summary drill-down.
         # N439 is the default for an unfiltered visit.
@@ -405,8 +426,8 @@ def monitoring(request):
         context["active_stage_criteria_count"] = Referral_Criteria.objects.filter(
             is_active=True, antibiotic_panel__isnull=True, **{("available_for_referral" if f["stage"] == STAGE.REFERRAL else "available_for_confirmatory"): True}
         ).count()
-        context["class_query"] = urlencode({**f, "tab": "classify", "page": page.number, 'auto_page': auto_page.number})
-        context["page_query"] = urlencode({**f, "tab": "classify", 'auto_page': auto_page.number})
+        context["class_query"] = urlencode({**f, "tab": "classify", "page": page.number, 'auto_page': page.number})
+        context["page_query"] = urlencode({**f, "tab": "classify", 'auto_page': page.number})
         organism_qs = cohort(f)
         if f["stage"] == STAGE.CONFIRMATORY:
             organism_qs = organism_qs.filter(identification_source="main_lab")

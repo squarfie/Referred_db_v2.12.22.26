@@ -206,116 +206,33 @@
         {% else %}
         {% if criterion or category or week or tag_status == "n439" %}<p class="small">Showing {% if tag_status == "n439" %}FOR N439 isolates{% elif criterion or category %}accessions contributing to the selected summary classification{% else %}isolates{% endif %}{% if week %} · {{ week }}{% endif %}. <a href="?tab=summary&amp;{{ common_query }}">Back to summary</a> · <a href="?tab=classify&amp;year={{ year }}&amp;stage={{ stage }}&amp;site={{ site|urlencode }}">Clear drill-down filters</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}
-        <p class="small text-muted mb-2">Open a section, tick or untick its criteria, then select Save All Changes. Automatic columns use encoded Raw records. Saved manual exclusions stay excluded when counts refresh. Disabled boxes do not apply to the organism or stage.</p>
+        <p class="small text-muted mb-2">Tick or untick criteria, then save. Automatic counts use encoded Raw records; unavailable criteria are disabled.</p>
         <form method="post" id="classification-matrix" action="{% url 'laboratory_referral_monitoring_matrix_save' %}?{{ class_query }}">
           {% csrf_token %}
-          {% if automatic_columns or automatic_rows %}
-          <details class="ref-class-card" name="referral-classification-cards" data-referral-category="automatic" {% if matrix_open_category == 'automatic' %}open{% endif %}>
-            <summary><span class="ref-class-card-title">Isolate counting</span><span class="ref-class-card-count"><span data-matrix-card-total>0</span> included on this page</span><i class="fas fa-chevron-down ref-class-chevron" aria-hidden="true"></i></summary>
-            <div class="p-3">
-              <p class="small text-muted mb-2">Panel checks start from the automatic result. Use automatic values clears saved count adjustments when saved. FOR N439 uses the existing receiving tag; it is disabled for Raw records without a linked receiving isolate.</p>
-              {% if can_edit and automatic_columns %}<input type="hidden" id="auto-reset" name="auto_reset" value="0"><button type="button" class="btn btn-sm btn-outline-secondary mb-2" id="reset-auto-counts">Use automatic values</button>{% endif %}
-              <div class="ref-class-scroll" tabindex="0" role="region" aria-label="Automatic count adjustments">
-                <table class="ref-class ref-auto-count-table"><thead><tr><th class="matrix-accession">Accession number</th><th>Site</th><th>Site ID</th><th>Confirmed ID</th><th class="criterion-heading">FOR N439</th>{% for col in automatic_columns %}<th class="criterion-heading">{{ col.organism }}<span>{{ col.label }}</span></th>{% endfor %}</tr></thead><tbody>
-                {% for row in automatic_rows %}<tr data-matrix-isolate="raw-{{ row.id }}">
-                  <td class="matrix-accession">{{ row.accession }}{% if can_edit %}<input type="hidden" name="auto_row" value="{{ row.id }}"><input type="hidden" name="auto_original_{{ row.id }}" value="{{ row.original }}">{% endif %}</td>
-                  <td>{{ row.site }}</td><td>{{ row.site_org|default:'—'|upper }}</td><td>{{ row.ars_org|default:'—'|upper }}</td>
-                  <td class="criterion-cell">
-                    <input class="matrix-n439-checkbox" type="checkbox" name="raw_n439_{{ row.id }}" value="1" data-matrix-criterion="raw-n439" {% if row.n439_id %}data-n439-isolate="{{ row.n439_id }}"{% endif %} aria-label="{{ row.accession }} — FOR N439" {% if row.n439_checked %}checked{% endif %}{% if not can_edit or not row.n439_id %} disabled{% endif %}>
-                    {% if can_edit and row.n439_id %}<input type="hidden" name="raw_original_n439_{{ row.id }}" value="{{ row.n439_checked|yesno:'1,0' }}"><input type="hidden" name="raw_n439_isolate_{{ row.id }}" value="{{ row.n439_id }}">{% endif %}
-                  </td>
-                  {% for cell in row.cells %}<td class="criterion-cell" {% if cell.adjusted %}style="background:#fff4dc;"{% endif %}>
-                    <input class="matrix-checkbox auto-count-checkbox" type="checkbox" name="auto_criterion_{{ row.id }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" data-automatic="{{ cell.automatic|yesno:'1,0' }}" aria-label="{{ row.accession }} — {{ cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}>
-                    {% if cell.adjusted or cell.mark == 'Limit reached' %}<small class="d-block auto-count-mark"{% if cell.adjusted %} title="{{ cell.updated_by }} · {{ cell.updated_at|date:'M j, Y H:i' }}"{% endif %}>{{ cell.mark }}</small>{% endif %}
-                  </td>{% endfor %}
-                </tr>{% empty %}<tr><td colspan="100">No encoded Raw records match these filters.</td></tr>{% endfor %}
-                </tbody><tfoot><tr><th>Total on this page</th><td colspan="3"></td><td class="criterion-cell" data-matrix-total="raw-n439">0</td>{% for col in automatic_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}</tr></tfoot></table>
-              </div>
-              <div class="ref-auto-pagination d-flex align-items-center flex-wrap mt-2" style="gap:.75rem;">
-                <small>Raw records · Page {{ automatic_page.number }} of {{ automatic_page.paginator.num_pages }} · {{ automatic_page.paginator.count }} records</small>
-                {% if automatic_page.has_previous %}<a href="?{{ auto_page_query }}&amp;auto_page={{ automatic_page.previous_page_number }}">Previous Raw records</a>{% endif %}
-                {% if automatic_page.has_next %}<a href="?{{ auto_page_query }}&amp;auto_page={{ automatic_page.next_page_number }}">Next Raw records</a>{% endif %}
-              </div>
-            </div>
-          </details>
-          {% endif %}
-          {# Baseline fields are submitted once per isolate, not repeated across cards. #}
-          {% if can_edit %}{% for row in class_rows %}
-          <input type="hidden" name="matrix_row" value="{{ row.isolate.pk }}">
-          <input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}">
-          <input type="hidden" name="original_n439_{{ row.isolate.pk }}" value="{{ row.isolate.for_n439|yesno:'1,0' }}">
-          {% endfor %}{% endif %}
-          <details class="ref-class-card" name="referral-classification-cards" {% if not matrix_open_category %}open{% endif %}>
-            <summary id="ref-n439-card-title">
-              <i class="fas fa-clipboard-check" aria-hidden="true"></i><span class="ref-class-card-title">FOR N439</span>
-              <span class="ref-class-card-count"><span data-matrix-card-total>{{ matrix_n439_total }}</span> tagged on this page</span>
-              <i class="fas fa-chevron-down ref-class-chevron" aria-hidden="true"></i>
-            </summary>
-            <div class="table-responsive ref-class-scroll" tabindex="0" role="region" aria-labelledby="ref-n439-card-title">
-              <table class="table ref-class" data-no-sort>
-                <thead><tr>
-                  <th scope="col" class="matrix-accession">Accession</th><th scope="col">Site</th><th scope="col">Site ID</th><th scope="col">Confirmed ID</th>
-                  <th class="criterion-heading" scope="col" title="Manual isolate-level N439 tag">FOR N439</th><th scope="col">Saved status</th>
-                </tr></thead>
-                <tbody>
-                {% for row in class_rows %}
-                <tr data-matrix-isolate="{{ row.isolate.pk }}">
-                  {% include "laboratory/includes/referral_class_isolate_cells.html" %}
-                  <td class="criterion-cell">
-                    <input class="matrix-n439-checkbox" type="checkbox" name="n439_{{ row.isolate.pk }}" value="1" data-matrix-criterion="n439" data-n439-isolate="{{ row.isolate.pk }}" aria-label="{{ row.isolate.accession_number }} — FOR N439" {% if row.isolate.for_n439 %}checked{% endif %}{% if not can_edit %} disabled{% endif %}>
-                  </td>
-                  <td class="matrix-status">{% if row.isolate.for_n439 %}Tagged{% else %}<span class="text-muted">Not tagged</span>{% endif %}</td>
-                </tr>
-                {% empty %}<tr><td colspan="6" class="matrix-no-results">No matching isolates.</td></tr>{% endfor %}
-                </tbody>
-                <tfoot><tr><th scope="row" class="matrix-accession">Total on this page</th><td colspan="3"></td><td class="criterion-cell" data-matrix-total="n439">{{ matrix_n439_total }}</td><td></td></tr></tfoot>
-              </table>
-            </div>
-          </details>
-          {% for group in matrix_categories %}
-          <details class="ref-class-card" name="referral-classification-cards" data-referral-category="{{ group.id }}"{% if matrix_open_category == group.id %} open{% endif %}>
-            <summary id="ref-class-card-title-{{ forloop.counter }}">
-              <i class="fas fa-tags" aria-hidden="true"></i><span class="ref-class-card-title">{{ group.label }}</span>
-              <span class="ref-class-card-count"><span data-matrix-card-total>{{ group.total }}</span> tagged on this page</span>
-              <i class="fas fa-chevron-down ref-class-chevron" aria-hidden="true"></i>
-            </summary>
-            <div class="table-responsive ref-class-scroll" tabindex="0" role="region" aria-labelledby="ref-class-card-title-{{ forloop.counter }}">
-              <table class="table ref-class" data-no-sort>
-                <thead><tr>
-                  <th scope="col" class="matrix-accession">Accession</th><th scope="col">Site</th><th scope="col">Site ID</th><th scope="col">Confirmed ID</th>
-                  {% for col in group.columns %}
-                  <th class="criterion-heading" scope="col" title="{{ col.category }} · {{ col.code }}"><span>{{ col.organism }}</span>{{ col.label }}</th>
-                  {% endfor %}
-                  <th scope="col">Classification status</th>
-                </tr></thead>
-                <tbody>
-                {% for row in group.rows %}
-                <tr data-matrix-isolate="{{ row.isolate.pk }}">
-                  {% include "laboratory/includes/referral_class_isolate_cells.html" %}
-                  {% for cell in row.cells %}
-                  <td class="criterion-cell">
-                    <input class="matrix-checkbox" type="checkbox" name="criterion_{{ row.isolate.pk }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" aria-label="{{ row.isolate.accession_number }} — {{ cell.label }}" title="{{ cell.reason|default:cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}>
-                  </td>
-                  {% endfor %}
-                  <td class="matrix-status">
-                    {% for tag in row.saved_referral_tags %}<div class="small text-muted">{{ tag.report_label }} · {{ tag.tagged_by|default:"—" }} · {{ tag.tagged_at|date:"M j, Y H:i" }}</div>{% endfor %}
-                    {% if row.unavailable_tags %}<div class="small text-warning">Review saved criteria against the current identification.</div>{% endif %}
-                    {% if not row.saved_referral_tags %}
-                      {% if row.has_eligible %}<span class="text-muted">Not tagged</span>
-                      {% else %}<span class="text-muted">—</span>{% endif %}
-                    {% endif %}
-                  </td>
-                </tr>
-                {% empty %}<tr><td colspan="{{ group.colspan }}" class="matrix-no-results">No matching isolates.</td></tr>{% endfor %}
-                </tbody>
-                <tfoot><tr><th scope="row" class="matrix-accession">Total on this page</th><td colspan="3"></td>{% for col in group.columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}<td></td></tr></tfoot>
-              </table>
-            </div>
-          </details>
-          {% endfor %}
+          {% if can_edit and automatic_columns %}<input type="hidden" id="auto-reset" name="auto_reset" value="0"><button type="button" class="btn btn-sm btn-outline-secondary mb-2" id="reset-auto-counts">Use automatic values</button>{% endif %}
+          <div class="ref-class-scroll" tabindex="0" role="region" aria-label="Isolate counting">
+          <table class="table ref-class ref-auto-count-table" data-no-sort>
+            <thead><tr><th class="matrix-accession">Accession number</th><th>Site</th><th>Site ID</th><th>Confirmed ID</th><th class="criterion-heading">FOR N439</th>
+            {% for col in automatic_columns %}<th class="criterion-heading">{{ col.organism }}<span>{{ col.label }}</span></th>{% endfor %}
+            {% for col in matrix_columns %}<th class="criterion-heading" title="{{ col.category }} · {{ col.code }}"><span>{{ col.organism }}</span>{{ col.label }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for item in unified_rows %}{% with row=item.manual raw=item.raw %}<tr data-matrix-isolate="{{ item.accession }}">
+              <td class="matrix-accession">{{ item.accession }}
+              {% if can_edit and row %}<input type="hidden" name="matrix_row" value="{{ row.isolate.pk }}"><input type="hidden" name="original_{{ row.isolate.pk }}" value="{{ row.original_ids }}"><input type="hidden" name="original_n439_{{ row.isolate.pk }}" value="{{ row.isolate.for_n439|yesno:'1,0' }}">{% endif %}
+              {% if can_edit and raw %}<input type="hidden" name="auto_row" value="{{ raw.id }}"><input type="hidden" name="auto_original_{{ raw.id }}" value="{{ raw.original }}">{% endif %}</td>
+              {% if raw %}<td>{{ raw.site }}</td><td>{{ raw.site_org|default:'—'|upper }}</td><td>{{ raw.ars_org|default:'—'|upper }}</td>{% else %}<td>{{ row.isolate.accession_range.laboratory_receiving.receipt.site.SiteCode }}</td><td>{{ row.isolate.site_organism_code|default:'—'|upper }}</td><td>{{ row.isolate.approved_organism_code|default:'—'|upper }}</td>{% endif %}
+              <td class="criterion-cell">
+              {% if row %}<input class="matrix-n439-checkbox" type="checkbox" name="n439_{{ row.isolate.pk }}" value="1" data-matrix-criterion="n439" aria-label="{{ item.accession }} — FOR N439" {% if row.isolate.for_n439 %}checked{% endif %}{% if not can_edit %} disabled{% endif %}>
+              {% elif raw.n439_id %}<input class="matrix-n439-checkbox" type="checkbox" name="raw_n439_{{ raw.id }}" value="1" data-matrix-criterion="n439" aria-label="{{ item.accession }} — FOR N439" {% if raw.n439_checked %}checked{% endif %}{% if not can_edit %} disabled{% endif %}>
+              {% if can_edit %}<input type="hidden" name="raw_original_n439_{{ raw.id }}" value="{{ raw.n439_checked|yesno:'1,0' }}"><input type="hidden" name="raw_n439_isolate_{{ raw.id }}" value="{{ raw.n439_id }}">{% endif %}
+              {% else %}—{% endif %}</td>
+              {% if raw %}{% for cell in raw.cells %}<td class="criterion-cell" {% if cell.adjusted %}style="background:#fff4dc;"{% endif %}><input class="matrix-checkbox auto-count-checkbox" type="checkbox" name="auto_criterion_{{ raw.id }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" data-automatic="{{ cell.automatic|yesno:'1,0' }}" aria-label="{{ item.accession }} — {{ cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}>{% if cell.adjusted or cell.mark == 'Limit reached' %}<small class="d-block auto-count-mark">{{ cell.mark }}</small>{% endif %}</td>{% endfor %}{% else %}{% for col in automatic_columns %}<td class="criterion-cell">—</td>{% endfor %}{% endif %}
+              {% if row %}{% for cell in row.cells %}<td class="criterion-cell"><input class="matrix-checkbox" type="checkbox" name="criterion_{{ row.isolate.pk }}" value="{{ cell.id }}" data-matrix-criterion="{{ cell.id }}" aria-label="{{ item.accession }} — {{ cell.label }}" title="{{ cell.reason|default:cell.label }}" {% if cell.checked %}checked{% endif %}{% if not can_edit or not cell.editable %} disabled{% endif %}></td>{% endfor %}{% else %}{% for col in matrix_columns %}<td class="criterion-cell">—</td>{% endfor %}{% endif %}
+            </tr>{% endwith %}{% empty %}<tr><td colspan="100">No matching isolates.</td></tr>{% endfor %}</tbody>
+            <tfoot><tr><th class="matrix-accession">Total on this page</th><td colspan="3"></td><td class="criterion-cell" data-matrix-total="n439">0</td>{% for col in automatic_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}{% for col in matrix_columns %}<td class="criterion-cell" data-matrix-total="{{ col.id }}">{{ col.total }}</td>{% endfor %}</tr></tfoot>
+          </table></div>
         </form>
         <div class="ref-class-actionbar" role="region" aria-label="Classification pagination and save">
-          <span class="small">Received isolates · Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} isolates</span>
+          <span class="small">Isolates · Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} accessions</span>
           <div class="ref-class-actions">
             {% if page.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
             {% if page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}

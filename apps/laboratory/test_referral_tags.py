@@ -95,16 +95,25 @@ class ReferralTagTests(TestCase):
         self.post_tag("referral", self.referral)
         self.assertFalse(LaboratoryReferralTag.objects.filter(isolate=self.isolate).exists())
 
-    def test_tagged_criterion_cannot_be_deleted(self):
+    def test_deleting_tagged_criterion_removes_only_its_tags(self):
         self.client.force_login(self.lab_user)
-        self.post_tag("referral", self.referral)
+        self.assertEqual(self.post_tag("referral", self.referral).status_code, 302)
+        self.assertTrue(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.referral).exists())
+        self.client.force_login(self.main_user)
+        self.assertEqual(self.post_tag("confirmatory", self.confirmed).status_code, 302)
+        self.assertTrue(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.confirmed).exists())
         admin = User.objects.create_user("tag-delete-admin")
         admin.groups.add(Group.objects.get_or_create(name="Admin")[0])
         self.client.force_login(admin)
         response = self.client.post(reverse("delete_referral_setting", args=["criterion", self.referral.pk]))
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(Referral_Criteria.objects.filter(pk=self.referral.pk).exists())
-        self.assertTrue(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.referral).exists())
+        self.assertFalse(Referral_Criteria.objects.filter(pk=self.referral.pk).exists())
+        self.assertFalse(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.referral).exists())
+        self.assertTrue(LaboratoryReferralTag.objects.filter(isolate=self.isolate, criterion=self.confirmed).exists())
+        self.isolate.refresh_from_db()
+        self.assertEqual(self.isolate.site_organism_code, "KPN")
+        self.assertEqual(self.isolate.approved_organism_code, "ECO")
+        self.assertNotIn(self.referral.pk, matching_criteria(self.isolate, "referral").values_list("pk", flat=True))
 
     def test_multiple_matches_keep_stage_organisms_independent(self):
         additional = Referral_Criteria.objects.create(

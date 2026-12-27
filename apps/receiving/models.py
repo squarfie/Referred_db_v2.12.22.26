@@ -730,7 +730,7 @@ class LaboratoryReferralTag(models.Model):
 
     isolate = models.ForeignKey(LaboratoryIsolate, on_delete=models.CASCADE, related_name="referral_tags")
     stage = models.CharField(max_length=20, choices=Stage.choices)
-    criterion = models.ForeignKey("home.Referral_Criteria", on_delete=models.PROTECT)
+    criterion = models.ForeignKey("home.Referral_Criteria", on_delete=models.CASCADE)
     organism_code = models.CharField(max_length=20)
     criterion_code = models.CharField(max_length=100)
     report_label = models.CharField(max_length=100)

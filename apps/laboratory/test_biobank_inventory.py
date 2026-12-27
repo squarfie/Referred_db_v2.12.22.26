@@ -21,7 +21,7 @@ class BiobankInventoryTests(TestCase):
         ])
         response = self.client.get(reverse('laboratory_biobank_list'), {'q': 'RI'})
         self.assertContains(response, '26ARS_RI0251')
-        self.assertContains(response, '<details', count=1)
+        self.assertEqual(len(response.context['inventory_batches']), 1)
         self.assertContains(response, reverse('laboratory_batch_labels', args=[accession.pk]))
 
     def test_range_search_keeps_batches_distinct_and_printing_scoped(self):
@@ -69,7 +69,7 @@ class BiobankInventoryTests(TestCase):
             LaboratoryIsolate.objects.create(accession_range=accession,
                 accession_number=accession.accession_numbers[0], status='biobanked')
         response = self.client.get(reverse('laboratory_biobank_list'))
-        self.assertContains(response, '<details', count=2)
+        self.assertEqual(len(response.context['inventory_batches']), 2)
         self.assertContains(response, f'Print batch stickers for RI {first.reference_range}')
         self.assertContains(response, f'Print batch stickers for APM {second.reference_range}')
         preview = self.client.get(reverse('laboratory_batch_labels', args=[second.pk]))

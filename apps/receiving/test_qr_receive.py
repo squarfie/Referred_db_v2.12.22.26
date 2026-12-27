@@ -34,6 +34,9 @@ class QrReceiveActionTests(SimpleTestCase):
                     patch("apps.receiving.permissions.get_user_roles", return_value=roles),
                     patch("apps.laboratory.permissions.get_user_roles", return_value=roles),
                     patch("apps.receiving.views.can_delete_receipt_safely", return_value=False),
+                    patch("apps.receiving.views.receipt_activity", return_value=[]),
+                    patch("apps.receiving.views.receipt_progress_milestones", return_value=[]),
+                    patch("apps.receiving.views.can_recall_courier_receipt", return_value=False),
                     patch("apps.receiving.views.render", side_effect=lambda req, name, context: context),
                 ):
                     context = receiving_detail(request, receipt.receiving_id)
@@ -51,6 +54,9 @@ class QrReceiveActionTests(SimpleTestCase):
             patch("apps.receiving.permissions.get_user_roles", return_value={"LAB Encoder"}),
             patch("apps.laboratory.permissions.get_user_roles", return_value={"LAB Encoder"}),
             patch("apps.receiving.views.can_delete_receipt_safely", return_value=False),
+            patch("apps.receiving.views.receipt_activity", return_value=[]),
+            patch("apps.receiving.views.receipt_progress_milestones", return_value=[]),
+            patch("apps.receiving.views.can_recall_courier_receipt", return_value=False),
             patch("apps.receiving.views.render", side_effect=lambda req, name, context: context),
         ):
             response = receiving_detail(request, receipt.receiving_id)

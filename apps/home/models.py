@@ -852,6 +852,9 @@ class AntibioticPrintPanel(models.Model):
     scope = models.CharField(max_length=30, choices=SCOPES)
     organism_code = models.CharField(max_length=50)
     test_codes = models.JSONField(default=list)
+    include_rules = models.JSONField(default=list, blank=True)
+    exclude_rules = models.JSONField(default=list, blank=True)
+    pan_s_enabled = models.BooleanField(default=False)
     raw_enabled = models.BooleanField(default=True)
     final_enabled = models.BooleanField(default=True)
     active = models.BooleanField(default=True)
@@ -1307,13 +1310,17 @@ class Referral_Criteria(models.Model):
     phenotype_pre = models.ManyToManyField(Phenotype_Pre, blank=True)
     phenotype_post = models.ManyToManyField(Phenotype_Post, blank=True)
     antibiotics = models.ManyToManyField(Antibiotic_List, blank=True)
+    antibiotic_panel = models.ForeignKey(AntibioticPrintPanel, on_delete=models.PROTECT,
+        null=True, blank=True, related_name='referral_criteria')
     interpretation = models.CharField(max_length=10, blank=True, choices=[
-        ("R", "Resistant"), ("I_R", "Intermediate or resistant"), ("NS", "Non-susceptible"),
-        ("S", "Susceptible"), ("SDD_R", "SDD or resistant"),
+        ("R", "R"), ("I", "I"), ("S", "S"), ("SDD", "SDD"), ("NS", "NS"),
+        ("I_R", "I / R"), ("SDD_R", "SDD / R"),
     ])
     antibiotic_match = models.CharField(max_length=3, choices=[("any", "Any selected antibiotic"), ("all", "All selected antibiotics")], default="any")
     mic_above = models.DecimalField(max_digits=9, decimal_places=3, null=True, blank=True)
     annual_quota = models.PositiveIntegerField(null=True, blank=True)
+    quota_period = models.CharField(max_length=5, choices=[('year', 'Year'), ('month', 'Month')], default='year')
+    minimum_age = models.PositiveIntegerField(null=True, blank=True)
     effective_from = models.DateField(null=True, blank=True)
     effective_to = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
@@ -1334,6 +1341,31 @@ class Referral_Criteria(models.Model):
 
     def get_match_type_display(self):
         return self.match_type.label
+
+class PanelCountOverride(models.Model):
+    raw = models.ForeignKey(Referred_Data, on_delete=models.CASCADE, related_name='panel_count_overrides')
+    stage = models.CharField(max_length=20, choices=[('referral', 'Referable'), ('confirmatory', 'Confirmatory')])
+    panel = models.ForeignKey(AntibioticPrintPanel, null=True, blank=True, on_delete=models.CASCADE)
+    criterion = models.ForeignKey(Referral_Criteria, null=True, blank=True, on_delete=models.CASCADE)
+    included = models.BooleanField(null=True, blank=True)  # None restores automatic calculation.
+    updated_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+    updated_at = models.DateTimeField(auto_now=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(models.Q(panel__isnull=False, criterion__isnull=True) |
+                models.Q(panel__isnull=True, criterion__isnull=False)), name='panel_count_exactly_one_rule'),
+            models.UniqueConstraint(fields=['raw', 'stage', 'panel'], condition=models.Q(panel__isnull=False),
+                name='unique_raw_stage_panel_count'),
+            models.UniqueConstraint(fields=['raw', 'stage', 'criterion'], condition=models.Q(criterion__isnull=False),
+                name='unique_raw_stage_criterion_count'),
+        ]
+
+    @property
+    def rule_key(self):
+        return f'panel-{self.panel_id}' if self.panel_id else f'criterion-{self.criterion_id}'
+
 
 class Upload_Referral_Criteria(models.Model):
     File_uploadRefCrit = models.FileField(upload_to='uploads/referral_criteria/', null=True, blank=True)

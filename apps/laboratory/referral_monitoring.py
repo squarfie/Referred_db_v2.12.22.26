@@ -18,6 +18,8 @@ from apps.receiving.models import LaboratoryIsolate, LaboratoryReceiving, Labora
 from .permissions import lab_worklist_required
 from .referral_tags import can_edit_stage, organism_criteria, referral_tag_context, replace_referral_tags
 from .report_exports import export_table
+from .pan_s import automatic_pan_s, raw_cohort
+from .panel_count_edits import save_panel_count_changes
 
 # The four scheduled site groups in the supplied 2026 SUMMARY, not calendar weeks.
 SITE_GROUPS = (
@@ -43,6 +45,8 @@ def filters(request):
     week = request.GET.get("week", "")
     if year != 2026 or week not in {label for label, _ in SITE_GROUPS} | {"Other sites"}:
         week = ""
+    page_size = request.GET.get('page_size', '25')
+    page_size = int(page_size) if page_size in ('25', '50', '100') else 25
     return {
         "year": year, "stage": stage, "week": week,
         "site": request.GET.get("site", "").strip()[:100],
@@ -52,6 +56,7 @@ def filters(request):
         "criterion": request.GET.get("criterion", ""),
         "category": request.GET.get("category", "").strip()[:100],
         "open_card": request.GET.get("open_card", "").strip()[:40],
+        'page_size': page_size,
     }
 
 
@@ -87,6 +92,8 @@ def site_groups(f, site_codes):
 
 
 def summary_data(f, site_codes):
+    auto_rows, auto_records = automatic_pan_s(f)
+    site_codes = set(site_codes) | {record['site'] for record in auto_records}
     groups = site_groups(f, site_codes)
     sites = [code for _, codes in groups for code in codes]
     receipts = LaboratoryReceiving.objects.filter(receipt__lab_date_received__year=f["year"])
@@ -107,7 +114,7 @@ def summary_data(f, site_codes):
     rows.append({"label": "FOR N439 - Tagged Isolates", "counts": manual_counts,
                  "total": sum(manual_counts), "export_category": "N439"})
 
-    tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"])
+    tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"], criterion__antibiotic_panel__isnull=True)
     by_criterion = defaultdict(lambda: defaultdict(set))
     by_category = defaultdict(lambda: defaultdict(set))
     # Criterion PK is stable if report labels are edited; count distinct isolates, not tag rows.
@@ -119,7 +126,7 @@ def summary_data(f, site_codes):
     availability = "available_for_referral" if f["stage"] == STAGE.REFERRAL else "available_for_confirmatory"
     criteria = Referral_Criteria.objects.filter(
         Q(is_active=True, **{availability: True}) | Q(pk__in=by_criterion.keys())
-    ).select_related("category", "organism").order_by("category__label", "organism__Whonet_Org_Code", "report_label", "pk")
+    ).filter(antibiotic_panel__isnull=True).select_related("category", "organism").order_by("category__label", "organism__Whonet_Org_Code", "report_label", "pk")
     categories = {}
     for criterion in criteria:
         category = criterion.category
@@ -131,13 +138,24 @@ def summary_data(f, site_codes):
         categories[category.code]["rows"].append({
             "id": criterion.pk, "organism": (code or "").upper(),
             "label": criterion.report_label or criterion.Ref_Crit_Code or str(criterion.pk),
-            "quota": criterion.annual_quota, "counts": counts, "cells": list(zip(sites, counts)), "total": sum(counts),
+            "quota": criterion.annual_quota, "quota_period": criterion.quota_period,
+            "counts": counts, "cells": list(zip(sites, counts)), "total": sum(counts),
         })
     all_ids = defaultdict(set)
     for group in by_category.values():
         for site, ids in group.items():
             all_ids[site].update(ids)
     unique_counts = [len(all_ids[site]) for site in sites]
+    if auto_rows:
+        automatic = {'id': 'automatic_pan_s', 'label': 'Automatic panel-based criteria', 'automatic': True,
+                     'rows': auto_rows}
+        for row in auto_rows:
+            row['counts'] = [len(row['by_site'].get(site, ())) for site in sites]
+            row['cells'] = list(zip(sites, row['counts']))
+            row['total'] = sum(row['counts'])
+        automatic['counts'] = [len({record['id'] for record in auto_records if record['site'] == site}) for site in sites]
+        automatic['total'] = sum(automatic['counts'])
+        categories['automatic_pan_s'] = automatic
     return groups, sites, rows, list(categories.values()), unique_counts
 
 
@@ -170,7 +188,7 @@ def classification_matrix(class_rows, stage):
     # page has no matching organism. New configured categories then get their own
     # card immediately. Keep historical (and matching inactive) columns above.
     columns.update({item.pk: item for item in Referral_Criteria.objects.filter(
-        is_active=True, **{availability: True}
+        is_active=True, antibiotic_panel__isnull=True, **{availability: True}
     ).select_related("category", "organism")})
 
     def column_code(item):
@@ -242,11 +260,28 @@ def classification_cards(columns, class_rows):
 @require_GET
 def monitoring(request):
     f = filters(request)
+    if request.GET.get('tab') == 'pan_s':
+        _, records = automatic_pan_s(f)
+        panel = request.GET.get('panel', '')
+        rule = request.GET.get('rule', '')
+        if rule:
+            records = [record for record in records if record['rule_id'] == rule]
+        if panel:
+            records = [record for record in records if str(record['panel_id']) == panel]
+        records.sort(key=lambda record: (record['site'], record['accession']))
+        page = Paginator(records, 50).get_page(request.GET.get('page'))
+        params = {key: f[key] for key in ('year', 'stage', 'site', 'week') if f[key]}
+        return render(request, 'laboratory/pan_s_detail.html', {
+            'page': page, 'year': f['year'], 'stage': f['stage'],
+            'back_url': '?' + urlencode(params),
+            'page_query': urlencode({**params, 'tab': 'pan_s', 'panel': panel, 'rule': rule}),
+        })
     tab = "classify" if request.GET.get("tab") == "classify" else "summary"
     sites = list(SiteData.objects.order_by("SiteCode").values_list("SiteCode", flat=True).distinct())
     site_codes = sorted(set(code for code in sites if code) |
                         {code for code in cohort(f).values_list(RECEIPT + "__site__SiteCode", flat=True).distinct() if code})
     context = {**f, "tab": tab, "site_codes": site_codes, "can_edit": can_edit_stage(request.user, f["stage"])}
+    context['page_size_options'] = (25, 50, 100)
     common = {key: f[key] for key in ("year", "stage", "site", "week") if f[key]}
     context["common_query"] = urlencode(common)
     context["week_options"] = [label for label, _ in SITE_GROUPS] + ["Other sites"] if f["year"] == 2026 else []
@@ -259,10 +294,11 @@ def monitoring(request):
                 for category in categories:
                     yield (category["label"], "", "Distinct isolates", None, category["total"], *category["counts"])
                     for row in category["rows"]:
-                        yield (category["label"], row["organism"], row["label"], row["quota"], row["total"], *row["counts"])
+                        limit = f"{row['quota']}/{row.get('quota_period', 'year')}" if row['quota'] else None
+                        yield (category["label"], row["organism"], row["label"], limit, row["total"], *row["counts"])
                 yield ("All classifications", "", "Distinct isolates", None, sum(unique_counts), *unique_counts)
             return export_table(f"referral-summary-{f['year']}-{f['stage']}", request.GET["export"],
-                                ["Category", "Organism", "Criterion", "Annual quota", "Total", *columns], export_rows())
+                                ["Category", "Organism", "Criterion", "Limit per site", "Total", *columns], export_rows())
         def drilldown(row, selection=None, stage=None):
             """Use exactly the visible summary cohort; links are generated only for nonzero counts."""
             params = {**common, "tab": "classify", **(selection or {})}
@@ -281,6 +317,16 @@ def monitoring(request):
             drilldown(row, {"tag_status": "n439"} if is_n439 else None,
                       STAGE.REFERRAL if is_n439 else None)
         for category in categories:
+            if category.get('automatic'):
+                for item in [category, *category['rows']]:
+                    params = {**common, 'tab': 'pan_s'}
+                    if item is not category:
+                        params['rule'] = item['id']
+                    item['total_url'] = '?' + urlencode(params) if item['total'] else ''
+                    item['display_cells'] = [{'code': code, 'count': count,
+                        'url': '?' + urlencode({**params, 'site': code}) if count else ''}
+                        for code, count in zip(columns, item['counts'])]
+                continue
             drilldown(category, {"category": category["id"]})
             for row in category["rows"]:
                 drilldown(row, {"criterion": row["id"]})
@@ -310,7 +356,16 @@ def monitoring(request):
             qs = qs.filter(pk__in=tagged.filter(criterion__category_id=f["category"]).values("isolate_id"))
         if f["criterion"].isdecimal() and len(f["criterion"]) <= 18:
             qs = qs.filter(pk__in=tagged.filter(criterion_id=int(f["criterion"])).values("isolate_id"))
-        page = Paginator(qs.order_by("accession_number"), 25).get_page(request.GET.get("page"))
+        page = Paginator(qs.order_by("accession_number"), f['page_size']).get_page(request.GET.get("page"))
+        auto_qs = raw_cohort(f)
+        if f['organism']:
+            auto_qs = auto_qs.filter(**{('Site_Org' if f['stage'] == STAGE.REFERRAL else 'ars_OrgCode') + '__iexact': f['organism']})
+        if f['q']:
+            auto_qs = auto_qs.filter(Q(AccessionNo__icontains=f['q']) | Q(Batch_Code__icontains=f['q']))
+        auto_page = Paginator(auto_qs.order_by('AccessionNo'), f['page_size']).get_page(request.GET.get('auto_page'))
+        auto_columns, _, auto_rows = automatic_pan_s(f, matrix=True, raw_ids=[row.pk for row in auto_page.object_list])
+        context.update(automatic_columns=auto_columns, automatic_rows=auto_rows, automatic_page=auto_page,
+            auto_page_query=urlencode({**f, 'tab': 'classify', 'page': page.number, 'open_card': 'category:automatic'}))
         context["page"] = page
         context["class_rows"] = [
             {"isolate": item, **referral_tag_context(item, f["stage"], context["can_edit"])}
@@ -335,6 +390,10 @@ def monitoring(request):
                     open_category = group["id"]
                     break
         context["matrix_open_category"] = open_category
+        if selected_card == 'category:automatic':
+            context['matrix_open_category'] = 'automatic'
+        elif auto_columns and not selected_card and not f['criterion'] and not f['category'] and f['tag_status'] != 'n439':
+            context['matrix_open_category'] = 'automatic'
         context["matrix_has_editable"] = any(row["can_save"] for row in context["class_rows"])
         # A page with no category cards still needs to explain why its
         # isolates cannot be tagged. Deduplicate identical organism messages.
@@ -344,10 +403,10 @@ def monitoring(request):
         context["matrix_colspan"] = len(context["matrix_columns"]) + 6
         context["matrix_n439_total"] = sum(row["isolate"].for_n439 for row in context["class_rows"])
         context["active_stage_criteria_count"] = Referral_Criteria.objects.filter(
-            is_active=True, **{("available_for_referral" if f["stage"] == STAGE.REFERRAL else "available_for_confirmatory"): True}
+            is_active=True, antibiotic_panel__isnull=True, **{("available_for_referral" if f["stage"] == STAGE.REFERRAL else "available_for_confirmatory"): True}
         ).count()
-        context["class_query"] = urlencode({**f, "tab": "classify", "page": page.number})
-        context["page_query"] = urlencode({**f, "tab": "classify"})
+        context["class_query"] = urlencode({**f, "tab": "classify", "page": page.number, 'auto_page': auto_page.number})
+        context["page_query"] = urlencode({**f, "tab": "classify", 'auto_page': auto_page.number})
         organism_qs = cohort(f)
         if f["stage"] == STAGE.CONFIRMATORY:
             organism_qs = organism_qs.filter(identification_source="main_lab")
@@ -386,10 +445,10 @@ def save_monitoring_matrix(request):
     if not can_edit_stage(request.user, f["stage"]):
         return HttpResponseForbidden()
     destination = reverse("laboratory_referral_monitoring") + "?" + urlencode(
-        {**f, "tab": "classify", "page": request.GET.get("page", "1")})
+        {**f, "tab": "classify", "page": request.GET.get("page", "1"), 'auto_page': request.GET.get('auto_page', '1')})
     try:
         row_ids = _parse_matrix_ids(request.POST.getlist("matrix_row"))
-        if not row_ids or len(row_ids) > 25:
+        if (not row_ids and not request.POST.getlist('auto_row')) or len(row_ids) > f['page_size']:
             raise ValidationError("Select a valid page of isolates.")
         with transaction.atomic():
             isolates = list(cohort(f).filter(pk__in=row_ids).order_by("pk").select_for_update())
@@ -435,7 +494,8 @@ def save_monitoring_matrix(request):
                         )
                 if criteria_changed or n439_changed:
                     changed += 1
-        messages.success(request, f"Saved classification changes for {changed} isolate(s).")
+            auto_changed = save_panel_count_changes(request, f, manual_rows=row_ids)
+        messages.success(request, f"Saved classification changes for {changed} isolate(s) and {auto_changed} count adjustment(s).")
     except ValidationError as exc:
         messages.error(request, exc.messages[0])
     return redirect(destination)

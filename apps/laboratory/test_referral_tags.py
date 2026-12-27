@@ -4,7 +4,7 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.home.models import Antibiotic_List, Organism_List, ReferralCategory, Referral_Criteria, SiteData
+from apps.home.models import Antibiotic_List, Organism_List, ReferralCategory, Referral_Criteria, SiteData, Referred_Data
 from apps.home_final.models import Final_AntibioticEntry, Final_Data
 from apps.receiving.models import LaboratoryIsolate, LaboratoryReferralTag, ReceivingEvent
 from apps.receiving import tests as receiving_fixtures
@@ -38,6 +38,37 @@ class ReferralTagTests(TestCase):
         return self.client.post(reverse("laboratory_referral_tag_save", args=[self.isolate.pk, stage]), {
             "criterion": criterion.pk if criterion else "",
         })
+
+    def test_n439_default_raw_column_updates_the_same_receiving_tag(self):
+        receipt = self.isolate.accession_range.laboratory_receiving.receipt
+        raw = Referred_Data.objects.create(AccessionNo=self.isolate.accession_number,
+            SiteCode=receipt.site.SiteCode, Site_Org='kpn', Referral_Date=receipt.lab_date_received)
+        self.client.force_login(self.lab_user)
+        url = reverse('laboratory_referral_monitoring')
+        response = self.client.get(url, {'year': 2026, 'tab': 'classify'})
+        rows = response.context['automatic_rows']
+        row = next(item for item in rows if item['id'] == raw.pk)
+        self.assertContains(response, f'name="raw_n439_{raw.pk}"')
+        self.assertEqual(row['n439_id'], self.isolate.pk)
+        before_events = ReceivingEvent.objects.count()
+        data = {'auto_row': [raw.pk], f'auto_original_{raw.pk}': row['original'],
+            f'raw_original_n439_{raw.pk}': '0', f'raw_n439_isolate_{raw.pk}': self.isolate.pk,
+            f'raw_n439_{raw.pk}': '1'}
+        save_url = reverse('laboratory_referral_monitoring_matrix_save') + '?year=2026&stage=referral'
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertTrue(self.isolate.for_n439)
+        self.assertEqual(ReceivingEvent.objects.count(), before_events + 1)
+        summary = self.client.get(url, {'year': 2026})
+        self.assertEqual(summary.context['receiving_rows'][3]['total'], 1)
+        # Both rendered views submit matching values; the source tag updates once.
+        data.update({'matrix_row': [self.isolate.pk], f'original_{self.isolate.pk}': '',
+            f'original_n439_{self.isolate.pk}': '1', f'raw_original_n439_{raw.pk}': '1'})
+        data.pop(f'raw_n439_{raw.pk}')
+        self.assertEqual(self.client.post(save_url, data).status_code, 302)
+        self.isolate.refresh_from_db()
+        self.assertFalse(self.isolate.for_n439)
+        self.assertEqual(ReceivingEvent.objects.count(), before_events + 2)
 
     def test_independent_tags_and_permissions(self):
         self.client.force_login(self.lab_user)
@@ -169,7 +200,7 @@ class ReferralTagTests(TestCase):
         self.client.force_login(self.main_user)
         self.assertEqual(self.client.post(save_url, data).status_code, 403)
 
-    def test_matrix_legacy_codes_with_spaces_and_no_matching_criteria_warning(self):
+    def test_matrix_legacy_codes_with_spaces_and_quiet_empty_state(self):
         self.referral.delete()
         legacy = Referral_Criteria.objects.create(
             Ref_Org_Code=" kPn ", Ref_Crit_Code="LEGACY", report_label="Legacy",
@@ -182,18 +213,18 @@ class ReferralTagTests(TestCase):
         self.assertContains(response, 'class="matrix-checkbox"')
         legacy.delete()
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
-        self.assertContains(response, "No referral criteria configured for KPN.", count=1)
+        self.assertNotContains(response, 'alert alert-warning')
+        self.assertContains(response, 'Open a section, tick or untick its criteria')
         self.assertEqual(response.context["matrix_categories"], [])
         self.assertEqual(response.context["matrix_status_messages"], ["No referral criteria configured for KPN."])
         self.assertNotContains(response, 'class="matrix-checkbox"')
         self.assertContains(response, 'class="matrix-n439-checkbox"')
-        # Active criteria for a different organism should not hide the
-        # organism-specific explanation or make its checkbox editable.
+        # Unavailable criteria stay disabled without a warning banner.
         self.confirmed.available_for_referral = True
         self.confirmed.save(update_fields=["available_for_referral"])
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
-        self.assertContains(response, "No active criteria enabled for this stage match the organisms on this page.")
-        self.assertContains(response, "No referral criteria configured for KPN.")
+        self.assertNotContains(response, "No active criteria enabled for this stage match the organisms on this page.")
+        self.assertNotContains(response, 'alert alert-warning')
         self.assertFalse(response.context["matrix_categories"][0]["rows"][0]["cells"][0]["editable"])
 
     def test_n439_ast_calculations_retained_but_omitted_from_referral_summary(self):
@@ -386,6 +417,11 @@ class ReferralTagTests(TestCase):
         self.client.force_login(self.lab_user)
         url = reverse("laboratory_referral_monitoring")
         query = {"year": 2026, "tab": "classify", "stage": "referral"}
+        summary = self.client.get(url, {"year": 2026, "stage": "referral"})
+        summary_rows = {row["id"]: row for category in summary.context["categories"] for row in category["rows"]}
+        for criterion in (extra, emerging_criterion, unmatched):
+            self.assertIn(criterion.pk, summary_rows)
+            self.assertEqual(summary_rows[criterion.pk]["total"], 0)
         response = self.client.get(url, query)
         self.assertEqual(response.status_code, 200)
         cards = {group["id"]: group for group in response.context["matrix_categories"]}
@@ -414,6 +450,11 @@ class ReferralTagTests(TestCase):
         self.isolate.refresh_from_db()
         self.assertTrue(self.isolate.for_n439)
         self.assertEqual(set(self.isolate.referral_tags.values_list("criterion_id", flat=True)), set(selected))
+        summary = self.client.get(url, {"year": 2026, "stage": "referral"})
+        summary_rows = {row["id"]: row for category in summary.context["categories"] for row in category["rows"]}
+        self.assertEqual(summary_rows[extra.pk]["total"], 1)
+        self.assertEqual(summary_rows[emerging_criterion.pk]["total"], 1)
+        self.assertEqual(summary_rows[unmatched.pk]["total"], 0)
         response = self.client.get(url, query)
         cards = {group["id"]: group for group in response.context["matrix_categories"]}
         self.assertEqual(cards["survey-test"]["total"], 1)  # two criteria, one isolate

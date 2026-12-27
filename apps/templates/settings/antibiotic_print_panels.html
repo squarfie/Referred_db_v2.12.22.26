@@ -1,224 +1,159 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
-{% block title %}Antibiotic Panels{% endblock %}
+{% block title %}Antibiotic Print Panels{% endblock %}
 {% block stylesheets %}
 <link rel="stylesheet" href="{% static 'assets/css/settings.css' %}">
-<link rel="stylesheet" href="{% static 'assets/css/arsp.css' %}">
 <style>
-    .print-panel-card { background: #fff; border: 1px solid #cee4ed; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(18,52,76,.06); }
-    .print-panel-heading { background: linear-gradient(110deg,#12354c,#087e87); color:#fff; padding: 1rem 1.2rem; font-size: 1rem; font-weight: 600; }
-    .print-panel-card label { color: #234966; font-weight: 600; }
-    .print-panel-card select[multiple] { height: 16rem; padding: .5rem; }
-    .print-panel-card select option { padding: .25rem; }
-    .print-panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .print-panel-stage { display: flex; gap: 1.5rem; flex-wrap: wrap; padding: .9rem; background: #f0f8fa; border: 1px solid #d1e6ee; border-radius: 7px; }
-    .print-panel-note { font-size: .82rem; color: #52748b; }
-    .print-panel-card .errorlist { color: #b52b3c; font-size: .85rem; list-style: none; padding: 0; }
+  .panel-settings { max-width:1280px; margin:0 auto; color:#214355; }
+  .panel-settings [hidden] { display:none!important; }
+  .panel-topbar { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin:1.25rem 0; }
+  .panel-topbar h1 { font-size:1.6rem; margin:0 0 .35rem; color:#153c50; }
+  .panel-topbar p,.panel-muted { color:#657c89; font-size:.85rem; margin:0; }
+  .panel-surface { background:#fff; border:1px solid #d7e4e9; border-radius:12px; margin-bottom:1.25rem; overflow:hidden; box-shadow:0 3px 12px rgba(22,61,80,.035); }
+  .panel-section { padding:1.3rem 1.5rem; }
+  .panel-section + .panel-section { border-top:1px solid #e5edf0; }
+  .panel-section h2 { font-size:1.05rem; margin:0 0 .4rem; color:#163f52; }
+  .panel-scope-grid { margin-top:1rem; }
+  .panel-scope-search { max-width:560px; margin-bottom:1rem; }
+  .panel-scope-grid select.form-control { height:auto; min-height:11rem; padding:.35rem; }
+  .panel-scope-grid optgroup { color:#36697a; font-weight:600; }
+  .panel-scope-grid option { padding:.4rem .65rem; color:#214355; font-weight:400; }
+  .panel-scope-footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:.85rem; min-height:2.75rem; }
+  .panel-scope-footer .btn { min-width:135px; min-height:2.75rem; }
+  .panel-group-summary { display:flex; justify-content:space-between; align-items:center; gap:1rem; cursor:pointer; list-style:none; }
+  .panel-group-summary::-webkit-details-marker { display:none; }
+  .panel-group-summary>span { font-size:.8rem; color:#187d88; white-space:nowrap; }
+  .panel-group-picker[open]>.panel-group-summary { margin-bottom:.75rem; }
+  .panel-group-summary h2 { margin:0; }
+  .panel-rule-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem; }
+  .panel-rule-box { min-width:0; border:1px solid #dbe6eb; border-radius:9px; padding:1rem; }
+  .panel-settings .panel-rule-box select.form-control { height:9rem; min-height:9rem; }
+  .panel-rule-chips { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.6rem; }
+  .panel-rule-chip { border:1px solid #bcdde2; border-radius:5px; background:#edf7f8; color:#235869; padding:.3rem .5rem; font-size:.75rem; text-align:left; cursor:pointer; }
+  .panel-rule-box--exclude .panel-rule-chip { background:#fbf3f1; border-color:#e5cdc6; color:#805448; }
+  .panel-rule-preview-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
+  .panel-organism-preview { border:1px solid #d7e4e9; border-radius:8px; margin-top:1rem; padding:1rem; background:#f8fbfc; }
+  .panel-organism-preview ul { max-height:13rem; overflow:auto; padding-left:1.25rem; margin:.65rem 0 0; font-size:.82rem; }
+  .panel-settings label { display:block; font-size:.8rem; font-weight:600; margin-bottom:.4rem; }
+  .panel-settings .form-control { font-size:.86rem; }
+  .panel-scope-grid .btn { margin:0; }
+  .panel-editor-title { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.2rem; }
+  .panel-status { font-size:.72rem; padding:.3rem .6rem; border-radius:20px; background:#e6f4f1; color:#236b5c; white-space:nowrap; }
+  .panel-test-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+  .panel-test-box { display:flex; flex-direction:column; border:1px solid #dbe6eb; border-radius:9px; padding:1rem; min-width:0; }
+  .panel-test-heading { display:flex; justify-content:space-between; gap:.5rem; align-items:center; margin-bottom:.6rem; }
+  .panel-test-heading label { margin:0; }
+  .panel-test-heading span { color:#657c89; font-size:.78rem; }
+  .panel-settings .panel-test-box select.form-control { height:17rem; min-height:17rem; flex:none; padding:.35rem; }
+  .panel-test-box>input.form-control { height:2.75rem; min-height:2.75rem; }
+  .panel-test-box option { padding:.45rem .5rem; border-radius:4px; }
+  .panel-test-box option:disabled { color:#8a9da6; }
+  .panel-selected { background:#f7fbfc; }
+  .panel-selected .panel-order-help { min-height:2.75rem; margin-bottom:.5rem; display:flex; align-items:center; }
+  .panel-test-actions { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.75rem; }
+  .panel-test-actions .btn { margin:0; }
+  .panel-footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; background:#f7fafb; }
+  .panel-print-options { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; }
+  .panel-print-options label { margin:0; display:flex; align-items:center; gap:.4rem; }
+  .panel-print-options input { accent-color:#147d86; width:16px; height:16px; }
+  .panel-more { margin-top:1rem; font-size:.82rem; }
+  .panel-more summary { cursor:pointer; color:#376779; padding:.3rem 0; }
+  .panel-more-body { padding:.8rem 0 .2rem; }
+  .panel-name { max-width:560px; }
+  .panel-configured-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+  .panel-settings .errorlist { color:#ac3346; margin:.4rem 0; padding-left:1.2rem; font-size:.82rem; }
+  .panel-settings .table td,.panel-settings .table th { vertical-align:middle; white-space:normal; }
+  .panel-settings .table th { background:#f5f9fb; font-size:.72rem; }
+  .panel-settings .table td { font-size:.84rem; }
+  .panel-settings a:focus-visible,.panel-settings button:focus-visible,.panel-settings summary:focus-visible { outline:3px solid #5bb9c1; outline-offset:3px; }
+  @media(max-width:900px) { .panel-test-grid,.panel-rule-grid { grid-template-columns:1fr; } .panel-topbar { align-items:flex-start; } .panel-section { padding:1rem; } }
+  @media(max-width:575px) { .panel-topbar,.panel-editor-title,.panel-configured-heading,.panel-scope-footer { flex-direction:column; align-items:flex-start; } .panel-footer>.btn,.panel-scope-footer>.btn { width:100%; } }
 </style>
 {% endblock %}
 {% block content %}
 <div class="container-fluid settings-page-shell">
-    <div class="settings-hero d-flex justify-content-between align-items-center flex-wrap mb-3">
-        <h2 class="settings-title mb-0"><i class="fas fa-th-list mr-2"></i> Antibiotic Panels</h2>
-        <div class="print-panel-actions"><a href="{% url 'print_panel_matrix' %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-table mr-1"></i> Panel assignment grid</a><a href="{% url 'settings_page' %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back to Settings</a></div>
-    </div>
-    <section class="print-panel-card mb-4">
-        <div class="print-panel-heading"><i class="fas fa-edit mr-2"></i>{% if panel %}Edit antibiotic panel{% else %}Configure antibiotic panel{% endif %}</div>
-        <form method="post" id="print-panel-form" class="p-4">
-            {% csrf_token %}
-            {{ form.non_field_errors }}
-            <p class="print-panel-note">Configure the columns and order for Raw and Final reports. Select an ARSP workbook group to apply the same panel to its matching WHONET organisms. Organism-specific and other catalog-group panels take priority. Reports use their existing breakpoint-based panel when no active configuration matches.</p>
-            <div class="row">
-                <div class="col-md-4 form-group"><label for="{{ form.name.id_for_label }}">Panel name</label>{{ form.name }}{{ form.name.errors }}</div>
-                <div class="col-md-8 form-group"><label for="{{ form.scope_key.id_for_label }}">Organism or group</label>
-                    <div class="position-relative" id="scope-picker">{{ form.scope_key }}<input type="search" id="scope-search" class="form-control" placeholder="Search and select organism or group" aria-label="Search organisms and groups" autocomplete="off" hidden><div id="scope-results" class="list-group position-absolute w-100 shadow" style="z-index:1050;max-height:260px;overflow:auto;background:white" hidden></div></div>{{ form.scope_key.errors }}
-                </div>
+ <div class="panel-settings">
+  <header class="panel-topbar">
+    <div><h1>Antibiotic Print Panels</h1><p>Choose an organism group, arrange its printed antibiotics, and save.</p></div>
+    <a href="{% url 'settings_page' %}" class="btn btn-sm btn-outline-primary">Back to Settings</a>
+  </header>
+  <section class="panel-surface" aria-labelledby="panel-group-heading">
+    <details class="panel-section panel-group-picker" {% if not selected_scope or form.scope_key.errors %}open{% endif %}>
+      <summary class="panel-group-summary"><div><h2 id="panel-group-heading">Organism group</h2>{% if selected_scope %}<p class="panel-muted mt-1">{{ selected_scope_label }}</p>{% endif %}</div><span>{% if selected_scope %}Change group{% else %}Choose group{% endif %} ▾</span></summary>
+      <p class="panel-muted">Search, select a matching group, then open its panel. ARSP workbook groups and WHONET catalog groups are labelled separately.</p>
+      <form method="get" action="{% url 'print_panel_settings' %}" id="panel-scope-form" class="panel-scope-grid">
+        <div class="panel-scope-search"><label for="scope-search">Find a group</label><input type="search" id="scope-search" class="form-control" placeholder="Search by group name or code, e.g. EBC" autocomplete="off" aria-controls="panel-scope" aria-describedby="scope-search-status"></div>
+        <div class="field-block"><label for="panel-scope">Matching groups and organisms</label><select id="panel-scope" name="scope" class="form-control" size="6" required aria-describedby="scope-search-status">
+          <option value="">Select organism group…</option>
+          {% for group_label, options in scope_choices %}<optgroup label="{{ group_label }}">{% for value, label in options %}<option value="{{ value }}" {% if value == selected_scope %}selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select></div>
+        <div class="panel-scope-footer"><span id="scope-search-status" class="panel-muted" role="status" aria-live="polite">Select a group to continue.</span><button id="open-panel" class="btn btn-primary" type="submit">Open panel</button></div>
+      </form>
+      {{ form.scope_key.errors }}
+    </details>
+    {% if selected_scope or form.is_bound %}
+    <form method="post" id="print-panel-form" data-unsaved="{{ form.is_bound|yesno:'true,false' }}" action="{% if panel %}{% url 'print_panel_edit' panel.pk %}{% else %}{% url 'print_panel_settings' %}{% endif %}">
+      {% csrf_token %}<input type="hidden" name="scope_key" value="{{ selected_scope }}"><input type="hidden" name="organism_rules" value="1"><input type="hidden" name="pan_s_settings" value="1">
+      <div class="panel-section">
+        <div class="panel-editor-title"><div><h2>{{ selected_scope_label|default:'Select an organism group above' }}</h2><p class="panel-muted">{% if form.is_bound %}Check the highlighted fields before saving.{% elif panel %}Edit the saved panel for this group.{% else %}New panel · Raw and Final printing enabled by default.{% endif %}</p></div><span class="panel-status">{% if panel %}Saved panel{% else %}New panel{% endif %}</span></div>
+        {{ form.non_field_errors }}
+        <div class="mb-4">
+          <h2>Organism rules</h2>
+          <p class="panel-muted">Match any Include entry, then remove every Exclude match. You can choose groups or individual organisms.</p>
+          <div class="panel-rule-grid">
+            <div class="panel-rule-box">
+              {{ form.include_rules.label_tag }}
+              <input type="search" id="include_rules-search" class="form-control mb-2" placeholder="Search included groups or organisms" aria-label="Search Include rules" aria-controls="id_include_rules">
+              {{ form.include_rules }}{{ form.include_rules.errors }}
+              <div id="include_rules-selected" class="panel-rule-chips" aria-label="Included rules"></div>
             </div>
-            <div class="row mb-3">
-                <div class="col-md-6 mb-3 mb-md-0">
-                    <label for="available-tests">Available antibiotic tests</label>
-                    <input type="search" id="antibiotic-search" class="form-control mb-2" placeholder="Search antibiotic or WHONET code" aria-label="Search antibiotics">
-                    <div class="mb-2"><button type="button" id="review-coverage" class="btn btn-outline-primary btn-sm">Review WHONET coverage</button> <label class="small mb-0"><input type="checkbox" id="coverage-only" disabled> Covered tests only</label><div id="coverage-status" class="print-panel-note" role="status"></div></div>
-                    <select id="available-tests" class="form-control" multiple size="12">{% for value, label in available_tests %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
-                    <button type="button" id="add-tests" class="btn btn-outline-primary mt-2"><i class="fas fa-plus mr-1"></i> Add selected</button>
-                </div>
-                <div class="col-md-6">
-                    <label for="selected-tests">Panel order <span class="text-muted" id="panel-count"></span></label>
-                    <p class="print-panel-note mb-2">Move selected tests up or down to set the printed column order.</p>
-                    <select name="test_codes" id="selected-tests" class="form-control" multiple size="12">{% for value, label in selected_tests %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
-                    {{ form.test_codes.errors }}
-                    <div class="print-panel-actions mt-2">
-                        <button type="button" id="move-up" class="btn btn-outline-primary"><i class="fas fa-arrow-up mr-1"></i> Move up</button>
-                        <button type="button" id="move-down" class="btn btn-outline-primary"><i class="fas fa-arrow-down mr-1"></i> Move down</button>
-                        <button type="button" id="remove-tests" class="btn btn-outline-danger"><i class="fas fa-times mr-1"></i> Remove</button>
-                    </div>
-                </div>
+            <div class="panel-rule-box panel-rule-box--exclude">
+              {{ form.exclude_rules.label_tag }}
+              <input type="search" id="exclude_rules-search" class="form-control mb-2" placeholder="Search excluded groups or organisms" aria-label="Search Exclude rules" aria-controls="id_exclude_rules">
+              {{ form.exclude_rules }}{{ form.exclude_rules.errors }}
+              <div id="exclude_rules-selected" class="panel-rule-chips" aria-label="Excluded rules"></div>
             </div>
-            <p class="print-panel-note">Disk and MIC tests of the same antibiotic share one printed column. Catalog print visibility still applies, and encoded antibiotics outside the panel are included. Workbook test codes that are unavailable in the catalog remain listed for reference.</p>
-            <div class="print-panel-stage mb-3">
-                <label class="mb-0">{{ form.raw_enabled }} Raw printing</label>
-                <label class="mb-0">{{ form.final_enabled }} Final printing</label>
-                <label class="mb-0">{{ form.active }} Active panel</label>
-            </div>
-            <div class="print-panel-actions justify-content-end">
-                {% if panel %}<a class="btn btn-outline-primary" href="{% url 'print_panel_settings' %}">Cancel</a>{% endif %}
-                <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i> Save panel</button>
-            </div>
-        </form>
-    </section>
-    <section class="print-panel-card mb-4">
-        <div class="print-panel-heading"><i class="fas fa-list mr-2"></i> Configured panels</div>
-        <div class="table-responsive"><table class="table table-striped mb-0">
-            <thead><tr><th>Panel name</th><th>Organism or group</th><th>Tests</th><th>Printing stages</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>{% for item in panels %}<tr><td>{{ item.name }}</td><td>{{ item.get_scope_display }} · {{ item.organism_code }}</td><td>{{ item.test_codes|length }}</td><td>{% if item.raw_enabled %}Raw{% endif %}{% if item.raw_enabled and item.final_enabled %} / {% endif %}{% if item.final_enabled %}Final{% endif %}</td><td><span class="badge {% if item.active %}badge-success{% else %}badge-secondary{% endif %}">{% if item.active %}Active{% else %}Inactive{% endif %}</span></td><td><a href="{% url 'print_panel_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit mr-1"></i> Edit</a> <form method="post" action="{% url 'print_panel_edit' item.pk %}" class="d-inline" onsubmit="return confirm('Delete this antibiotic panel? Existing encoded results will not be deleted.');">{% csrf_token %}<input type="hidden" name="action" value="delete"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i> Delete</button></form></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No custom panels configured. Existing breakpoint-based panels are in use.</td></tr>{% endfor %}</tbody>
-        </table></div>
-    </section>
+          </div>
+          <p class="panel-muted mt-2">Hold Ctrl or Command to select several entries. Click × on a selected rule to remove it. Exclusions always win.</p>
+          <div class="panel-rule-preview-actions"><button id="preview-organisms" type="button" class="btn btn-sm btn-outline-primary m-0">Preview matching organisms</button><span id="organism-preview-status" class="panel-muted" role="status" aria-live="polite"></span></div>
+          <div id="organism-preview" class="panel-organism-preview" hidden><strong id="organism-preview-count"></strong><p id="organism-preview-note" class="panel-muted mt-1"></p><ul id="organism-preview-list" aria-label="Matching organisms"></ul></div>
+          <div class="panel-name mt-4">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}<p class="panel-muted mt-1">Fills from your Include selection. You can edit it at any time.</p></div>
+        </div>
+        <h2>Panel antibiotics</h2>
+        <div class="panel-test-grid">
+          <div class="panel-test-box">
+            <div class="panel-test-heading"><label for="available-tests">Available antibiotic tests</label><span>Disk / MIC</span></div>
+            <input type="search" id="antibiotic-search" class="form-control mb-2" placeholder="Search antibiotic or test code" aria-label="Search available antibiotic tests">
+            <select id="available-tests" class="form-control" multiple size="12" data-skip-auto-clear="true">{% for value, label in available_tests %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            <div class="panel-test-actions"><button type="button" id="add-tests" class="btn btn-sm btn-outline-primary">Add selected →</button></div>
+          </div>
+          <div class="panel-test-box panel-selected">
+            <div class="panel-test-heading"><label for="selected-tests">Selected antibiotic tests / print order</label><span id="panel-count" role="status" aria-live="polite"></span></div>
+            <p class="panel-muted panel-order-help">Select tests to move or remove. Use Ctrl or Command to select several.</p>
+            <select name="test_codes" id="selected-tests" class="form-control" multiple size="12" data-skip-auto-clear="true">{% for value, label in selected_tests %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+            {{ form.test_codes.errors }}
+            <div class="panel-test-actions"><button type="button" id="move-up" class="btn btn-sm btn-outline-primary" aria-label="Move selected tests up">↑ Up</button><button type="button" id="move-down" class="btn btn-sm btn-outline-primary" aria-label="Move selected tests down">↓ Down</button><button type="button" id="remove-tests" class="btn btn-sm btn-outline-secondary">Remove</button></div>
+          </div>
+        </div>
+        <p class="panel-muted mt-3">Disk and MIC tests of the same antibiotic share one printed column. Existing results outside the panel remain included, subject to catalog print visibility.</p>
+        <div class="mt-3"><label class="d-flex align-items-center" style="gap:.5rem;">{{ form.pan_s_enabled }} Use this panel for automatic PAN-S counting</label>{{ form.pan_s_enabled.errors }}<p class="panel-muted">ALL panel antibiotics must have an encoded enRIS of S. Missing, non-S or conflicting enRIS results do not qualify; calculated RIS never fills a missing enRIS. Disk and MIC tests for the same antibiotic count once. Referral uses site enRIS; Confirmatory uses ARSRL retest enRIS stored in Raw data. Catalog print visibility does not remove counting requirements.</p></div>
+        <details class="panel-more"><summary>WHONET reference coverage</summary><div class="panel-more-body"><p class="panel-muted mb-2">Review available breakpoint references for this group. Coverage does not select antibiotics for you.</p><button type="button" id="review-coverage" class="btn btn-sm btn-outline-primary">Review coverage</button><label class="d-inline-flex ml-2"><input type="checkbox" id="coverage-only" class="mr-1" disabled> Covered tests only</label><div id="coverage-status" class="panel-muted mt-2" role="status" aria-live="polite"></div></div></details>
+      </div>
+      <div class="panel-section panel-footer">
+        <div class="panel-print-options"><label>{{ form.raw_enabled }} {{ form.raw_enabled.label }}</label><label>{{ form.final_enabled }} {{ form.final_enabled.label }}</label><label>{{ form.active }} {{ form.active.label }}</label></div>
+        <button class="btn btn-primary m-0" type="submit">Save panel</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+  <section class="panel-surface" aria-labelledby="configured-panels-heading">
+    <div class="panel-section panel-configured-heading"><div><h2 id="configured-panels-heading">Configured panels</h2><p class="panel-muted">Open a panel to update its tests or printing stages.</p></div><a href="{% url 'print_panel_matrix' %}" class="btn btn-sm btn-outline-secondary m-0">Bulk assignment grid</a></div>
+    <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Organism / group</th><th>Panel</th><th>Tests</th><th>Printing</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+      {% for item in panels %}<tr><td><strong>{{ item.organism_code }}</strong><br><span class="panel-muted">{{ item.get_scope_display }}</span></td><td>{{ item.name }}</td><td>{{ item.test_codes|length }}</td><td>{% if item.raw_enabled %}Raw{% endif %}{% if item.raw_enabled and item.final_enabled %} / {% endif %}{% if item.final_enabled %}Final{% endif %}</td><td>{% if item.active %}Active{% else %}Inactive{% endif %}</td><td class="text-right"><a href="{% url 'print_panel_edit' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a><form method="post" action="{% url 'print_panel_edit' item.pk %}" class="d-inline panel-delete-form">{% csrf_token %}<input type="hidden" name="action" value="delete"><button type="submit" class="btn btn-sm btn-link text-muted" aria-label="Delete {{ item.name }}">Delete</button></form></td></tr>
+      {% empty %}<tr><td colspan="6" class="text-center panel-muted py-4">No saved print panels. Reports use their existing breakpoint-based layout.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+ </div>
 </div>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const scope = document.getElementById('{{ form.scope_key.id_for_label }}');
-    const available = document.getElementById('available-tests');
-    const selected = document.getElementById('selected-tests');
-    const filter = (input, list) => {
-        document.getElementById(input).addEventListener('input', function () {
-            const query = this.value.trim().toLowerCase();
-            Array.from(list.options).forEach(option => {
-                option.hidden = !option.selected && !option.textContent.toLowerCase().includes(query) && !option.value.toLowerCase().includes(query);
-            });
-        });
-    };
-    const picker = document.getElementById('scope-picker');
-    const scopeSearch = document.getElementById('scope-search');
-    const scopeResults = document.getElementById('scope-results');
-    const scopeOptions = Array.from(scope.options).filter(option => option.value);
-    const scopeLabel = option => option.text + ' — ' + (option.parentElement.label || '');
-    function showScopeResults() {
-        const query = scopeSearch.value.trim().toLowerCase();
-        const matches = scopeOptions.filter(option => (scopeLabel(option) + ' ' + option.value).toLowerCase().includes(query));
-        scopeResults.replaceChildren();
-        matches.slice(0, 100).forEach(option => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'list-group-item list-group-item-action py-2';
-            button.textContent = scopeLabel(option);
-            button.addEventListener('click', () => {
-                scope.value = option.value;
-                scopeSearch.value = scopeLabel(option);
-                scopeResults.hidden = true;
-                scope.dispatchEvent(new Event('change', {bubbles: true}));
-            });
-            scopeResults.append(button);
-        });
-        if (!matches.length) scopeResults.textContent = 'No matching group. Try EBC or Enterobacterales.';
-        scopeResults.hidden = false;
-    }
-    scopeSearch.hidden = false;
-    scope.hidden = true;
-    scope.style.display = 'none';
-    scope.removeAttribute('required');
-    if (scope.value) scopeSearch.value = scopeLabel(scope.selectedOptions[0]);
-    scopeSearch.addEventListener('focus', () => { scopeSearch.select(); showScopeResults(); });
-    scopeSearch.addEventListener('input', () => {
-        scope.value = '';
-        scope.dispatchEvent(new Event('change', {bubbles: true}));
-        showScopeResults();
-    });
-    scopeSearch.addEventListener('keydown', event => {
-        if (event.key === 'Escape') scopeResults.hidden = true;
-        if (event.key === 'Enter' && !scopeResults.hidden) {
-            event.preventDefault();
-            const first = scopeResults.querySelector('button');
-            if (first && scopeResults.querySelectorAll('button').length === 1) first.click();
-        }
-        if (event.key === 'ArrowDown' && !scopeResults.hidden) {
-            event.preventDefault();
-            scopeResults.querySelector('button')?.focus();
-        }
-    });
-    document.addEventListener('click', event => {
-        if (!picker.contains(event.target)) scopeResults.hidden = true;
-    });
-    const coverageOnly = document.getElementById('coverage-only');
-    const coverageStatus = document.getElementById('coverage-status');
-    const reviewButton = document.getElementById('review-coverage');
-    const search = document.getElementById('antibiotic-search');
-    let coverage = {};
-    let requestVersion = 0;
-    Array.from(available.options).forEach(option => { option.dataset.label = option.text; });
-    function filterAvailable() {
-        const query = search.value.trim().toLowerCase();
-        Array.from(available.options).forEach(option => {
-            const years = coverage[option.value];
-            option.text = option.dataset.label + (years ? ' — WHONET ' + years[0] : '');
-            option.hidden = (coverageOnly.checked && !years) ||
-                (!option.text.toLowerCase().includes(query) && !option.value.toLowerCase().includes(query));
-            if (option.hidden) option.selected = false;
-        });
-    }
-    search.addEventListener('input', filterAvailable);
-    coverageOnly.addEventListener('change', filterAvailable);
-    scope.addEventListener('change', () => {
-        requestVersion++;
-        coverage = {};
-        coverageOnly.checked = false;
-        coverageOnly.disabled = true;
-        coverageStatus.textContent = '';
-        reviewButton.disabled = false;
-        filterAvailable();
-        if (scope.value) reviewButton.click();
-    });
-    reviewButton.addEventListener('click', async () => {
-        if (!scope.value) { coverageStatus.textContent = 'Select an organism or group first.'; return; }
-        const version = ++requestVersion;
-        reviewButton.disabled = true;
-        coverageStatus.textContent = 'Reviewing references…';
-        try {
-            const response = await fetch('?coverage_scope=' + encodeURIComponent(scope.value), {credentials: 'same-origin'});
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Coverage unavailable.');
-            if (version !== requestVersion) return;
-            coverage = data.coverage;
-            coverageOnly.disabled = false;
-            coverageStatus.textContent = Object.keys(coverage).length + ' eligible catalog tests. Coverage is not a testing recommendation.';
-            filterAvailable();
-        } catch (error) {
-            if (version === requestVersion) coverageStatus.textContent = error.message;
-        } finally {
-            if (version === requestVersion) reviewButton.disabled = false;
-        }
-    });
-    const update = () => {
-        const codes = new Set(Array.from(selected.options, option => option.value));
-        Array.from(available.options).forEach(option => { option.disabled = codes.has(option.value); });
-        document.getElementById('panel-count').textContent = '(' + codes.size + ' tests)';
-    };
-    document.getElementById('add-tests').addEventListener('click', () => {
-        Array.from(available.selectedOptions).filter(option => !option.disabled).forEach(option => {
-            selected.add(new Option(option.dataset.label, option.value));
-            option.selected = false;
-        });
-        update();
-    });
-    document.getElementById('remove-tests').addEventListener('click', () => {
-        Array.from(selected.selectedOptions).forEach(option => option.remove());
-        update();
-    });
-    document.getElementById('move-up').addEventListener('click', () => {
-        Array.from(selected.selectedOptions).forEach(option => {
-            const previous = option.previousElementSibling;
-            if (previous && !previous.selected) selected.insertBefore(option, previous);
-        });
-    });
-    document.getElementById('move-down').addEventListener('click', () => {
-        Array.from(selected.selectedOptions).reverse().forEach(option => {
-            const next = option.nextElementSibling;
-            if (next && !next.selected) selected.insertBefore(next, option);
-        });
-    });
-    document.getElementById('print-panel-form').addEventListener('submit', () => {
-        Array.from(selected.options).forEach(option => { option.selected = true; });
-    });
-    update();
-});
-</script>
+<script src="{% static 'assets/js/antibiotic-print-panels.js' %}"></script>
 {% endblock %}

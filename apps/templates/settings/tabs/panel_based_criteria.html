@@ -1,0 +1,56 @@
+<div class="card shadow-sm">
+  <div class="card-header"><h5 class="mb-1">{% if edit_panel_rule %}Edit{% else %}Add{% endif %} automatic panel-based criterion</h5></div>
+  <div class="card-body">
+    <form method="post" action="?tab=ref_criteria&amp;criteria_mode=panel{% if edit_panel_rule %}&amp;edit_panel_rule={{ edit_panel_rule.pk }}{% endif %}">
+      {% csrf_token %}<input type="hidden" name="action" value="save_panel_rule">{{ panel_rule_form.non_field_errors }}
+      <div class="row">
+        <div class="col-md-6 mb-3">{{ panel_rule_form.antibiotic_panel.label_tag }}{{ panel_rule_form.antibiotic_panel }}{{ panel_rule_form.antibiotic_panel.errors }}<a class="small" href="{% url 'print_panel_settings' %}">Manage panels and organism rules</a></div>
+        <div class="col-md-6 mb-3">{{ panel_rule_form.report_label.label_tag }}{{ panel_rule_form.report_label }}{{ panel_rule_form.report_label.errors }}</div>
+        <div class="col-md-6 mb-3">{{ panel_rule_form.interpretation.label_tag }}{{ panel_rule_form.interpretation }}{{ panel_rule_form.interpretation.errors }}</div>
+        <div class="col-md-6 mb-3">{{ panel_rule_form.antibiotic_match.label_tag }}{{ panel_rule_form.antibiotic_match }}{{ panel_rule_form.antibiotic_match.errors }}</div>
+      </div>
+      <p class="referral-help">Uses manually encoded RIS. ANY = at least one match; ALL = every antibiotic. PAN-S is S + ALL.</p>
+      <fieldset class="border-top pt-3 mb-3">
+        <legend style="font-size:1rem;font-weight:600;width:auto;">Optional limits</legend>
+        <div class="row">
+          <div class="col-md-6 mb-3">{{ panel_rule_form.annual_quota.label_tag }}{{ panel_rule_form.annual_quota }}{{ panel_rule_form.annual_quota.errors }}</div>
+          <div class="col-md-6 mb-3">{{ panel_rule_form.quota_period.label_tag }}{{ panel_rule_form.quota_period }}{{ panel_rule_form.quota_period.errors }}</div>
+          <div class="col-md-4 mb-3">{{ panel_rule_form.minimum_age.label_tag }}{{ panel_rule_form.minimum_age }}{{ panel_rule_form.minimum_age.errors }}</div>
+          <div class="col-md-4 mb-3">{{ panel_rule_form.Ref_age.label_tag }}{{ panel_rule_form.Ref_age }}{{ panel_rule_form.Ref_age.errors }}</div>
+          <div class="col-md-4 mb-3">{{ panel_rule_form.age_unit.label_tag }}{{ panel_rule_form.age_unit }}{{ panel_rule_form.age_unit.errors }}</div>
+        </div>
+        {{ panel_rule_form.specimens.label_tag }}{{ panel_rule_form.specimens }}{{ panel_rule_form.specimens.errors }}
+        <p class="referral-help mb-0">Blank limits = unrestricted. No specimens selected = any type.</p>
+      </fieldset>
+      <div class="d-flex flex-wrap mb-3" style="gap:1rem;">
+        <label>{{ panel_rule_form.is_active }} Enable automatic counting</label>
+        <label>{{ panel_rule_form.available_for_referral }} Referable (site RIS)</label>
+        <label>{{ panel_rule_form.available_for_confirmatory }} Confirmatory (retest RIS)</label>
+      </div>
+      {{ panel_rule_form.is_active.errors }}{{ panel_rule_form.available_for_referral.errors }}{{ panel_rule_form.available_for_confirmatory.errors }}
+      <button type="submit" class="btn btn-primary">Save automatic criterion</button>
+      {% if edit_panel_rule %}<a href="?tab=ref_criteria&amp;criteria_mode=panel" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+    </form>
+  </div>
+</div>
+<div class="card shadow-sm mt-3">
+  <div class="card-header"><h5 class="mb-0">Configured automatic criteria</h5></div>
+  <div class="card-body">
+    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Antibiotic panel</th><th>Summary row label</th><th>Required interpretation</th><th>Antibiotic match rule</th><th>Counting restrictions</th><th>Criterion status</th><th>Action</th></tr></thead><tbody>
+      {% for panel in automatic_pan_s_panels %}<tr>
+        <td>{{ panel.organism_code }} · {{ panel.name }}</td><td>PAN-S · {{ panel.name }}</td><td>S</td><td>ALL</td><td>Unrestricted</td>
+        <td>{% if panel.active %}Active{% else %}Disabled{% endif %}</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'print_panel_edit' panel.pk %}">Edit panel PAN-S</a>
+          <form method="post" class="d-inline" action="{% url 'delete_referral_setting' 'panel_pan_s' panel.pk %}" onsubmit="return confirm('Remove this PAN-S criterion? The antibiotic panel will be kept.');">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Delete criterion</button></form></td>
+      </tr>{% endfor %}
+      {% for rule in panel_based_rules %}<tr>
+        <td>{{ rule.antibiotic_panel.organism_code }} · {{ rule.antibiotic_panel.name }}</td><td>{{ rule.report_label }}</td><td>{{ rule.get_interpretation_display }}</td><td>{{ rule.antibiotic_match|upper }}</td>
+        <td>{% if rule.annual_quota %}First {{ rule.annual_quota }}/site/{{ rule.quota_period }}{% else %}Unlimited{% endif %}<br>
+          {% if rule.minimum_age != None or rule.Ref_age != None %}Age: {{ rule.minimum_age|default_if_none:'any' }}–{{ rule.Ref_age|default_if_none:'any' }} {{ rule.age_unit }}<br>{% endif %}
+          {% for specimen in rule.specimens.all %}{{ specimen.Specimen_name }}{% if not forloop.last %}, {% endif %}{% empty %}Any specimen{% endfor %}</td>
+        <td>{% if rule.is_active and rule.antibiotic_panel.active %}Active{% else %}Disabled{% endif %}</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;criteria_mode=panel&amp;edit_panel_rule={{ rule.pk }}">Edit criterion</a>
+          <form method="post" class="d-inline" action="{% url 'delete_referral_setting' 'criterion' rule.pk %}" onsubmit="return confirm('Delete this criterion? The antibiotic panel will be kept.');">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Delete criterion</button></form></td>
+      </tr>{% endfor %}
+      {% if not automatic_pan_s_panels and not panel_based_rules %}<tr><td colspan="7">No automatic criteria configured. Choose a panel above to start.</td></tr>{% endif %}
+    </tbody></table></div>
+  </div>
+</div>

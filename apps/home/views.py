@@ -464,6 +464,24 @@ def settings_page(request):
     from django.db.models import Exists
 
     active_tab = request.GET.get("tab", "")
+    criteria_mode = request.GET.get('criteria_mode', 'panel')
+    if criteria_mode not in ('panel', 'manual'):
+        criteria_mode = 'panel'
+    panel_rule_instance = None
+    if active_tab == 'ref_criteria' and request.GET.get('edit_panel_rule'):
+        panel_rule_instance = get_object_or_404(Referral_Criteria,
+            pk=request.GET['edit_panel_rule'], antibiotic_panel__isnull=False)
+    save_panel_rule = active_tab == 'ref_criteria' and request.method == 'POST' and (
+        request.POST.get('action') == 'save_panel_rule' or 'panel-rule-antibiotic_panel' in request.POST)
+    panel_rule_form = PanelReferralRuleForm(request.POST if save_panel_rule else None,
+        instance=panel_rule_instance, prefix='panel-rule')
+    if save_panel_rule:
+        criteria_mode = 'panel'
+        if panel_rule_form.is_valid():
+            with transaction.atomic():
+                panel_rule_form.save()
+            messages.success(request, 'Automatic panel-based criterion saved.')
+            return redirect(reverse('settings_page') + '?tab=ref_criteria&criteria_mode=panel')
     option_kind = request.GET.get("referral_options", "")
     option_edit_id = request.GET.get("edit_referral_option")
     option_forms = {
@@ -489,12 +507,18 @@ def settings_page(request):
         else:
             match_type_form = option_form
     edit_referral_id = request.GET.get("edit_referral")
+    if edit_referral_id or option_kind:
+        criteria_mode = 'manual'
     edit_referral = None
     referral_form = ref_criteriaForm(prefix="referral")
     if active_tab == "ref_criteria":
         if edit_referral_id:
             edit_referral = get_object_or_404(Referral_Criteria, pk=edit_referral_id)
-        save_criterion = request.method == "POST" and option_kind not in option_forms
+            if edit_referral.antibiotic_panel_id:
+                return redirect(reverse('settings_page') + f'?tab=ref_criteria&criteria_mode=panel&edit_panel_rule={edit_referral.pk}')
+        save_criterion = request.method == "POST" and option_kind not in option_forms and not save_panel_rule
+        if save_criterion:
+            criteria_mode = 'manual'
         referral_form = ref_criteriaForm(
             request.POST if save_criterion else None,
             instance=edit_referral,
@@ -504,9 +528,9 @@ def settings_page(request):
             with transaction.atomic():
                 referral_form.save()
             messages.success(request, "Referral criterion saved.")
-            return redirect(reverse("settings_page") + "?tab=ref_criteria")
+            return redirect(reverse("settings_page") + "?tab=ref_criteria&criteria_mode=manual")
     referral_query = request.GET.get("referral_q", "").strip()[:120]
-    referral_records = Referral_Criteria.objects.select_related("organism", "category", "match_type").annotate(
+    referral_records = Referral_Criteria.objects.filter(antibiotic_panel__isnull=True).select_related("organism", "category", "match_type", "antibiotic_panel").annotate(
         has_tags=Exists(LaboratoryReferralTag.objects.filter(criterion_id=OuterRef("pk")))
     ).order_by(
         "Ref_Org_Code", "category", "Ref_Crit_Code", "pk"
@@ -518,6 +542,11 @@ def settings_page(request):
             | Q(project__icontains=referral_query)
         )
     referral_page = Paginator(referral_records, 25).get_page(request.GET.get("referral_page"))
+    automatic_pan_s_panels = AntibioticPrintPanel.objects.filter(pan_s_enabled=True)
+    if referral_query and referral_query.lower() not in 'pan-s':
+        automatic_pan_s_panels = automatic_pan_s_panels.filter(
+            Q(name__icontains=referral_query) | Q(organism_code__icontains=referral_query)
+        )
     referral_codes_by_organism = {}
     for organism_code, legacy_code, criterion_code in Referral_Criteria.objects.values_list(
         "organism__Whonet_Org_Code", "Ref_Org_Code", "Ref_Crit_Code"
@@ -658,6 +687,11 @@ def settings_page(request):
         "edit_referral": edit_referral,
         "referral_page": referral_page,
         "referral_query": referral_query,
+        "criteria_mode": criteria_mode,
+        "panel_rule_form": panel_rule_form,
+        "edit_panel_rule": panel_rule_instance,
+        "panel_based_rules": Referral_Criteria.objects.filter(antibiotic_panel__isnull=False).select_related('antibiotic_panel').prefetch_related('specimens'),
+        "automatic_pan_s_panels": automatic_pan_s_panels,
         "referral_codes_by_organism": referral_codes_by_organism,
         "referral_option_kind": option_kind,
         "referral_option_edit_id": option_edit_id,
@@ -714,12 +748,21 @@ def delete_referral_setting(request, kind, pk):
         "category": ReferralCategory,
         "match_type": ReferralMatchType,
         "criterion": Referral_Criteria,
+        "panel_pan_s": AntibioticPrintPanel,
     }
     model = models_by_kind.get(kind)
     if model is None:
         raise Http404
     item = get_object_or_404(model, pk=pk)
-    destination = reverse("settings_page") + "?tab=ref_criteria"
+    if kind == 'panel_pan_s':
+        item.pan_s_enabled = False
+        item.save(update_fields=['pan_s_enabled'])
+        messages.success(request, 'PAN-S criterion removed. Antibiotic panel retained.')
+        return redirect(reverse('settings_page') + '?tab=ref_criteria&criteria_mode=panel')
+    if kind == 'criterion' and item.antibiotic_panel_id:
+        destination = reverse('settings_page') + '?tab=ref_criteria&criteria_mode=panel'
+    else:
+        destination = reverse("settings_page") + "?tab=ref_criteria&criteria_mode=manual"
     if kind != "criterion":
         destination += f"&referral_options={kind}#referral-dropdown-options"
     else:

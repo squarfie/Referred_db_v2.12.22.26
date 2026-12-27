@@ -1,4 +1,25 @@
 <style>
+  #ref_criteria_tab h5 { font-size: 1.1rem; line-height: 1.4; }
+  #ref_criteria_tab h6 { font-size: 1rem; line-height: 1.4; color: #173f63 !important; }
+  #ref_criteria_tab .referral-section-label {
+    display: block;
+    padding: .6rem .8rem;
+    margin-bottom: .65rem;
+    border-left: 4px solid #187d8c;
+    background: #eef5f8;
+    color: #173f63;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  #ref_criteria_tab label { font-size: .95rem; line-height: 1.45; font-weight: 600; }
+  #ref_criteria_tab small,
+  #ref_criteria_tab .small,
+  #ref_criteria_tab .referral-help { font-size: .875rem; line-height: 1.5; }
+  #ref_criteria_tab .referral-help,
+  #ref_criteria_tab .form-text { font-size:.8rem; line-height:1.45; color:#526779; }
+  #ref_criteria_tab .referral-help { margin-bottom:.65rem; }
+  #ref_criteria_tab .card-header small.text-muted { display:block; font-size:.8rem; line-height:1.45; color:#f0f8fb !important; white-space:normal; margin-top:.25rem; }
   #ref_criteria_tab .referral-tagging-settings {
     padding: 1rem;
     border: 1px solid #cfe3f1;
@@ -84,20 +105,34 @@
   }
   #ref_criteria_tab .referral-selected-item:disabled { cursor: default; }
   #ref_criteria_tab .referral-selected-item span:last-child { flex-shrink: 0; }
+  #ref_criteria_tab .referral-mode-tabs { display:flex; gap:.35rem; padding:.35rem; border:1px solid #c9dfe7; border-radius:.65rem; background:#edf5f8; }
+  #ref_criteria_tab .referral-mode-tabs .nav-link { flex:1; text-align:center; padding:.7rem 1rem; border:0; border-radius:.45rem; color:#35566b; font-weight:600; font-size:.95rem; }
+  #ref_criteria_tab .referral-mode-tabs .nav-link:hover { background:#dcecf2; color:#143e56; }
+  #ref_criteria_tab .referral-mode-tabs .nav-link.active { background:#143e56; color:#fff; box-shadow:0 2px 5px rgba(20,62,86,.15); }
+  #ref_criteria_tab .referral-mode-tabs .nav-link:focus-visible { outline:3px solid #16a1b1; outline-offset:2px; }
+  @media(max-width:575px) { #ref_criteria_tab .referral-mode-tabs .nav-link { padding:.65rem .5rem; font-size:.85rem; } }
 </style>
+<nav class="nav referral-mode-tabs mb-3" aria-label="Referral criterion type">
+  <a class="nav-link {% if criteria_mode != 'manual' %}active{% endif %}" href="?tab=ref_criteria&amp;criteria_mode=panel" {% if criteria_mode != 'manual' %}aria-current="page"{% endif %}>Panel-based criteria</a>
+  <a class="nav-link {% if criteria_mode == 'manual' %}active{% endif %}" href="?tab=ref_criteria&amp;criteria_mode=manual" {% if criteria_mode == 'manual' %}aria-current="page"{% endif %}>Other / manual criteria</a>
+</nav>
+<div id="referral-panel-mode" {% if criteria_mode == 'manual' %}hidden{% endif %}>
+  {% include 'settings/tabs/panel_based_criteria.html' %}
+</div>
+<div id="referral-manual-mode" {% if criteria_mode != 'manual' %}hidden{% endif %}>
 <div class="card shadow-sm">
   <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
     <div>
-      <h5 class="mb-1"><i class="fas fa-clipboard-list mr-2 text-info"></i>{% if edit_referral %}Edit referral criterion{% else %}Add referral criterion{% endif %}</h5>
-      <small class="text-muted">Configure organism-specific referral and surveillance categories for inventory reporting.</small>
+      <h5 class="mb-1"><i class="fas fa-clipboard-list mr-2 text-info"></i>{% if edit_referral %}Edit manual criterion{% else %}Add manual criterion{% endif %}</h5>
+      <small class="text-muted">Save the criterion, then tag isolates in Referral Monitoring to update Summary.</small>
     </div>
-    {% if edit_referral %}<a href="?tab=ref_criteria" class="btn btn-sm btn-outline-primary">New criterion</a>{% endif %}
+    {% if edit_referral %}<a href="?tab=ref_criteria&amp;criteria_mode=manual" class="btn btn-sm btn-outline-primary">New criterion</a>{% endif %}
   </div>
   <div class="card-body">
-    <form method="post" action="?tab=ref_criteria{% if edit_referral %}&amp;edit_referral={{ edit_referral.pk }}{% endif %}">
+    <form method="post" action="?tab=ref_criteria&amp;criteria_mode=manual{% if edit_referral %}&amp;edit_referral={{ edit_referral.pk }}{% endif %}">
       {% csrf_token %}
       {% if ref_criteria_form.errors %}<div class="alert alert-danger">Please correct the highlighted fields. {{ ref_criteria_form.non_field_errors }}</div>{% endif %}
-      <h6 class="text-info font-weight-bold mb-3">Organism and reporting</h6>
+      <h6 class="referral-section-label">Organism and reporting</h6>
       <div class="row">
         <!-- #.label_tag is used to render the label for the organism field in the form. It will display the label text associated with the organism field, which is typically defined in the form's model or form class. -->
         <div class="col-12 mb-3">
@@ -123,12 +158,13 @@
           {{ ref_criteria_form.Ref_Crit_Code.label_tag }}
           <span tabindex="0" class="text-info ml-1" title="A unique reference code for a criterion within the selected organism. For example, ECO-PAN identifies an E. coli pan-susceptible rule." aria-label="Criterion code identifies a specific referral rule within an organism."><i class="fas fa-info-circle" aria-hidden="true"></i></span>
           {{ ref_criteria_form.Ref_Crit_Code }}
-          <small class="form-text text-muted">Suggested from the organism code. You can edit it to distinguish rules, e.g. ECO-PAN or ECO-CARBA.</small>
+          <small class="form-text text-muted">Suggested code; editable.</small>
           {% for error in ref_criteria_form.Ref_Crit_Code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 col-xl-4 mb-3">
           {{ ref_criteria_form.report_label.label_tag }}
           {{ ref_criteria_form.report_label }}
+          <small class="form-text text-muted">Name shown in Summary.</small>
           {% for error in ref_criteria_form.report_label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 col-xl-4 mb-3">
@@ -142,6 +178,7 @@
         <div class="col-md-6 col-xl-4 mb-3">
           {{ ref_criteria_form.project.label_tag }}
           {{ ref_criteria_form.project }}
+          <small class="form-text text-muted">Required for project categories.</small>
           {% for error in ref_criteria_form.project.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 col-xl-4 mb-3">
@@ -159,6 +196,11 @@
           {% for error in ref_criteria_form.annual_quota.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 col-xl-4 mb-3">
+          {{ ref_criteria_form.quota_period.label_tag }}
+          {{ ref_criteria_form.quota_period }}
+          {% for error in ref_criteria_form.quota_period.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3">
           {{ ref_criteria_form.effective_from.label_tag }}
           {{ ref_criteria_form.effective_from }}
           {% for error in ref_criteria_form.effective_from.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
@@ -170,7 +212,8 @@
         </div>
       </div>
       <hr class="my-3">
-      <h6 class="text-info font-weight-bold mb-3">Specimen and age eligibility</h6>
+      <h6 class="referral-section-label">Specimen and age eligibility</h6>
+      <p class="referral-help">Optional specimen and age restrictions.</p>
       <div class="row">
         <div class="col-md-6 mb-3">
           {{ ref_criteria_form.specimens.label_tag }}
@@ -210,8 +253,8 @@
         </div>
       </div>
       <hr class="my-3">
-      <h6 class="text-info font-weight-bold mb-3">Phenotype and antimicrobial criteria</h6>
-      <p class="small text-muted">For different antibiotic interpretations, create separate criteria using the same summary row label.</p>
+      <h6 class="referral-section-label">Phenotype and antimicrobial criteria</h6>
+      <p class="referral-help">Choose the results required by the match type.</p>
       <div class="row">
         <div class="col-md-6 mb-3">
           {{ ref_criteria_form.phenotype_pre.label_tag }}
@@ -267,11 +310,13 @@
         <div class="col-md-4 mb-3">
           {{ ref_criteria_form.interpretation.label_tag }}
           {{ ref_criteria_form.interpretation }}
+          <small class="form-text text-muted">Choose the result required by this criterion. For PAN-S, use Susceptible (S).</small>
           {% for error in ref_criteria_form.interpretation.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-4 mb-3">
           {{ ref_criteria_form.antibiotic_match.label_tag }}
           {{ ref_criteria_form.antibiotic_match }}
+          <small class="form-text text-muted">ANY: at least one selected antibiotic matches. ALL: every selected antibiotic must match. PAN-S requires ALL with S; missing results do not qualify. These settings describe the rule; custom Summary rows still use manual tags.</small>
           {% for error in ref_criteria_form.antibiotic_match.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-4 mb-3">
@@ -310,7 +355,7 @@
       </fieldset>
       <div class="d-flex justify-content-end pt-3 border-top flex-wrap">
         <div>
-          {% if edit_referral %}<a href="?tab=ref_criteria" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+          {% if edit_referral %}<a href="?tab=ref_criteria&amp;criteria_mode=manual" class="btn btn-outline-secondary">Cancel</a>{% endif %}
           <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i>Save criterion</button>
         </div>
       </div>
@@ -323,17 +368,21 @@
     <h5 class="d-inline mb-0"><i class="fas fa-sliders-h mr-2" aria-hidden="true"></i>Manage dropdown items</h5>
   </summary>
   <div class="card-body">
-    <h6 class="text-info font-weight-bold">Categories</h6>
+    <p class="referral-help">Manage the choices available in the criterion form above. Categories group referral rules for reporting; match types describe how a rule is checked. Disable an item to remove it from new selections without deleting its saved history.</p>
+    <h6 class="referral-section-label">Categories</h6>
+    <p class="referral-help">Use categories such as emerging resistance, serotyping or project surveillance to organize your criteria.</p>
     <form method="post" action="?tab=ref_criteria&amp;referral_options=category{% if referral_option_kind == 'category' and referral_option_edit_id %}&amp;edit_referral_option={{ referral_option_edit_id }}{% endif %}#referral-dropdown-options">
       {% csrf_token %}
       {{ referral_category_form.non_field_errors }}
       <div class="row align-items-end">
         <div class="col-md-4 mb-3">
           {{ referral_category_form.code.label_tag }}{{ referral_category_form.code }}
+          <small class="form-text text-muted">A unique identifier, e.g. emerging or project. It cannot be changed after saving.</small>
           {% for error in referral_category_form.code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-8 mb-3">
           {{ referral_category_form.label.label_tag }}{{ referral_category_form.label }}
+          <small class="form-text text-muted">The category name users see in the dropdown and reports.</small>
           {% for error in referral_category_form.label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
       </div>
@@ -341,6 +390,7 @@
         <div>
           <label class="mr-3">{{ referral_category_form.requires_project }} Require project name</label>
           <label>{{ referral_category_form.is_active }} Available in dropdown</label>
+          <small class="form-text text-muted">Require project name makes the project field mandatory for this category. Available in dropdown lets users select this category for new criteria.</small>
         </div>
         <div>
           {% if referral_option_kind == 'category' and referral_option_edit_id %}<a class="btn btn-sm btn-outline-secondary" href="?tab=ref_criteria&amp;referral_options=category#referral-dropdown-options">Cancel</a>{% endif %}
@@ -375,17 +425,20 @@
       </table>
     </div>
     <hr>
-    <h6 class="text-info font-weight-bold">Match types</h6>
+    <h6 class="referral-section-label">Match types</h6>
+    <p class="referral-help">These choices identify how a criterion is matched, such as manual review, phenotype or antibiotic results. Adding a dropdown name alone does not create a new automatic matching rule.</p>
     <form method="post" action="?tab=ref_criteria&amp;referral_options=match_type{% if referral_option_kind == 'match_type' and referral_option_edit_id %}&amp;edit_referral_option={{ referral_option_edit_id }}{% endif %}#referral-dropdown-options">
       {% csrf_token %}
       {{ referral_match_type_form.non_field_errors }}
       <div class="row align-items-end">
         <div class="col-md-6 mb-3">
           {{ referral_match_type_form.code.label_tag }}{{ referral_match_type_form.code }}
+          <small class="form-text text-muted">A unique identifier for this match type. It cannot be changed after saving.</small>
           {% for error in referral_match_type_form.code.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col-md-6 mb-3">
           {{ referral_match_type_form.label.label_tag }}{{ referral_match_type_form.label }}
+          <small class="form-text text-muted">The match type name shown when configuring a criterion.</small>
           {% for error in referral_match_type_form.label.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
       </div>
@@ -428,25 +481,26 @@
 <div class="card shadow-sm mt-4" id="configured-referral-criteria">
   <div class="card-header">
     <h5 class="mb-1">Configured referral criteria</h5>
-    <small class="text-muted">Use the Available for tagging option to retire a criterion.</small>
+    <small class="text-muted">These criteria count manual tags. Use Available for tagging to retire a criterion. Automatic rules are in the Panel-based criteria tab.</small>
   </div>
   <div class="card-body">
     <form method="get" class="row align-items-end mb-3">
       <input type="hidden" name="tab" value="ref_criteria">
+      <input type="hidden" name="criteria_mode" value="manual">
       <div class="col-md-8 mb-2"><label for="referral-query">Search criteria</label><input id="referral-query" type="search" name="referral_q" value="{{ referral_query }}" class="form-control" placeholder="Organism, criterion, project or summary label"></div>
-      <div class="col-md-4 mb-2"><button class="btn btn-primary" type="submit">Filter</button> <a class="btn btn-outline-secondary" href="?tab=ref_criteria">Reset</a></div>
+      <div class="col-md-4 mb-2"><button class="btn btn-primary" type="submit">Filter</button> <a class="btn btn-outline-secondary" href="?tab=ref_criteria&amp;criteria_mode=manual">Reset</a></div>
     </form>
     <div class="table-responsive">
       <table class="table table-striped mb-0">
-        <thead><tr><th>Organism</th><th>Criterion</th><th>Category</th><th>Summary label</th><th>Annual quota</th><th>Tagging stages</th><th>Status</th><th>Action</th></tr></thead>
+        <thead><tr><th>Organism</th><th>Criterion</th><th>Category</th><th>Summary label</th><th>Isolate limit / site</th><th>Stages</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
           {% for criterion in referral_page %}
           <tr>
             <td><strong>{{ criterion.Ref_Org_Code|default:"—" }}</strong><br><small>{{ criterion.Ref_Org_Name|default:"" }}</small></td>
-            <td><strong>{{ criterion.Ref_Crit_Code|default:"—" }}</strong><br><small>{{ criterion.get_match_type_display }}</small></td>
+            <td><strong>{{ criterion.Ref_Crit_Code|default:"—" }}</strong><br><small>{{ criterion.get_match_type_display }} · Manual count</small>{% if criterion.antibiotic_panel_id %}<br><small>Panel: {{ criterion.antibiotic_panel.name }} · {{ criterion.get_interpretation_display }} · {{ criterion.get_antibiotic_match_display }}</small>{% endif %}</td>
             <td>{{ criterion.get_category_display }}{% if criterion.project %}<br><small>{{ criterion.project }}</small>{% endif %}</td>
             <td>{{ criterion.report_label|default:"—" }}</td>
-            <td>{{ criterion.annual_quota|default_if_none:"Unlimited" }}</td>
+            <td>{% if criterion.annual_quota %}{{ criterion.annual_quota }} / {{ criterion.quota_period }}{% else %}Unlimited{% endif %}</td>
             <td>{% if criterion.available_for_referral %}<span class="badge badge-info">Referable</span>{% endif %} {% if criterion.available_for_confirmatory %}<span class="badge badge-primary">Confirmatory</span>{% endif %}</td>
             <td>{% if criterion.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-secondary">Disabled</span>{% endif %}</td>
               <td class="text-center align-middle" style="width: 1%; white-space: nowrap;">
@@ -481,19 +535,20 @@
                 </div>
               </td>
           </tr>
-          {% empty %}<tr><td colspan="8" class="text-center text-muted">No referral criteria found.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="8" class="text-center text-muted">No manual referral criteria found.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
     <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
-      <small class="text-muted">Showing {{ referral_page.start_index }}–{{ referral_page.end_index }} of {{ referral_page.paginator.count }} criteria</small>
+      <small class="text-muted">Showing {{ referral_page.start_index }}–{{ referral_page.end_index }} of {{ referral_page.paginator.count }} manual criteria</small>
       <nav aria-label="Referral criteria pages">
-        {% if referral_page.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;referral_q={{ referral_query|urlencode }}&amp;referral_page={{ referral_page.previous_page_number }}">Previous</a>{% endif %}
+        {% if referral_page.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;criteria_mode=manual&amp;referral_q={{ referral_query|urlencode }}&amp;referral_page={{ referral_page.previous_page_number }}">Previous</a>{% endif %}
         <span class="small mx-2">Page {{ referral_page.number }} of {{ referral_page.paginator.num_pages }}</span>
-        {% if referral_page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;referral_q={{ referral_query|urlencode }}&amp;referral_page={{ referral_page.next_page_number }}">Next</a>{% endif %}
+        {% if referral_page.has_next %}<a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;criteria_mode=manual&amp;referral_q={{ referral_query|urlencode }}&amp;referral_page={{ referral_page.next_page_number }}">Next</a>{% endif %}
       </nav>
     </div>
   </div>
+</div>
 </div>
 {{ referral_codes_by_organism|json_script:"referral-existing-codes" }}
 <script>

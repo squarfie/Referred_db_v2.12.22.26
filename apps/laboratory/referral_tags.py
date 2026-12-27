@@ -26,7 +26,7 @@ def organism_criteria(code):
     code = (code or "").strip().lower()
     if not code:
         return Referral_Criteria.objects.none()
-    return Referral_Criteria.objects.annotate(
+    return Referral_Criteria.objects.filter(antibiotic_panel__isnull=True).annotate(
         catalog_code=Lower(Trim("organism__Whonet_Org_Code")),
         legacy_code=Lower(Trim("Ref_Org_Code")),
     ).filter(

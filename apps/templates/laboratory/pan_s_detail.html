@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Automatic panel-based matches{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <h1 class="h4">Automatic panel-based matches · {{ year }}</h1>
+  <p>Stage: {{ stage }}. Counts use encoded enRIS and saved count adjustments. Calculated RIS is not used. Edit checkboxes in Classify Isolates to include or exclude a record.</p>
+  <a href="{{ back_url }}" class="btn btn-outline-primary mb-3">Back to Summary</a>
+  <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Accession</th><th>Site</th><th>Organism</th><th>Rule</th><th>Panel</th><th>Antibiotic requirements</th></tr></thead><tbody>
+  {% for record in page %}<tr><td>{{ record.accession }}{% if record.adjusted %}<small class="d-block">Manually included</small>{% endif %}</td><td>{{ record.site }}</td><td>{{ record.organism }}</td><td>{{ record.rule_label }}</td><td>{{ record.panel_name }}</td><td>{{ record.mode }} · {{ record.interpretation }} · {{ record.required }}</td></tr>
+  {% empty %}<tr><td colspan="6">No matching isolates.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if page.has_previous %}<a href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{{ page_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endblock %}

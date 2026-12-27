@@ -1651,17 +1651,23 @@ class ref_criteriaForm(forms.ModelForm):
         model = Referral_Criteria
         fields = [
             "organism", "Ref_Crit_Code", "report_label", "category", "project",
-            "match_type", "annual_quota", "effective_from", "effective_to",
+            "match_type", "annual_quota", "quota_period", "effective_from", "effective_to",
             "specimens", "specimen_requirements", "Ref_days", "Ref_age", "age_unit",
             "phenotype_pre", "phenotype_post", "antibiotics", "interpretation",
             "antibiotic_match", "mic_above", "Ref_Crit_Description", "is_active",
             "available_for_referral", "available_for_confirmatory",
         ]
         labels = {
-            "Ref_Crit_Code": "Criterion code", "report_label": "Summary row label",
+            "Ref_Crit_Code": "Referral criterion code", "report_label": "Summary row label",
+            "organism": "Organism name / WHONET code", "category": "Referral category",
+            "project": "Surveillance project", "match_type": "Referral match type",
+            "interpretation": "Required interpretation code", "age_unit": "Patient age unit",
+            "specimens": "Eligible specimen types",
             "Ref_Crit_Description": "Guideline / notes", "Ref_days": "Maximum specimen age (days)",
             "Ref_age": "Maximum patient age", "mic_above": "MIC greater than (µg/mL)",
-            "is_active": "Available for tagging", "annual_quota": "First N isolates per site per year",
+            "antibiotic_match": "Match selected antibiotics (ANY / ALL)",
+            "is_active": "Available for tagging", "annual_quota": "Isolate limit per site",
+            "quota_period": "Isolate limit period",
         }
         help_texts = {
             "specimen_requirements": "Growth, colony count, source and other restrictions.",
@@ -1683,6 +1689,7 @@ class ref_criteriaForm(forms.ModelForm):
                 field.widget.attrs["class"] = "form-control"
         for name in ("organism", "Ref_Crit_Code", "report_label"):
             self.fields[name].required = True
+        self.fields['quota_period'].required = False
         self.fields["category"].queryset = ReferralCategory.objects.filter(
             Q(is_active=True) | Q(code=self.instance.category_id if self.instance.pk else None)
         )
@@ -1711,6 +1718,7 @@ class ref_criteriaForm(forms.ModelForm):
         if cleaned.get("is_active") and not (cleaned.get("available_for_referral") or cleaned.get("available_for_confirmatory")):
             self.add_error("available_for_referral", "Select at least one tagging stage or disable the criterion.")
         organism = cleaned.get("organism")
+        cleaned['quota_period'] = cleaned.get('quota_period') or 'year'
         code = (cleaned.get("Ref_Crit_Code") or "").strip().upper()
         cleaned["Ref_Crit_Code"] = code
         if organism and code and Referral_Criteria.objects.filter(
@@ -1747,6 +1755,84 @@ class ref_criteriaForm(forms.ModelForm):
         if commit:
             instance.save()
             self.save_m2m()
+        return instance
+
+
+class PanelReferralRuleForm(forms.ModelForm):
+    """Automatic interpretation rules inherit organism membership from one panel."""
+    class Meta:
+        model = Referral_Criteria
+        fields = ['antibiotic_panel', 'report_label', 'interpretation', 'antibiotic_match',
+                  'annual_quota', 'quota_period', 'minimum_age', 'Ref_age', 'age_unit', 'specimens',
+                  'is_active', 'available_for_referral', 'available_for_confirmatory']
+        labels = {'antibiotic_panel': 'Antibiotic panel', 'report_label': 'Summary row label',
+                  'interpretation': 'Required interpretation code', 'antibiotic_match': 'Antibiotic match rule',
+                  'annual_quota': 'Isolate limit per site', 'quota_period': 'Isolate limit period',
+                  'minimum_age': 'Minimum patient age', 'Ref_age': 'Maximum patient age',
+                  'age_unit': 'Patient age unit', 'specimens': 'Eligible specimen types',
+                  'is_active': 'Enable automatic counting', 'available_for_referral': 'Referable (site enRIS)',
+                  'available_for_confirmatory': 'Confirmatory (retest enRIS)'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if not isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs['class'] = 'form-control'
+        for name in ('antibiotic_panel', 'report_label', 'interpretation', 'antibiotic_match'):
+            self.fields[name].required = True
+        self.fields['antibiotic_panel'].queryset = AntibioticPrintPanel.objects.filter(
+            Q(active=True) | Q(pk=self.instance.antibiotic_panel_id))
+        self.fields['antibiotic_panel'].label_from_instance = lambda panel: f'{panel.organism_code} — {panel.name}'
+        self.fields['quota_period'].required = False
+        self.fields['antibiotic_match'].choices = [('any', 'ANY'), ('all', 'ALL')]
+        self.fields['age_unit'].required = False
+        self.fields['specimens'].queryset = SpecimenTypeModel.objects.order_by('Specimen_name', 'pk')
+        self.fields['specimens'].label_from_instance = lambda obj: f'{obj.Specimen_code} — {obj.Specimen_name}'
+        self.fields['specimens'].widget.attrs['size'] = 4
+        for name in ('minimum_age', 'Ref_age'):
+            self.fields[name].widget.attrs['min'] = 0
+        self.fields['annual_quota'].widget.attrs['min'] = 1
+
+    def clean(self):
+        cleaned = super().clean()
+        cleaned['quota_period'] = cleaned.get('quota_period') or 'year'
+        cleaned['age_unit'] = cleaned.get('age_unit') or 'years'
+        if cleaned.get('annual_quota') == 0:
+            self.add_error('annual_quota', 'Enter a positive limit or leave it blank.')
+        minimum, maximum = cleaned.get('minimum_age'), cleaned.get('Ref_age')
+        if maximum is not None and maximum < 0:
+            self.add_error('Ref_age', 'Enter zero or a positive age.')
+        if minimum is not None and maximum is not None and minimum > maximum:
+            self.add_error('Ref_age', 'Maximum age must be at least the minimum age.')
+        panel = cleaned.get('antibiotic_panel')
+        if panel:
+            codes = panel.test_codes if isinstance(panel.test_codes, list) else []
+            valid = set(Antibiotic_List.objects.filter(Whonet_Abx__in=[code for code in codes if isinstance(code, str)],
+                Test_Method__in=['DISK', 'MIC']).exclude(Abx_code='').values_list('Whonet_Abx', flat=True))
+            if not codes or any(not isinstance(code, str) or code not in valid for code in codes):
+                self.add_error('antibiotic_panel', 'The panel must contain available disk or MIC tests.')
+            if cleaned.get('is_active') and not panel.active:
+                self.add_error('antibiotic_panel', 'Choose an active panel or disable this rule.')
+        if cleaned.get('is_active') and not (cleaned.get('available_for_referral') or cleaned.get('available_for_confirmatory')):
+            self.add_error('available_for_referral', 'Enable at least one counting stage.')
+        return cleaned
+
+    def save(self, commit=True):
+        import uuid
+        instance = super().save(commit=False)
+        panel = instance.antibiotic_panel
+        instance.organism = None
+        instance.Ref_Org_Code = panel.organism_code
+        instance.Ref_Org_Name = panel.name
+        if not instance.Ref_Crit_Code:
+            instance.Ref_Crit_Code = f'PANEL-{panel.pk}-{uuid.uuid4().hex[:12].upper()}'
+        behavior = 'pan' if instance.interpretation == 'S' and instance.antibiotic_match == 'all' else 'ast'
+        instance.match_type = ReferralMatchType.objects.filter(behavior=behavior).first() or ReferralMatchType.objects.get_or_create(
+            code=behavior, defaults={'label': 'Pan susceptible' if behavior == 'pan' else 'Antibiotic result', 'behavior': behavior})[0]
+        if commit:
+            instance.save()
+            self.save_m2m()
+            instance.antibiotics.clear()
         return instance
 
 

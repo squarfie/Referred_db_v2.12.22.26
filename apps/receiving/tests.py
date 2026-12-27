@@ -11,7 +11,7 @@ from io import BytesIO
 from types import SimpleNamespace
 from uuid import UUID
 
-from apps.home.models import Batch_Table, Referred_Data, SiteData, TATform, Organism_List
+from apps.home.models import Batch_Table, Referred_Data, SiteData, TATform, Organism_List, Org_Columns
 from apps.receiving.forms import ReferralReceiptForm
 from apps.laboratory import forms as laboratory_forms
 from apps.laboratory import permissions as laboratory_permissions
@@ -1891,6 +1891,8 @@ class ReceivingTemplateTests(TestCase):
 
 class LaboratoryReceivingModelTests(TestCase):
     def setUp(self):
+        Org_Columns.objects.update_or_create(inventory_key="NGO", defaults={"Org_Col_ID": None, "Org_Col_Name": "Neisseria gonorrhoeae", "Org_Col_Group": "Fastidious Organisms", "Org_Col_include": True})
+        Org_Columns.objects.update_or_create(inventory_key="SPN", defaults={"Org_Col_ID": None, "Org_Col_Name": "Streptococcus pneumoniae", "Org_Col_Group": "Fastidious Organisms", "Org_Col_include": True})
         self.user = User.objects.create_user(username="lab-model", password="test-pass")
         self.site = SiteData.objects.create(SiteCode="RI", SiteName="Referral Institute")
         self.receipt = ReferralReceipt.objects.create(
@@ -2032,8 +2034,9 @@ class LaboratoryReceivingModelTests(TestCase):
             count=2,
         )
 
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(ValidationError) as caught:
             too_many.full_clean()
+        self.assertIn("count", caught.exception.message_dict)
 
         self.assertEqual(first.organism_group, "fastidious")
 
@@ -2200,6 +2203,8 @@ class ReceivingDeletionGuardTests(TestCase):
 
 class LaboratoryReceivingWorkspaceTests(TestCase):
     def setUp(self):
+        Org_Columns.objects.update_or_create(inventory_key="HA", defaults={"Org_Col_ID": None, "Org_Col_Name": "Haemophilus", "Org_Col_Group": "Fastidious Organisms", "Org_Col_include": True})
+        Org_Columns.objects.update_or_create(inventory_key="ECO", defaults={"Org_Col_ID": None, "Org_Col_Name": "Escherichia coli", "Org_Col_Group": "Enterobacterales", "Org_Col_include": True})
         self.lab_user = User.objects.create_user(username="lab-workspace", password="test-pass")
         group, _ = Group.objects.get_or_create(name=home_permissions.ROLE_LAB_ENCODER)
         self.lab_user.groups.add(group)

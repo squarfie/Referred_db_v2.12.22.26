@@ -8,7 +8,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.home.models import Batch_Table, SiteData
+from apps.home.models import Batch_Table, SiteData, Org_Columns
 from apps.home.permissions import ROLE_ENCODER, ROLE_LAB_ENCODER, ROLE_CHECKER, ROLE_SECRETARIAT
 from apps.home.services.batch_creation import BatchCreationError, create_referred_batch
 from apps.receiving.models import (
@@ -287,6 +287,7 @@ class LaboratoryToDMUHandoffTests(TestCase):
         self.assertFalse(Batch_Table.objects.filter(bat_SiteCode="PBD").exists())
 
     def test_recalled_handoff_allows_organism_count_correction(self):
+        Org_Columns.objects.update_or_create(inventory_key="HA", defaults={"Org_Col_ID": None, "Org_Col_Name": "Haemophilus", "Org_Col_Group": "Fastidious Organisms", "Org_Col_include": True})
         handoff = endorse_accession_to_dmu(accession_id=self.accession.pk, user=self.lab)
         self.client.force_login(self.lab)
         url = reverse("laboratory_organism_matrix_save", args=[self.accession.pk])

@@ -4,6 +4,37 @@ REFERRED DB is a Django-based laboratory data management system for referred iso
 
 The project follows the structure and workflow patterns of the EGASP project and is based on the Argon Dashboard Django template.
 
+## Day-to-day workflow
+
+1. **Secretariat receiving.** Record incoming referrals, generate a receiving label or QR code, and endorse the receipt to the laboratory. The receiving dashboard and tracking history show handoffs and recorded actions.
+2. **Laboratory receiving and Bench A.** Confirm receipt, enter isolate totals and accession ranges, record custody and organism counts, and follow the worklist for revival and site identification. The workflow also tracks lyophilization and storage when applicable. The monthly laboratory register provides a view and exports of receiving records.
+3. **Main Laboratory and biobank.** Use the Main Laboratory worklist for isolates requiring confirmatory work. It supports recording final identification and tracking retrieval from temporary storage, lyophilization, and biobank storage. The inventory provides storage details and label printing.
+4. **DMU encoding.** Confirm the laboratory handoff and create or open the corresponding data batch. Enter or import raw referral records, validate demographics and accession details, and record site and ARSRL organism and antimicrobial susceptibility testing (AST) results as applicable. Spreadsheet field mapping and batch tools support encoding and review.
+5. **Verification and release.** Submit eligible batches through the Verification workspace. Cases support reviewer comments, corrections, and status tracking through approval, head sign-off, and release. The system controls when case outputs can be used based on verification status. Raw and final record views and report outputs remain distinct.
+
+Sign in with an authorized account and use the sidebar to find the workspaces available to your role. Staff roles include Secretariat, LAB Encoder, Laboratory Staff, DMU Encoder, Verifier, Checker, Manager, and Admin. Menus and edit permissions vary by role; seeing a record does not necessarily allow editing or releasing it.
+
+## Referral monitoring
+
+- **Summary** groups receiving and referral classifications by the selected cohort, with available date and site filters. Category totals use distinct isolates where appropriate, so multiple criteria matches do not mean multiple physical isolates.
+- **Classify** lets authorized users select the configured criteria for an isolate. Referral and confirmatory tags are separate and use the applicable organism at each stage. The page groups criteria by category and keeps the selected cohort when exporting the summary.
+- **FOR N439** is an independent manual isolate tag shown in the monitoring summary. It is not inferred from an AST entry or its antibiotic's N439 setting. The tagged-isolate total is separate from the AST-based N439 calculations.
+- Referral eligibility is not a prerequisite for a received isolate to be represented in the physical inventory.
+
+## AST, reports, and analysis
+
+| Area | Current behavior |
+| --- | --- |
+| AST entry and reference data | Forms use configured organism and antibiotic references, WHONET codes, breakpoints, and panel selection. The AST form validator accepts blank interpretations or `R`, `I`, `S`, `NS`, and `SDD`. Disk values are whole numbers; MIC values can be decimal. Numeric results can be blank, and the separate MIC operand can be blank or one of `<`, `>`, `<=`, and `>=`. |
+| Laboratory reports | Generate raw and final laboratory PDFs through the respective batch workflows. Batch layouts generally place up to two isolates on a page and adapt to recommendation content. Review the final PDF before release. |
+| Concordance and emerging resistance | Review concordance by batch or accession, access report history and exports, and use the emerging-resistance and WGS classification views. |
+| Turnaround time (TAT) | Track running cases, review and analyze recorded steps, and export tracking, owner-performance, or IPCR-related data where available. |
+| WGS | Link sample information and import or review outputs from BactScout, GTDB-Tk, GAMBIT, MLST, CheckM2, AssemblyScan, and AMRFinderPlus. Custom pipeline records have their own field mapping, upload, and export tools. |
+| Settings | Authorized staff manage site, organism, specimen, antibiotic, breakpoint, phenotype, recommendation, referral-criterion, reporting, and TAT reference settings. |
+| Exports | Use the Export controls on the relevant page. Options are page-specific; check the selected cohort or filters before exporting. |
+
+WHONET-coded references and panel selection are already used in the checked-in application. This does not imply that a new WHONET resource has been imported, a new breakpoint set is active, or an existing database has been migrated.
+
 ## Version 2 — WHONET references and configurable antibiotic panels
 
 Version 2 introduces folder-based WHONET reference synchronization and organism-specific antibiotic print panels. Existing laboratory records, AST interpretation, encoding workflows and report templates remain supported.
@@ -16,9 +47,11 @@ The `Resources/` directory contains the local WHONET reference files:
 - `Antibiotics.txt`
 - `Breakpoints.txt`
 
-Authorized users can open **Settings → WHONET Resources**, review the synchronization preview and apply reference additions. Future reference updates can be made by replacing the source files and repeating synchronization. PostgreSQL continues to serve the reference tables used by data entry, reports and interpretation.
+Admin and Checker users can open **Settings → WHONET Resources**, preview additions and download a read-only ZIP containing eight review CSVs. Web apply is disabled by default; enabling the Django setting `WHONET_WEB_SYNC_ENABLED = True` permits Admin users only to apply after explicit confirmation and digest validation. Successful web applies record the user, timestamp, resource digest and counts atomically with the import; the page displays the latest 20 entries. Command-line imports do not create these web history entries. Future reference updates can be made by replacing the source files and repeating synchronization. PostgreSQL continues to serve the reference tables used by data entry, reports and interpretation.
 
 Synchronization preserves existing catalog entries, local visibility flags and saved breakpoint records. New antibiotic tests are initially hidden. Compatible unconditional human CLSI breakpoints are imported. Conflicting existing breakpoint values, unsupported scopes and ambiguous references are shown in the preview for review.
+
+The importer matches existing general CLSI references, excluding specimen-specific records. It accepts numeric I and SDD intervals and rejects reversed ranges. Existing differing thresholds are retained for review rather than overwritten. AST breakpoint selection uses the specimen year, falling back to an available previous year when needed; historical saved results are not automatically recalculated by synchronization.
 
 ### Antibiotic panel configuration
 
@@ -38,18 +71,19 @@ Individual organism and catalog-group panel assignments take priority over the A
 
 ### Upgrading an existing installation to Version 2
 
-Deploy the updated application files, migrations and `Resources/` directory to the server. From the project directory, using the application's Python environment:
+Before deployment, back up and verify the live database, application configuration and media. Test migrations against a separate restored database. Never replace live V1 data with a stale development copy. Confirm that the earlier `0059_whonetsynchistory` migration and its table are absent before applying `0065_whonetsynchistory`; reconcile any older history first. Deploy the updated application files, migrations and `Resources/` directory only after approval. From the project directory, using the application's Python environment, inspect the migration plan and reference previews:
 
 ```bash
+python manage.py check
+python manage.py migrate --plan
+# Apply only after backup, validation and approval.
 python manage.py migrate
 python manage.py sync_whonet_resources
-python manage.py sync_whonet_resources --apply
+python manage.py sync_whonet_resources --review-dir whonet_review
 python manage.py seed_arsp_print_panels
-python manage.py seed_arsp_print_panels --apply
-python manage.py check
 ```
 
-Review each preview before applying it. Both commands can be repeated and preserve existing reference rows and configured workbook panels. Restart the application service after deployment so the updated code is loaded.
+After reviewing each preview, explicitly run `python manage.py sync_whonet_resources --apply` or `python manage.py seed_arsp_print_panels --apply` only if the corresponding additions are approved. Both commands can be repeated and preserve existing reference rows and configured workbook panels. Restart the application service after deployment so the updated code is loaded.
 
 > Note: This system is still under active development. Review configuration, access controls, migrations, and deployment settings before production use.
 
@@ -153,7 +187,7 @@ For help with access, missing pages, upload errors, incorrect dropdown values, o
 ## Tech Stack
 
 - Python 3.12
-- Django 5.0
+- Django 5.2.19 (pinned in requirements.txt)
 - PostgreSQL
 - Gunicorn
 - WhiteNoise
@@ -168,6 +202,9 @@ REFERRED_DB/
 +-- apps/
 |   +-- authentication/   # Login, registration, logout, password reset
 |   +-- home/             # Raw referred data, settings, batches, TAT, reports
+|   +-- receiving/        # Physical receipt, handoffs and tracking history
+|   +-- laboratory/       # Laboratory worklists, referral monitoring and inventory
+|   +-- verification/     # Review, sign-off and release
 |   +-- home_final/       # Final records, concordance, final reporting
 |   +-- wgs_app/          # WGS project uploads, processing views, exports
 |   +-- templates/        # Shared Django templates
@@ -192,14 +229,14 @@ REFERRED_DB/
 
 ## Environment Variables
 
-Create a `.env` file in the project root before running the app.
+Create a private `.env` file in the project root for a separate development database. Do not overwrite the configuration of an operational installation. The current settings read `DEBUG` without a Boolean cast; verify and correct this before production use.
 
 ```env
 SECRET_KEY=replace-with-a-secure-secret-key
 DEBUG=True
 SERVER=localhost
 
-DB_NAME=referred_db
+DB_NAME=referred_db_v2_dev
 DB_USER=postgres
 DB_PASSWORD=your database password
 DB_HOST=localhost
@@ -299,6 +336,16 @@ media/
 ```
 
 Treat files in `media/` as environment-specific runtime data. Avoid committing generated uploads unless they are intentionally used as fixtures or examples.
+
+## Regression checks
+
+Run against a separate Django test database:
+
+```powershell
+python manage.py test apps.home.test_whonet_settings apps.home.test_whonet_resources apps.home.test_whonet_identity apps.home.test_whonet_panel_coverage apps.home.test_whonet_panel_integration apps.home.test_clsi_breakpoint_policy apps.home.test_ris_calculation apps.home.test_ris_year_fallback --keepdb --parallel 1 --noinput
+```
+
+Targeted tests do not replace full regression testing before merging or deployment. Keep credentials, real patient/isolate records, database dumps and generated reports out of Git.
 
 ## Development Notes
 

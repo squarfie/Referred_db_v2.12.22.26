@@ -143,12 +143,13 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
         r, i, sdd, s = (row[field] for field in ('R', 'I', 'SDD', 'S'))
         i = '' if i == '-' else i
         sdd = '' if sdd == '-' else sdd
-        # The existing RIS engine requires numeric thresholds and supports only a single SDD value.
+        # The shared RIS engine supports explicit numeric I and SDD intervals.
         number = r'\d+' if method == 'DISK' else NUMBER
         if (not re.fullmatch(number, r) or not re.fullmatch(number, s)
                 or (i and not re.fullmatch(f'{number}(?:-{number})?', i))
-                or (sdd and not re.fullmatch(number, sdd))
-                or (i and float(i.split('-')[0]) > float(i.split('-')[-1]))
+                or (sdd and not re.fullmatch(f'{number}(?:-{number})?', sdd))
+                or any(float(v.split('-')[0]) > float(v.split('-')[-1])
+                       for v in (i, sdd) if v)
                 or not row['YEAR'].isdigit() or not row['ORGANISM_CODE'] or not test
                 or (float(r) <= float(s) if method == 'MIC' else float(r) >= float(s))):
             counts['Unsupported threshold rows skipped'] += 1

@@ -46,6 +46,7 @@
                 <div><h3 class="h5 mb-1">WHONET reference files</h3><p class="whonet-note mb-0">Replace the files with a newer release, refresh the preview and synchronize.</p></div>
                 <div class="whonet-actions">
                     <a class="btn btn-outline-primary" href="{% url 'whonet_settings' %}"><i class="fas fa-redo mr-1"></i> Refresh preview</a>
+                    {% if counts %}<a class="btn btn-outline-primary" href="{% url 'whonet_settings' %}?download=review"><i class="fas fa-download mr-1"></i> Download Review</a>{% endif %}
                     {% if counts and not applied and can_apply and new_total %}<form method="post">{% csrf_token %}<input type="hidden" name="digest" value="{{ digest }}"><label class="d-block mb-2"><input type="checkbox" name="confirm" value="yes" required> I have reviewed the references and approve eligible additions.</label><button class="btn btn-primary" type="submit"><i class="fas fa-sync-alt mr-1"></i> Synchronize references</button></form>{% endif %}
                 </div>
             </div>

@@ -99,7 +99,9 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
     existing_orgs = {obj.Whonet_Org_Code.lower(): obj for obj in Organism_List.objects.all()}
     existing_abx = {obj.Whonet_Abx.upper(): obj for obj in Antibiotic_List.objects.all()}
     existing_bp = defaultdict(list)
-    for obj in BreakpointsTable.objects.all():
+    for obj in BreakpointsTable.objects.filter(Guidelines__iexact='CLSI'):
+        if (obj.Spec_code or '').strip():
+            continue
         existing_bp[breakpoint_key(obj.Year, obj.Org or '', obj.Whonet_Abx or obj.Antibiotic_list_id or '', obj.Test_Method)].append(obj)
 
     grouped = defaultdict(list)
@@ -140,11 +142,13 @@ def synchronize(directory=None, *, apply=False, expected_digest=None, review=Non
             continue
         r, i, sdd, s = (row[field] for field in ('R', 'I', 'SDD', 'S'))
         i = '' if i == '-' else i
+        sdd = '' if sdd == '-' else sdd
         # The existing RIS engine requires numeric thresholds and supports only a single SDD value.
         number = r'\d+' if method == 'DISK' else NUMBER
         if (not re.fullmatch(number, r) or not re.fullmatch(number, s)
                 or (i and not re.fullmatch(f'{number}(?:-{number})?', i))
                 or (sdd and not re.fullmatch(number, sdd))
+                or (i and float(i.split('-')[0]) > float(i.split('-')[-1]))
                 or not row['YEAR'].isdigit() or not row['ORGANISM_CODE'] or not test
                 or (float(r) <= float(s) if method == 'MIC' else float(r) >= float(s))):
             counts['Unsupported threshold rows skipped'] += 1

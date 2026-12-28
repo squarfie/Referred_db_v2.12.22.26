@@ -23,14 +23,16 @@ from django.views.decorators.http import require_POST
 
 from .guidance import next_action
 from .isolate_progress import isolate_worksheet_steps
+from .record_history import history_rows
 from .disposition import isolate_disposition_summary
 from .identification_workflow import record_identification, finalize_banking, final_banking_filter, is_final_banked
-from .navigation import return_url, detail_url
+from .navigation import return_url, detail_url, processing_save_url, batch_return_url
+from .batch_banking import batch_banking_readiness
 from .referral_tags import referral_tag_context
 from .forms import StickerDateRangeForm
 from apps.receiving.qr import build_isolate_scan_url, render_qr_png
 from .workflow import (WorkflowError, transition_batch, transition_isolate_revival,
-    record_revival_outcome, correct_revival_outcome, record_revival_failure, retry_revival, complete_revival_isolate, complete_lyophilization, save_biobank, create_id_handoff, acknowledge_id_receipt,
+    record_revival_outcome, correct_revival_outcome, record_revival_failure, retry_revival, complete_revival_isolate, complete_lyophilization, correct_lyophilization_dates, save_biobank, create_id_handoff, acknowledge_id_receipt,
     bank_using_site_id, site_identification, record_site_identification, queue_for_id, id_handoff_readiness,
     recall_main_lab_handoff, main_lab_recall_candidates,
     bench_a_pre_handoff_group)
@@ -59,6 +61,17 @@ UPLOAD_COLUMNS = ("accession_number", "organism_reported", "instrument", "casset
 @lab_worklist_required
 def laboratory_biobank_list(request):
     return render(request, "laboratory/lab_biobank_list.html", _biobank_inventory_context(request))
+
+
+@login_required
+@lab_worklist_required
+def laboratory_box_map(request):
+    from .storage_mapping import box_maps, map_positions
+    boxes = box_maps()
+    selected = next((box for box in boxes if box['id'] == request.GET.get('box')), boxes[0] if boxes else None)
+    return render(request, "laboratory/box_map.html", {
+        "boxes": boxes, "selected": selected, "positions": map_positions(selected) if selected else [],
+    })
 
 
 @login_required
@@ -269,7 +282,7 @@ def laboratory_batch_detail(request, accession_id):
             "laboratory_receiving__receipt__site", "batch"
         ), pk=accession_id,
     )
-    isolates = list(accession.isolate_records.prefetch_related(
+    isolates = list(accession.isolate_records.select_related('biobank').prefetch_related(
         "identifications"
     ).order_by("accession_number", "pk"))
     # Handoff readiness must consider the *whole* accession range, even
@@ -279,6 +292,12 @@ def laboratory_batch_detail(request, accession_id):
     area = requested_area if requested_area in ("identification", "processing", "biobank") else (
         "processing" if any(item.status in PRE_MAIN_LAB_STATUSES for item in isolates) else "identification"
     )
+    if area == 'biobank':
+        readiness = batch_banking_readiness(accession, isolates)
+        if not readiness['ready']:
+            messages.info(request, readiness['message'])
+            return redirect(reverse('laboratory_receiving_workspace', args=[
+                accession.laboratory_receiving.receipt.receiving_id]) + '?final_tab=in_progress#final-processing')
     # Only the revival/initial Site ID queue is shown from Manage Revival.
     # History stays available by explicit opt-in, without changing records.
     revival_tab = request.GET.get("revival_tab", "record")
@@ -374,7 +393,7 @@ def laboratory_queue_main_lab(request, isolate_id):
     isolate = get_object_or_404(LaboratoryIsolate, pk=isolate_id)
     try:
         queue_for_id(isolate.accession_range_id, request.user, isolate_id=isolate.pk)
-        messages.success(request, "Queued for endorsement at Bench A, not yet endorsed. Open the batch to endorse all ready accessions together; they will then appear in Main Laboratory's awaiting ID acknowledgment queue.")
+        messages.success(request, "Queued for endorsement. Send the ready batch from the batch page.")
     except WorkflowError as exc:
         messages.error(request, str(exc))
     return redirect("laboratory_isolate_detail", isolate_id=isolate.pk)
@@ -407,13 +426,21 @@ def laboratory_bank_site_id(request, isolate_id):
 @lab_review_required
 @require_POST
 def laboratory_batch_transition(request, accession_id, action):
+    prepared = False
     try:
         changed = transition_batch(accession_id, action, request.user)
-        messages.success(request, f"Batch transition '{action}' completed." if changed else
+        prepared = action == 'prepare'
+        messages.success(request, "Revival & Site ID form ready." if prepared else
+                         f"Batch transition '{action}' completed." if changed else
                          "Batch already at this workflow stage.")
     except WorkflowError as exc:
         messages.error(request, str(exc))
     accession = get_object_or_404(LaboratoryAccession, pk=accession_id)
+    if prepared:
+        first = accession.isolate_records.filter(status__in=(LaboratoryIsolate.Status.REVIVAL_PENDING, LaboratoryIsolate.Status.REVIVAL_QUEUED,
+            LaboratoryIsolate.Status.REVIVAL_IN_PROGRESS, LaboratoryIsolate.Status.REVIVAL_FAILED)).order_by('accession_number', 'pk').first()
+        if first:
+            return redirect(detail_url(request, first.pk) + '#revival')
     return redirect("laboratory_receiving_workspace",
                     receiving_id=accession.laboratory_receiving.receipt.receiving_id)
 
@@ -484,7 +511,20 @@ def laboratory_lyophilization_complete(request, isolate_id):
         messages.success(request, "Harvest and lyophilization recorded.")
     except (WorkflowError, ValidationError) as exc:
         messages.error(request, "; ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc))
-    return redirect(return_url(request) or detail_url(request, isolate_id))
+    return redirect(processing_save_url(request, isolate_id))
+
+
+@login_required
+@lab_review_required
+@require_POST
+def laboratory_lyophilization_dates_correct(request, isolate_id):
+    try:
+        correct_lyophilization_dates(isolate_id, request.POST.get("date_harvested"),
+                                    request.POST.get("date_lyophilized"), request.user)
+        messages.success(request, "Harvest and lyophilization dates updated.")
+    except WorkflowError as exc:
+        messages.error(request, str(exc))
+    return redirect(processing_save_url(request, isolate_id))
 
 
 @login_required
@@ -514,10 +554,11 @@ def laboratory_isolate_detail(request, isolate_id):
         ).prefetch_related("identifications__recorded_by"), pk=isolate_id,
     )
     biobank = LaboratoryBiobank.objects.filter(isolate=isolate).first()
-    siblings = list(isolate.accession_range.isolate_records.order_by(
+    siblings = list(isolate.accession_range.isolate_records.select_related('biobank').order_by(
         "accession_number", "pk"
     ))
     sibling_ids = [item.pk for item in siblings]
+    banking = batch_banking_readiness(isolate.accession_range, siblings)
     index = sibling_ids.index(isolate.pk)
     attempt_start = isolate.revival_retried_at if isolate.revival_retry_count else isolate.revival_started_at
     if isolate.revival_retry_count and attempt_start and attempt_start.microsecond:
@@ -545,6 +586,8 @@ def laboratory_isolate_detail(request, isolate_id):
     return render(request, "laboratory/lab_isolate_detail.html", {
         **referral_tag_context(isolate, "referral", can_review_id_results(request.user)),
         "isolate": isolate, "biobank": biobank, "next_action": next_action(isolate, request.user),
+        "record_changes": history_rows(isolate),
+        "batch_banking": banking, "batch_return_url": batch_return_url(request, isolate, banking),
         "isolate_progress": isolate_worksheet_steps(isolate),
         "disposition": isolate_disposition_summary(isolate),
         "disposition_history": disposition_history,
@@ -712,18 +755,24 @@ def laboratory_biobank_save(request, isolate_id):
             details[option] = request.POST[option] == "on"
     try:
         item = get_object_or_404(LaboratoryIsolate, pk=isolate_id)
+        storage_options = {"change_note": request.POST.get("change_note", ""),
+                           "allow_shared": request.POST.get("allow_shared") == "on"}
         if item.status == LaboratoryIsolate.Status.READY_FOR_BIOBANK and item.identification_source == "main_lab" and item.lyophilization_started_at:
             finalize_banking(isolate_id, details, request.POST.get("final_organism_code"),
-                             request.POST.get("final_organism"), request.user)
+                             request.POST.get("final_organism"), request.user, **storage_options)
         else:
-            save_biobank(isolate_id, details, request.user)
+            save_biobank(isolate_id, details, request.user, **storage_options)
         item = LaboratoryIsolate.objects.get(pk=isolate_id)
         messages.success(request, "Temporary Site ID storage saved; Main Lab confirmation is still required."
                          if item.status == LaboratoryIsolate.Status.SITE_BANKED
                          else "Identification and banking map finalized.")
-    except (WorkflowError, ValueError) as exc:
+    except (WorkflowError, ValueError, ValidationError) as exc:
         messages.error(request, str(exc))
-    return redirect(return_url(request) or detail_url(request, isolate_id))
+    if request.POST.get('storage_page') == '1':
+        destination = reverse('laboratory_storage_detail', args=[isolate_id])
+        origin = return_url(request)
+        return redirect(destination + ('?' + urlencode({'next': origin}) if origin else ''))
+    return redirect(processing_save_url(request, isolate_id))
 
 
 def _label_item(isolate, request):
@@ -996,14 +1045,25 @@ def laboratory_revival_correct(request, isolate_id):
 @lab_review_required
 @require_POST
 def laboratory_revival_outcome(request, isolate_id):
+    saved = False
     try:
         record_revival_outcome(isolate_id, request.POST.get("status"),
             request.POST.get("started_at"), request.POST.get("completed_at"),
             request.POST.get("reason"), request.user,
             site_code=request.POST.get("site_organism_code"), site_name=request.POST.get("site_organism_name"))
         messages.success(request, "Revival outcome recorded.")
+        saved = True
     except WorkflowError as exc:
         messages.error(request, str(exc))
+    if saved and request.POST.get('after_save') == 'next':
+        current = get_object_or_404(LaboratoryIsolate, pk=isolate_id)
+        following = current.accession_range.isolate_records.exclude(pk=current.pk).filter(
+            status__in=(LaboratoryIsolate.Status.REVIVAL_PENDING, LaboratoryIsolate.Status.REVIVAL_QUEUED, LaboratoryIsolate.Status.REVIVAL_IN_PROGRESS)
+        ).order_by('accession_number', 'pk').first()
+        if following:
+            return redirect(detail_url(request, following.pk) + '#revival')
+        return redirect(reverse('laboratory_batch_detail', args=[current.accession_range_id]) +
+                        '?area=processing&revival_tab=ready')
     return redirect(detail_url(request, isolate_id))
 
 

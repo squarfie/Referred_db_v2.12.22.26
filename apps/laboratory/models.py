@@ -14,6 +14,7 @@ from apps.receiving.models import (
     LaboratoryIdentification,
     LaboratoryIdentificationCorrection,
     LaboratoryBiobank,
+    LaboratoryRecordChange,
 )
 
 __all__ = ['ReferralReceipt', 'ReceivingEvent', 'LaboratoryReceiving', 'LaboratoryAccession', 'LaboratoryOrganismCount', 'LaboratoryIsolate', 'LaboratoryIdentification', 'LaboratoryBiobank']

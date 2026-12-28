@@ -12,7 +12,7 @@
 .isolate-progress-total strong { display: block; color: #12617a; font-size: 1.23rem; }
 .isolate-progress-total span { font-size: .7rem; color: #61778b; }
 .isolate-progress-steps {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .45rem; margin: 0; padding: 0 1.1rem 1.15rem; list-style: none;
 }
 .isolate-progress-steps li {

@@ -841,6 +841,20 @@ class LaboratoryBiobank(models.Model):
         return self.isolate.accession_number
 
 
+class LaboratoryRecordChange(models.Model):
+    """Append-only workflow history; corrections retain the preceding values."""
+    isolate = models.ForeignKey(LaboratoryIsolate, on_delete=models.PROTECT, related_name="record_changes")
+    kind = models.CharField(max_length=30, choices=(("storage", "Storage"), ("lyophilization", "Harvest / lyophilization dates")))
+    before = models.JSONField(default=dict)
+    after = models.JSONField(default=dict)
+    performed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    performed_at = models.DateTimeField(default=timezone.now)
+    note = models.CharField(max_length=1000, blank=True, default="")
+
+    class Meta:
+        ordering = ("-performed_at", "-pk")
+
+
 class BatchCustody(models.Model):
     """One authoritative custody state per generated batch, independent of approval."""
     batch = models.OneToOneField(

@@ -62,6 +62,8 @@ def raw_cohort(f):
         monitoring_date=Coalesce(Subquery(receiving.values(receipt + '__lab_date_received')[:1]),
                                  'Referral_Date', 'RefDate', 'Default_Year'),
         monitoring_site=Upper(Trim('SiteCode')),
+        criterion_referral_date=Coalesce('Referral_Date',
+            Subquery(receiving.values('accession_range__date_referred')[:1])),
     ).filter(monitoring_date__year=f['year']).exclude(monitoring_site='')
     if f.get('site'):
         raw = raw.filter(monitoring_site=f['site'].strip().upper())
@@ -88,8 +90,8 @@ def patient_age(isolate, unit):
 def eligibility_matches(criterion, isolate):
     if not criterion:
         return True
-    if ((criterion.effective_from and isolate.monitoring_date < criterion.effective_from) or
-            (criterion.effective_to and isolate.monitoring_date > criterion.effective_to)):
+    from .criterion_dates import within_effective_dates
+    if not within_effective_dates(criterion, isolate.criterion_referral_date):
         return False
     specimens = {item.pk for item in criterion.specimens.all()}
     if specimens and isolate.Spec_Type_id not in specimens:

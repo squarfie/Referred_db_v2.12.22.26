@@ -75,21 +75,25 @@ class HandoffContinuationTests(TestCase):
         batch_page = self.client.get(reverse('laboratory_batch_detail', args=[accession.pk]))
         self.assertNotContains(batch_page, 'Endorse whole batch to Main Lab')
 
-    def test_direct_endorsement_replaces_queue_confirmation(self):
+    def test_queue_and_actual_batch_endorsement_have_distinct_actions(self):
         accession, done, queued = self.mixed_batch()
         item = queued[0]
         item.status = 'revived'
         item.save()
         page = self.client.get(reverse('laboratory_isolate_detail', args=[item.pk]))
-        self.assertContains(page, 'Endorse to Main Lab')
-        self.assertNotContains(page, f'action="{reverse("laboratory_queue_main_lab", args=[item.pk])}"')
+        self.assertContains(page, 'Queue for endorsement')
+        self.assertContains(page, f'action="{reverse("laboratory_queue_main_lab", args=[item.pk])}"')
+        self.client.post(reverse('laboratory_queue_main_lab', args=[item.pk]))
+        item.refresh_from_db()
+        self.assertEqual(item.status, 'id_queued')
+        self.assertIsNone(item.endorsed_at)
         batch = self.client.get(reverse('laboratory_batch_detail', args=[accession.pk]))
         self.assertContains(batch, 'Endorse whole batch to Main Lab')
         self.client.post(reverse('laboratory_endorse_id', args=[accession.pk]))
         item.refresh_from_db()
         self.assertEqual(item.status, 'id_pending')
         self.assertIsNotNone(item.endorsed_at)
-        self.assertIsNone(item.id_queued_at)
+        self.assertIsNotNone(item.id_queued_at)
 
 
     def test_legacy_main_lab_evidence_does_not_block_remaining_queue(self):

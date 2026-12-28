@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.db.models.functions import Upper, Trim
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -20,6 +21,7 @@ from .referral_tags import can_edit_stage, organism_criteria, referral_tag_conte
 from .report_exports import export_table
 from .pan_s import automatic_pan_s, raw_cohort
 from .panel_count_edits import save_panel_count_changes
+from .criterion_dates import effective_manual_tags
 
 # The four scheduled site groups in the supplied 2026 SUMMARY, not calendar weeks.
 SITE_GROUPS = (
@@ -93,7 +95,10 @@ def site_groups(f, site_codes):
 
 def summary_data(f, site_codes):
     auto_rows, auto_records = automatic_pan_s(f)
-    site_codes = set(site_codes) | {record['site'] for record in auto_records}
+    organism_field = 'Site_Org' if f['stage'] == STAGE.REFERRAL else 'ars_OrgCode'
+    inventory_counts = list(raw_cohort(f).annotate(inventory_organism=Upper(Trim(organism_field)))
+                            .order_by().values('monitoring_site', 'inventory_organism').annotate(total=Count('pk')))
+    site_codes = set(site_codes) | {record['site'] for record in auto_records} | {row['monitoring_site'] for row in inventory_counts}
     groups = site_groups(f, site_codes)
     sites = [code for _, codes in groups for code in codes]
     receipts = LaboratoryReceiving.objects.filter(receipt__lab_date_received__year=f["year"])
@@ -116,6 +121,7 @@ def summary_data(f, site_codes):
 
     tags = LaboratoryReferralTag.objects.filter(isolate__in=cohort(f), stage=f["stage"], criterion__antibiotic_panel__isnull=True)
     by_criterion = defaultdict(lambda: defaultdict(set))
+    tags = effective_manual_tags(tags)
     by_category = defaultdict(lambda: defaultdict(set))
     # Criterion PK is stable if report labels are edited; count distinct isolates, not tag rows.
     for criterion, category, site, isolate in tags.values_list(
@@ -127,6 +133,15 @@ def summary_data(f, site_codes):
     criteria = Referral_Criteria.objects.filter(
         Q(is_active=True, **{availability: True}) | Q(pk__in=by_criterion.keys())
     ).filter(antibiotic_panel__isnull=True).select_related("category", "organism").order_by("category__label", "organism__Whonet_Org_Code", "report_label", "pk")
+    inventory_by_org = defaultdict(lambda: defaultdict(int))
+    for count in inventory_counts:
+        inventory_by_org[count['inventory_organism'] or 'Not encoded'][count['monitoring_site']] += count['total']
+    inventory_rows = []
+    for code, counts_by_site in sorted(inventory_by_org.items()):
+        counts = [counts_by_site[site] for site in sites]
+        inventory_rows.append({'id': 'raw:' + code, 'organism': code, 'label': 'Site ID' if f['stage'] == STAGE.REFERRAL else 'Main Lab ID',
+                               'quota': None, 'counts': counts, 'total': sum(counts)})
+    inventory_totals = [sum(row['counts'][index] for row in inventory_rows) for index in range(len(sites))]
     categories = {}
     for criterion in criteria:
         category = criterion.category
@@ -156,6 +171,9 @@ def summary_data(f, site_codes):
         automatic['counts'] = [len({record['id'] for record in auto_records if record['site'] == site}) for site in sites]
         automatic['total'] = sum(automatic['counts'])
         categories['automatic_pan_s'] = automatic
+    categories['raw_inventory'] = {'id': 'raw_inventory', 'label': 'Raw organism inventory', 'raw_inventory': True,
+                                   'automatic': False, 'rows': inventory_rows, 'counts': inventory_totals,
+                                   'total': sum(inventory_totals)}
     return groups, sites, rows, list(categories.values()), unique_counts
 
 
@@ -317,6 +335,10 @@ def monitoring(request):
             drilldown(row, {"tag_status": "n439"} if is_n439 else None,
                       STAGE.REFERRAL if is_n439 else None)
         for category in categories:
+            if category.get('raw_inventory'):
+                for item in [category, *category['rows']]:
+                    drilldown(item)
+                continue
             if category.get('automatic'):
                 for item in [category, *category['rows']]:
                     params = {**common, 'tab': 'pan_s'}
@@ -345,7 +367,7 @@ def monitoring(request):
             qs = qs.filter(**{org_field + "__iexact": f["organism"]})
         if f["q"]:
             qs = qs.filter(Q(accession_number__icontains=f["q"]) | Q(accession_range__batch__bat_Batch_Code__icontains=f["q"]))
-        tagged = LaboratoryReferralTag.objects.filter(stage=f["stage"])
+        tagged = effective_manual_tags(LaboratoryReferralTag.objects.filter(stage=f["stage"]))
         if f["tag_status"] == "tagged":
             qs = qs.filter(pk__in=tagged.values("isolate_id"))
         elif f["tag_status"] == "untagged":
@@ -363,8 +385,8 @@ def monitoring(request):
             auto_qs = auto_qs.filter(Q(AccessionNo__icontains=f['q']) | Q(Batch_Code__icontains=f['q']))
         if f['tag_status'] or f['category'] or f['criterion']:
             auto_qs = auto_qs.filter(AccessionNo__in=qs.values('accession_number'))
-        accessions = qs.values_list('accession_number', flat=True).union(
-            auto_qs.values_list('AccessionNo', flat=True)).order_by('accession_number')
+        accessions = qs.order_by().values_list('accession_number', flat=True).union(
+            auto_qs.order_by().values_list('AccessionNo', flat=True)).order_by('accession_number')
         page = Paginator(accessions, f['page_size']).get_page(request.GET.get('page'))
         keys = list(page.object_list)
         manual_items = list(qs.filter(accession_number__in=keys).order_by('accession_number', 'pk'))

@@ -1,6 +1,6 @@
 """Read-only progress indicators for the Bench A isolate detail.
 
-The first three milestones are shared with the receipt/range; the remaining
+The first two milestones are shared with the receipt/range; the remaining
 three come from the isolate or its accession handoff. Never manufacture a
 completed scientific step from an unrelated status or a printed QR.
 """
@@ -22,7 +22,6 @@ def isolate_worksheet_steps(isolate):
         total and accepted + rejected == total and lab_record.date_accepted
     )
     accession_done = bool(isolate.pk and accession.pk)
-    organisms_done = accession.organism_counts.filter(count__gt=0).exists()
 
     has_revival_record = bool(
         isolate.revival_started_at and isolate.revival_completed_at
@@ -45,7 +44,6 @@ def isolate_worksheet_steps(isolate):
     definitions = (
         ("receiving", "Receiving", receipt_done, "Acceptance summary saved", "Receipt"),
         ("accessioning", "Accessioning", accession_done, "Accession assigned", "Range"),
-        ("organisms", "Organisms", organisms_done, "Inventory recorded", "Range"),
         ("revival", "Revival & Site ID", revival_done, "Outcome and Site ID", "Isolate"),
         ("final", "Final Processing", final_done, "Biobanking or closure", "Isolate"),
         ("dmu", "DMU Handoff", dmu_done, "Accession endorsed", "Range"),

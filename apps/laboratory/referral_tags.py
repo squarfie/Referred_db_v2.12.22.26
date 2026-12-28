@@ -37,9 +37,16 @@ def organism_criteria(code):
 def matching_criteria(isolate, stage):
     availability = ("available_for_referral" if stage == LaboratoryReferralTag.Stage.REFERRAL
                     else "available_for_confirmatory")
-    return organism_criteria(stage_organism(isolate, stage)).filter(
+    from .criterion_dates import manual_referral_date_expression
+    referral_date = LaboratoryIsolate.objects.filter(pk=isolate.pk).annotate(
+        criterion_date=manual_referral_date_expression()).values_list('criterion_date', flat=True).first()
+    choices = organism_criteria(stage_organism(isolate, stage)).filter(
         is_active=True, **{availability: True}
     )
+    if referral_date is None:
+        return choices.filter(effective_from__isnull=True, effective_to__isnull=True)
+    return choices.filter(Q(effective_from__isnull=True) | Q(effective_from__lte=referral_date),
+                          Q(effective_to__isnull=True) | Q(effective_to__gte=referral_date))
 
 
 def can_edit_stage(user, stage):

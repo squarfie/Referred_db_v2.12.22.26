@@ -70,6 +70,30 @@ class ReferralTagTests(TestCase):
         self.assertFalse(self.isolate.for_n439)
         self.assertEqual(ReceivingEvent.objects.count(), before_events + 2)
 
+    def test_manual_effective_dates_filter_referral_date_and_saved_summary_tags(self):
+        from .referral_monitoring import summary_data, filters
+        from django.test import RequestFactory
+        self.referral.effective_from = date(2026, 5, 1)
+        self.referral.effective_to = date(2026, 5, 31)
+        self.referral.save()
+        accession = self.isolate.accession_range
+        accession.date_referred = date(2026, 5, 1)
+        accession.save(update_fields=['date_referred'])
+        self.assertIn(self.referral, matching_criteria(self.isolate, 'referral'))
+        raw = Referred_Data.objects.create(AccessionNo=self.isolate.accession_number,
+            Referral_Date=date(2026, 5, 31))
+        self.assertIn(self.referral, matching_criteria(self.isolate, 'referral'))
+        LaboratoryReferralTag.objects.create(isolate=self.isolate, stage='referral', criterion=self.referral,
+            organism_code='KPN', criterion_code='REF', report_label='Referral', tagged_by=self.lab_user)
+        year = accession.laboratory_receiving.receipt.lab_date_received.year
+        f = filters(RequestFactory().get('/', {'year': year, 'stage': 'referral'}))
+        sites = [accession.laboratory_receiving.receipt.site.SiteCode]
+        self.assertEqual(sum(summary_data(f, sites)[4]), 1)
+        raw.Referral_Date = date(2026, 6, 1)
+        raw.save()
+        self.assertNotIn(self.referral, matching_criteria(self.isolate, 'referral'))
+        self.assertEqual(sum(summary_data(f, sites)[4]), 0)
+
     def test_independent_tags_and_permissions(self):
         self.client.force_login(self.lab_user)
         self.assertEqual(self.post_tag("referral", self.referral).status_code, 302)

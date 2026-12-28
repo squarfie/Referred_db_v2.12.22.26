@@ -2338,9 +2338,8 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         labels = [
             "Step 1: Receiving and acceptance summary",
             "Step 2: Accessioning",
-            "Step 3: Organism inventory",
-            "Step 4: Revival & Site ID",
-            "Step 5: Final Processing",
+            "Step 3: Revival & Site ID",
+            "Step 4: Final Processing",
             "Endorse to DMU",
         ]
         positions = []
@@ -2348,8 +2347,8 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
             self.assertIn(label, text, msg=f"Missing worksheet step: {label}")
             positions.append(text.index(label))
         self.assertEqual(positions, sorted(positions))
-        self.assertContains(response, "Fastidious Organisms")
-        self.assertContains(response, "organism_HA")
+        self.assertNotContains(response, 'id="organism-inventory"')
+        self.assertNotContains(response, 'name="organism_HA"')
         self.assertContains(response, reverse(
             "laboratory_accession_edit", kwargs={"accession_id": accession.pk}
         ))

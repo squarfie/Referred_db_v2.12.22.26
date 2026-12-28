@@ -3,12 +3,16 @@
 These services are deliberately independent of BatchCustody: the latter is
 created only after a DMU user creates the real Batch_Table.
 """
+from dataclasses import replace
+import json
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
 from apps.home.permissions import ROLE_ADMIN, ROLE_ENCODER, ROLE_LAB_ENCODER, get_user_roles
 from apps.home.services.batch_creation import create_referred_batch
+from apps.home.models import Referred_Data
 from apps.laboratory.identification_workflow import is_final_banked
 from .handoffs import initialize_custody
 from .models import (
@@ -26,6 +30,41 @@ def _event(handoff, action, user, remarks=""):
     LaboratoryBatchHandoffEvent.objects.create(
         handoff=handoff, action=action, performed_by=user, remarks=remarks,
     )
+
+
+def laboratory_ids(accession):
+    """Saved Site IDs and confirmed Main Lab IDs; no Raw rows are created here."""
+    for item in accession.isolate_records.order_by("accession_number"):
+        confirmed = item.identification_source == "main_lab" and bool(item.final_identified_at or item.reviewed_at)
+        yield item.accession_number, (
+            ("Site_Org", "Site_OrgName", item.site_organism_code, item.site_organism_name),
+            ("ars_OrgCode", "ars_OrgName", item.approved_organism_code if confirmed else "", item.final_organism if confirmed else ""),
+        )
+
+
+@transaction.atomic
+def prefill_laboratory_ids(accession, batch):
+    conflicts = []
+    for accession_number, pairs in laboratory_ids(accession):
+        row = Referred_Data.objects.select_for_update().get(AccessionNo=accession_number, Batch_id=batch)
+        changes = {}
+        for code_field, name_field, code, name in pairs:
+            code, name = (code or "").strip(), (name or "").strip()
+            if not (code and name):
+                continue
+            existing_code = (getattr(row, code_field) or "").strip()
+            existing_name = (getattr(row, name_field) or "").strip()
+            if ((existing_code and existing_code.casefold() != code.casefold())
+                    or (existing_name and existing_name.casefold() != name.casefold())):
+                conflicts.append(f"{accession_number} ({'Site ID' if code_field == 'Site_Org' else 'Main Lab ID'})")
+                continue
+            if not existing_code:
+                changes[code_field] = code
+            if not existing_name:
+                changes[name_field] = name
+        if changes:
+            Referred_Data.objects.filter(pk=row.pk).update(**changes)
+    return tuple(conflicts)
 
 
 def endorsement_blocker(accession):
@@ -72,7 +111,8 @@ def endorse_accession_to_dmu(*, accession_id, user):
         handoff.endorsed_at = timezone.now()
         handoff.save(update_fields=("status", "endorsed_by", "endorsed_at"))
     _event(handoff, LaboratoryBatchHandoffEvent.Action.ENDORSED, user,
-           f"Accession range {accession.reference_range} endorsed to DMU.")
+           f"Accession range {accession.reference_range} endorsed to DMU. Laboratory IDs: " +
+           json.dumps(dict(laboratory_ids(accession))))
     return handoff
 
 
@@ -142,6 +182,8 @@ def create_dmu_batch(*, handoff_id, user):
         created_by=user,
         authorized_handoff_id=handoff.pk,
     )
+    conflicts = prefill_laboratory_ids(accession, result.batch)
+    result = replace(result, lab_id_conflicts=conflicts)
     initialize_custody(batch=result.batch, user=user, initial_role=ROLE_ENCODER)
     accession.batch = result.batch
     accession.batch_created_at = timezone.now()
@@ -151,5 +193,6 @@ def create_dmu_batch(*, handoff_id, user):
     handoff.created_at = timezone.now()
     handoff.save(update_fields=("status", "created_by", "created_at"))
     _event(handoff, LaboratoryBatchHandoffEvent.Action.BATCH_CREATED, user,
-           f"DMU created batch {result.batch.bat_Batch_Code}.")
+           f"DMU created batch {result.batch.bat_Batch_Code}; saved laboratory IDs prefilled." +
+           (" Existing Raw IDs retained for review: " + "; ".join(conflicts) if conflicts else ""))
     return result

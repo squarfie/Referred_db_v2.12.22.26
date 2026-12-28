@@ -207,6 +207,8 @@
     if (!element || element.nodeType !== 1) {
       return false;
     }
+    // Explicit destinations must survive POST/redirect history entries.
+    if (element.hasAttribute('data-native-navigation')) return false;
 
     if (!isInteractiveElement(element)) {
       return false;

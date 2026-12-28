@@ -213,7 +213,7 @@ class ReceiptWorkflowTabsTests(TestCase):
         page = self.client.get(url)
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, 'Bench A Progress')
-        self.assertContains(page, 'Step 5: Final Processing')
+        self.assertContains(page, 'Step 4: Final Processing')
         self.assertContains(page, 'Final Processing status')
         self.assertNotContains(page, 'name="final_organism_code"')
         self.assertEqual(page.context['active_final_tab'], 'all')
@@ -342,6 +342,8 @@ class ReceiptWorkflowTabsTests(TestCase):
 
     def test_final_biobanking_tab_opens_full_isolate_storage_form(self):
         accession = self.create_pending_accession()
+        accession.end_number = accession.start_number
+        accession.save(update_fields=['end_number'])
         now = timezone.now()
         item = LaboratoryIsolate.objects.create(
             accession_range=accession,
@@ -353,6 +355,9 @@ class ReceiptWorkflowTabsTests(TestCase):
             revival_completed_at=now - timedelta(hours=1),
             lyophilization_completed_at=now,
         )
+        from .models import LaboratoryBiobank
+        LaboratoryBiobank.objects.create(isolate=item, whonet_code='KPN',
+            date_harvested=now.date(), date_lyophilized=now.date())
         worksheet = reverse('laboratory_receiving_workspace',
                             args=[self.receipt.receiving_id])
         response = self.client.get(worksheet, {'final_tab': 'biobank'})
@@ -360,9 +365,8 @@ class ReceiptWorkflowTabsTests(TestCase):
         self.assertEqual([row['isolate'].pk for row in response.context['final_rows']],
                          [item.pk])
         self.assertContains(response, 'Biobank')
-        self.assertContains(response, 'Open Biobanking')
-        self.assertContains(response, reverse('laboratory_isolate_detail', args=[item.pk]))
-        self.assertContains(response, 'final_tab=completed')
+        self.assertContains(response, 'Open batch biobanking', count=1)
+        self.assertContains(response, reverse('laboratory_batch_detail', args=[accession.pk]))
         self.assertNotContains(response, 'name="storage_box"')
         self.assertNotContains(response, 'name="box_position"')
         self.assertNotContains(response, 'Complete Final Banking')

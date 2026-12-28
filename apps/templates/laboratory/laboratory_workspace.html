@@ -8,9 +8,9 @@
 }
 .receiving-organism-grid input[type="number"] {appearance:auto;-moz-appearance:auto;}
 .receiving-organism-grid input[type="number"]::-webkit-inner-spin-button {opacity:1;}
-</style>{% endblock stylesheets %}
+</style><link rel="stylesheet" href="{% static 'assets/css/laboratory-workflow.css' %}?v=1">{% endblock stylesheets %}
 {% block content %}
-<main class="receiving-page" data-page="laboratory-accessioning">
+<main class="receiving-page" data-page="laboratory-accessioning" data-default-step="{% if not step_done.summary %}receiving-summary{% elif not step_done.accessioning %}accessioning{% elif not step_done.revival %}revival{% elif not step_done.final %}final-processing{% else %}batch-generation{% endif %}">
   <header class="receiving-hero"><div class="receiving-hero-main"><span class="receiving-hero-icon"><i class="fas fa-microscope"></i></span>
     <div><p class="receiving-eyebrow">Independent laboratory worksheet</p><h1>{{ receipt.tracking_number }}</h1>
     <p class="receiving-hero-subtitle">{{ receipt.site.SiteCode }} · custody received {{ receipt.lab_date_received|date:"M j, Y" }}</p>
@@ -20,21 +20,20 @@
   <a class="btn btn-outline-light" href="{% url 'receiving_workflow_dashboard' %}?tab=processing"><i class="fas fa-history mr-1"></i>Receiving History</a>
   <a class="btn btn-outline-light" href="{% url 'laboratory_receiving_dashboard' %}"><i class="fas fa-arrow-left mr-1"></i>Receiving &amp; Accessioning</a>
   <a class="btn btn-outline-light" href="{% url 'laboratory_receiving_detail' receipt.receiving_id %}">Laboratory Record</a>
-  <a class="btn btn-info" href="{% url 'laboratory_receiving_register' %}">Monthly Inventory</a></div></header>
+  <a class="btn btn-info" href="{% url 'laboratory_referral_monitoring' %}">Summary</a></div></header>
   <div class="receiving-content">
     <nav class="receiving-stepnav" aria-label="Worksheet steps">
       <a href="#receiving-summary"{% if step_done.summary %} class="is-done"{% endif %}><b>{% if step_done.summary %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}1{% endif %}</b>Receiving{% if step_done.summary %}<span class="sr-only"> (completed)</span>{% endif %}</a>
       <a href="#accessioning"{% if step_done.accessioning %} class="is-done"{% endif %}><b>{% if step_done.accessioning %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}2{% endif %}</b>Accessioning{% if step_done.accessioning %}<span class="sr-only"> (completed)</span>{% endif %}</a>
-      <a href="#organism-inventory"{% if step_done.organisms %} class="is-done"{% endif %}><b>{% if step_done.organisms %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}3{% endif %}</b>Organisms{% if step_done.organisms %}<span class="sr-only"> (completed)</span>{% endif %}</a>
-      <a href="#revival"{% if step_done.revival %} class="is-done"{% endif %}><b>{% if step_done.revival %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}4{% endif %}</b>Revival &amp; Site ID{% if step_done.revival %}<span class="sr-only"> (completed)</span>{% endif %}</a>
-      <a href="#final-processing"{% if step_done.final %} class="is-done"{% endif %}><b>{% if step_done.final %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}5{% endif %}</b>Final Processing{% if step_done.final %}<span class="sr-only"> (completed)</span>{% endif %}</a>
-      <a href="#batch-generation"{% if step_done.batch %} class="is-done"{% endif %}><b>{% if step_done.batch %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}6{% endif %}</b>DMU Handoff{% if step_done.batch %}<span class="sr-only"> (completed)</span>{% endif %}</a>
+      <a href="#revival"{% if step_done.revival %} class="is-done"{% endif %}><b>{% if step_done.revival %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}3{% endif %}</b>Revival &amp; Site ID{% if step_done.revival %}<span class="sr-only"> (completed)</span>{% endif %}</a>
+      <a href="#final-processing"{% if step_done.final %} class="is-done"{% endif %}><b>{% if step_done.final %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}4{% endif %}</b>Final Processing{% if step_done.final %}<span class="sr-only"> (completed)</span>{% endif %}</a>
+      <a href="#batch-generation"{% if step_done.batch %} class="is-done"{% endif %}><b>{% if step_done.batch %}<i class="fas fa-check" aria-hidden="true"></i>{% else %}5{% endif %}</b>DMU Handoff{% if step_done.batch %}<span class="sr-only"> (completed)</span>{% endif %}</a>
     </nav>
-    {% if return_to %}<p><a class="btn btn-outline-primary" href="{{ return_to }}">Back to filtered worklist</a></p>{% endif %}
-    <div class="alert alert-info receiving-notice"><i class="fas fa-user-check"></i><div><strong>The LAB Encoder decides acceptance or rejection.</strong> The system validates the totals but does not classify isolates automatically.</div></div>
+    {% if return_to %}<p><a data-native-navigation class="btn btn-outline-primary" href="{{ return_to }}">Back to filtered worklist</a></p>{% endif %}
 
   <section class="receiving-surface receiving-form-card mb-4{% if step_done.summary %} is-complete{% endif %}" id="receiving-summary"><div class="receiving-card-header"><h2>Step 1: Receiving and acceptance summary</h2><p>Record the completed acceptance and rejection totals, then save before assigning accession ranges.</p></div>
     <div class="receiving-card-body">
+    <div class="alert alert-info receiving-notice"><i class="fas fa-user-check"></i><div><strong>The LAB Encoder decides acceptance or rejection.</strong> The system validates the totals but does not classify isolates automatically.</div></div>
       <form method="post" novalidate>
         {% csrf_token %}
         {% if form.non_field_errors %}
@@ -165,7 +164,7 @@
         <div class="col-md-auto mb-2"><button type="submit" class="btn btn-primary mb-0">Save new range</button></div>
       </form>
       {% endif %}
-      <p class="receiving-help-panel mb-3">First record actual revival outcomes and Site IDs for every viable isolate. You may temporarily bank using the Site ID. Once viable isolates have completed revival and their Site IDs are encoded, endorse the ready batch directly from Laboratory Receiving to Main Laboratory for ID testing. This is distinct from the initial Receiving handoff.</p>
+      <p class="receiving-help-panel mb-3">After assigning a range, open Revival &amp; Site ID to record each isolate.</p>
       <div class="table-responsive">
         <table class="table receiving-table receiving-accession-edit-table">
           <thead><tr><th>Date referred</th><th>Start</th><th>End</th><th>Batch no.</th><th>Total batches</th><th>Isolates</th><th>Status</th><th>Actions</th></tr></thead>
@@ -213,7 +212,7 @@
                 <button type="submit" form="accession-edit-{{ item.pk }}" class="btn btn-sm btn-outline-primary mb-1">Save edits</button>
                 {% endif %}
                 <!-- <form method="post" action="{% url 'laboratory_batch_transition' item.pk 'prepare' %}" class="d-inline">
-                  {% csrf_token %}<button class="btn btn-sm btn-info mb-1" type="submit">Record revival</button>
+                  {% csrf_token %}<button class="btn btn-sm btn-info mb-1" type="submit">Enter revival &amp; Site ID</button>
                 </form> -->
                 {% if not item.batch %}
                 <form method="post" action="{% url 'laboratory_accession_delete' item.pk %}" class="d-inline" onsubmit="return confirm('Delete accession range {{ item.reference_range }} and its recorded organism counts?');">
@@ -233,77 +232,12 @@
     </div>
   </section>
 
-  <!-- Step 3: inventory section -->
-  <section class="receiving-surface receiving-form-card mb-4{% if step_done.organisms %} is-complete{% endif %}" id="organism-inventory">
-    <div class="receiving-card-header d-flex flex-wrap align-items-center justify-content-between">
-      <div class="mr-3">
-      <h2>Step 3: Organism inventory</h2>
-      <small>Add organisms within each accession range. All counts share that range's isolate total. Record the site-reported organism for each individual accession during revival.</small>
-      </div>
-      {% if user_access.is_admin %}
-      <a class="btn btn-sm btn-outline-primary my-1" href="{% url 'inventory_column_settings' %}"><i class="fas fa-columns mr-1" aria-hidden="true"></i>Inventory Columns</a>
-      {% endif %}
-    </div>
-    <div class="receiving-card-body">
-      {% if organism_rows %}
-      <div class="receiving-organism-grid-wrap" role="region" tabindex="0" aria-label="Organism inventory spreadsheet">
-        <table class="receiving-organism-grid" data-inventory-grid>
-          <thead>
-            <tr>
-              <th rowspan="2" class="organism-grid-sticky">Accession range</th><th rowspan="2">Isolates</th>
-              {% for group, size in register_groups %}<th colspan="{{ size }}" scope="colgroup">{{ group }}</th>{% endfor %}
-              <th rowspan="2">Count total</th>
-              {% if can_edit %}<th rowspan="2">Action</th>{% endif %}
-            </tr>
-            <tr>
-              {% for code, short, label in register_columns %}
-              <th title="{{ label }}" scope="col">{{ short }}</th>
-              {% endfor %}
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in organism_rows %}
-            <tr data-inventory-row data-accession="{{ row.accession.pk }}">
-              <th scope="row" class="organism-grid-sticky">{{ row.accession.reference_range }}</th>
-              <td>{{ row.accession.isolate_count }}</td>
-              {% for cell in row.cells %}
-              <td>
-                {% if can_edit and cell.editable %}
-                  <input aria-label="{{ cell.label }} count for {{ row.accession.reference_range }}"
-                         form="organisms-save-{{ row.accession.pk }}"
-                         class="form-control form-control-sm organism-grid-number"
-                         data-model="LaboratoryOrganismCount" data-field="count" data-organism-code="{{ cell.code }}"
-                         type="number" name="organism_{{ cell.code }}" min="0" step="1"
-                         value="{% if cell.count %}{{ cell.count }}{% endif %}">
-                {% else %}{% if cell.count %}<span data-inventory-static-count="{{ cell.count }}">{{ cell.count }}</span>{% endif %}{% endif %}
-              </td>
-              {% endfor %}
-              <td><strong data-inventory-row-total>{{ row.fixed_total }}</strong></td>
-              {% if can_edit %}
-              <td>
-                <form method="post" id="organisms-save-{{ row.accession.pk }}" action="{% url 'laboratory_organism_matrix_save' row.accession.pk %}">{% csrf_token %}</form>
-                <button type="submit" form="organisms-save-{{ row.accession.pk }}" class="btn btn-sm btn-primary mb-0">Save counts</button>
-              </td>
-              {% endif %}
-            </tr>
-            {% include 'laboratory/_additional_organism_rows.html' %}
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <p class="receiving-note mb-0 mt-2"><i class="fas fa-info-circle" aria-hidden="true"></i>Blank cells count as zero. The total for each row cannot exceed the number of isolates in its accession range. Scroll horizontally to view all organism groups.</p>
-      {% else %}
-      <p class="receiving-empty-note"><i class="fas fa-inbox" aria-hidden="true"></i>Create an accession range in Step 2 before entering organism counts.</p>
-      {% endif %}
-    </div>
-  </section>
-
   <!-- Step 4: revival section -->
   <section class="receiving-surface receiving-form-card mb-4{% if step_done.revival %} is-complete{% endif %}" id="revival">
     <div class="receiving-card-header d-flex justify-content-between align-items-start flex-wrap">
       <div>
-        <h2>Step 4: Revival &amp; Site ID</h2>
-        <small>Record the revival outcome and the Site ID supplied on the sentinel referral form. Separate failed revivals from isolates ready for Main Lab endorsement or temporary storage.</small>
+        <h2>Step 3: Revival &amp; Site ID</h2>
+        <small>Record revival and Site ID together, then queue the revived isolates for endorsement.</small>
       </div>
       <div class="d-flex flex-wrap justify-content-end align-items-center ml-auto" style="gap: 6px;">
         {% for row in workflow_rows %}
@@ -340,11 +274,11 @@
             {% if can_edit and not row.accession.isolate_records.exists %}
               <form method="post" action="{% url 'laboratory_batch_transition' row.accession.pk 'prepare' %}" class="d-inline mb-0">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-sm btn-info mb-0">Record revival</button>
+                <button type="submit" class="btn btn-sm btn-info mb-0">Enter revival &amp; Site ID</button>
               </form>
             {% endif %}
             {% if row.preparation_pending and row.accession.isolate_records.exists %}
-              <a class="btn btn-sm btn-outline-primary mb-0" href="{% url 'laboratory_batch_detail' row.accession.pk %}?area=processing">Manage Revival &amp; Site ID</a>
+              <a class="btn btn-sm btn-outline-primary mb-0" href="{% url 'laboratory_isolate_detail' row.first_preparation_id %}?area=processing#revival">Continue revival &amp; Site ID</a>
             {% endif %}
             {% if row.can_handoff and can_edit %}
               <form method="post" class="d-inline mb-0" action="{% url 'laboratory_endorse_id' row.accession.pk %}">
@@ -375,10 +309,23 @@
 
   <section class="receiving-surface receiving-form-card mb-4{% if step_done.final %} is-complete{% endif %}" id="final-processing">
     <div class="receiving-card-header">
-      <h2>Step 5: Final Processing</h2>
-      <p class="mb-0">Select a status to see only the relevant isolates. Bench A records lyophilization and final storage; Main Laboratory owns Final ID entry.</p>
+      <h2>Step 4: Final Processing</h2>
+      <p class="mb-0">Complete lyophilization for the whole batch, then record biobank storage.</p>
     </div>
     <div class="receiving-card-body">
+      {% for batch in banking_batches %}{% if batch.total %}
+      <div class="final-batch-summary">
+        <div class="final-batch-progress">
+          <strong>Batch {{ batch.accession.batch_number }} · {{ batch.accession.reference_range }}</strong>
+          <span>{{ batch.completed }} / {{ batch.total }} lyophilization records complete</span>
+          <div class="final-batch-meter" role="progressbar" aria-label="Batch lyophilization" aria-valuenow="{{ batch.completed }}" aria-valuemin="0" aria-valuemax="{{ batch.total }}"><span style="width:{% widthratio batch.completed batch.total 100 %}%"></span></div>
+        </div>
+        {% if batch.ready and batch.pending_banking and can_edit %}
+        <a class="btn btn-success" href="{% url 'laboratory_batch_detail' batch.accession.pk %}?area=biobank&amp;next={{ worksheet_return_url|urlencode }}">Open batch biobanking</a>
+        {% elif batch.remaining %}<span class="final-batch-wait">{{ batch.remaining }} record{{ batch.remaining|pluralize }} remaining</span>
+        {% elif batch.ready and not batch.pending_banking %}<span class="final-batch-wait">Banking complete</span>{% endif %}
+      </div>
+      {% endif %}{% endfor %}
       <nav aria-label="Final Processing status" class="receiving-tabs d-flex flex-wrap mb-3" style="gap:.5rem">
         {% for tab in final_tabs %}
           <a href="?final_tab={{ tab.key }}{% if return_to %}&amp;next={{ return_to|urlencode }}{% endif %}#final-processing"
@@ -408,10 +355,9 @@
         </summary>
         <div class="border-top p-3">
           {% if isolate.id_completed_at %}
-          <div class="receiving-help-panel mb-3"><strong>Main Lab Final ID:</strong>
+          <p class="final-id-reference"><strong>Main Lab Final ID:</strong>
             {{ isolate.approved_organism_code|default:"Not recorded" }} — {{ isolate.final_organism|default:"Not recorded" }}
-            <div class="small text-muted">Read-only. Main Laboratory is responsible for Final ID and corrections.</div>
-          </div>
+          </p>
           {% endif %}
           {% if row.action.section == 'id_complete' and row.has_final_id and can_edit %}
             <button type="button" class="btn btn-primary"
@@ -433,7 +379,7 @@
                   </div>
                   <form method="post" action="{% url 'laboratory_proceed_lyophilization' isolate.pk %}">
                     {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ worksheet_next_biobank }}">
+                    <input type="hidden" name="next" value="{{ worksheet_next_in_progress }}">
                     <div class="modal-body">
                       <p class="small text-muted">Record the harvest and lyophilization dates. The Main Lab Final ID is read-only. Submitting completes both the start and recording of lyophilization.</p>
                       <div class="receiving-help-panel mb-3">
@@ -463,10 +409,9 @@
             </div>
           {% elif row.action.section == 'lyophilization' and row.has_final_id and can_edit %}
             <small style="font-weight: bold;">Record harvest and lyophilization dates; Final ID is supplied by Main Lab.</small>
-            {% include 'laboratory/_lab_lyophilization_form.html' with return_to=worksheet_next_biobank %}
+            {% include 'laboratory/_lab_lyophilization_form.html' with return_to=worksheet_next_in_progress %}
           {% elif row.action.section == 'biobank' and row.has_final_id and isolate.identification_source == 'main_lab' and can_edit %}
-            <!-- <small>Lyophilization is complete. Continue final storage encoding in the full biobanking form.</small> -->
-            <a class="btn btn-success" href="{% url 'laboratory_isolate_detail' isolate.pk %}?next={{ worksheet_next_completed|urlencode }}#biobank">Open Biobanking</a>
+            <small>Lyophilization saved.{% if row.state == 'biobank' %} Continue using the batch button above.{% else %} Complete the remaining batch records first.{% endif %}</small>
           {% elif row.state == 'completed' %}
             <small style="color: rgb(27, 43, 187); background-color: rgb(215, 241, 250);">This isolate's Bench A workflow is completed or formally closed.</small>
           {% else %}
@@ -487,7 +432,7 @@
 
   <section class="receiving-surface receiving-form-card mb-4{% if step_done.batch %} is-complete{% endif %}" id="batch-generation">
     <div class="receiving-card-header">
-      <h2>Step 6: Endorse to DMU</h2>
+      <h2>Step 5: Endorse to DMU</h2>
       <small>Endorse the completed accession range to send it to DMU under Receiving → Pending. After confirming receipt, the DMU Encoder can select Create Batch under Received.</small>
     </div>
     <div class="receiving-card-body">
@@ -559,36 +504,7 @@
   </section>
   </div>
 </main>
-<script>
-  // Step navigator: highlight the step currently in view.
-  (function () {
-    var links = document.querySelectorAll('.receiving-stepnav a[href^="#"]');
-    if (!links.length || !('IntersectionObserver' in window)) return;
-    var byId = {};
-    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-    var visible = {};
-    function paint() {
-      var current = null;
-      links.forEach(function (a) {
-        var id = a.getAttribute('href').slice(1);
-        if (visible[id] && !current) current = id;
-      });
-      links.forEach(function (a) {
-        var on = a.getAttribute('href').slice(1) === current;
-        a.classList.toggle('is-active', on);
-        if (on) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
-      });
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
-      paint();
-    }, { rootMargin: '-80px 0px -55% 0px', threshold: 0 });
-    Object.keys(byId).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-  })();
-</script>
+
 <script>
   // Bootstrap appends the tooltip to <body>, outside the table's scroll/stacking context.
   // The native title remains usable if the tooltip plugin cannot initialize.
@@ -604,4 +520,4 @@
   });
 </script>
 {% endblock content %}
-{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-inventory-grid.js' %}?v=inventory-columns"></script><script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script>{% endblock javascripts %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock javascripts %}

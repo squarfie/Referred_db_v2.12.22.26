@@ -18,6 +18,7 @@ from apps.receiving.permissions import receiving_read_required
 from .reports import build_register_rows, render_register_pdf
 from .inventory_columns import column_groups, column_headers, entry_column_codes, inventory_column_layout
 from .workflow import id_handoff_readiness, bench_a_pre_handoff_group, main_lab_recall_candidates
+from .batch_banking import batch_banking_readiness
 
 def _receipt_or_404(receiving_id):
     return get_object_or_404(
@@ -102,7 +103,9 @@ def laboratory_receiving_workspace(request, receiving_id):
             return redirect("laboratory_receiving_workspace", receiving_id=receiving_id)
     else:
         form = LaboratoryReceivingForm(instance=record)
-    ranges = list(record.accession_ranges.select_related("batch", "dmu_handoff").prefetch_related("organism_counts", "additional_organism_counts", "isolate_records"))
+    ranges = list(record.accession_ranges.select_related("batch", "dmu_handoff").prefetch_related("organism_counts", "additional_organism_counts", "isolate_records__biobank"))
+    banking_batches = {accession.pk: batch_banking_readiness(accession, accession.isolate_records.all())
+                       for accession in ranges}
     columns = inventory_column_layout(ranges)
     register_columns = column_headers(columns)
     editable_codes = {column.inventory_key for column in columns if column.Org_Col_include}
@@ -202,6 +205,9 @@ def laboratory_receiving_workspace(request, receiving_id):
             "preparation_pending": preparation_pending,
             "awaiting_record": awaiting_record, "failed_count": failed_count,
             "ready_count": ready_count,
+            "first_preparation_id": next((item.pk for item, group in zip(isolates, preparation_groups)
+                if group in ('record', 'failed')), next((item.pk for item, group in zip(isolates, preparation_groups)
+                if group == 'ready'), None)),
             "endorsed_to_main_lab": endorsed_to_main_lab,
             "temporarily_banked": temporarily_banked,
             "count": len(isolates), "expected": accession.isolate_count,
@@ -313,7 +319,10 @@ def laboratory_receiving_workspace(request, receiving_id):
             elif is_final_banked(item):
                 state, label = "completed", "Completed"
             elif item.status == "ready_for_biobank" and item.identification_source == "main_lab" and has_final_id:
-                state, label = "biobank", "Ready for Final Banking"
+                if banking_batches[accession.pk]['ready']:
+                    state, label = "biobank", "Ready for Final Banking"
+                else:
+                    state, label = "in_progress", "Lyophilization saved · waiting for batch"
             elif (item.status in ("id_complete", "id_returned", "id_reviewed")
                   and not item.revival_completed_at):
                 state, label = "pending", "Awaiting Revival Reconciliation"
@@ -351,6 +360,8 @@ def laboratory_receiving_workspace(request, receiving_id):
     requested_final_tab = request.GET.get("final_tab")
     if requested_final_tab in valid_final_tabs:
         final_tab = requested_final_tab
+        if final_tab == 'in_progress' and not final_counts['in_progress'] and final_counts['biobank']:
+            final_tab = 'biobank'
     else:
         # Prioritize actionable records; an empty ready queue should not
         # conceal work in progress or upstream work awaiting Main Lab.
@@ -398,6 +409,7 @@ def laboratory_receiving_workspace(request, receiving_id):
         "register_groups": column_groups(columns),
         "inventory_summary_colspan": len(columns) + (3 if can_edit else 2),
         "final_rows": visible_final_rows, "final_tabs": final_tabs,
+        "banking_batches": list(banking_batches.values()),
         "active_final_tab": final_tab, "worksheet_return_url": worksheet_return,
         "worksheet_next_in_progress": final_tab_return("in_progress"),
         "worksheet_next_biobank": final_tab_return("biobank"),

@@ -208,6 +208,19 @@ class ReferralCriteriaTests(TestCase):
             self.assertFalse(form.is_valid(), changes)
             self.assertIn(field, form.errors)
 
+    def test_panel_effective_dates_save_and_reject_reversed_range(self):
+        panel = self.make_criterion_panel()
+        data = {**self.data, 'antibiotic_panel': panel.pk,
+                'effective_from': '2026-05-01', 'effective_to': '2026-05-31'}
+        form = PanelReferralRuleForm(data)
+        self.assertTrue(form.is_valid(), form.errors)
+        rule = form.save()
+        self.assertEqual(rule.effective_from.isoformat(), '2026-05-01')
+        self.assertEqual(rule.effective_to.isoformat(), '2026-05-31')
+        invalid = PanelReferralRuleForm({**data, 'effective_to': '2026-04-30'}, instance=rule)
+        self.assertFalse(invalid.is_valid())
+        self.assertIn('effective_to', invalid.errors)
+
     def test_panel_rule_eligibility_fields_are_visible_with_simple_instructions(self):
         html = render_to_string('settings/tabs/panel_based_criteria.html', {
             'panel_rule_form': PanelReferralRuleForm(), 'panel_based_rules': [], 'automatic_pan_s_panels': []})

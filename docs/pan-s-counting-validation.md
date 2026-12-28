@@ -234,3 +234,15 @@ Migration 0064 updates model choices and is applied locally. Optional-limit
 labels and instructions were shortened, and the mode tabs now have a clear active
 state. Browser inspection verified the tabs, compact form and code-only dropdown.
 The 46 focused criteria/counting tests pass; migration drift and whitespace checks pass.
+
+Effective ranges now use Raw Referral_Date, falling back only to the receiving
+accession's date_referred. Both endpoints are inclusive. Manual criteria filter
+tag availability, Summary, exports and drilldown using that same range; existing
+tags remain stored when out of range. Panel-based forms expose and validate the
+existing effective_from/effective_to fields. Report-year grouping and first-N
+ordering continue using the existing receipt/reporting date. No migration needed.
+Validation: 51 focused form/count/date tests pass. The broader 65-test selection
+also exposed four older classification UI assertions that expect the former
+accordion/separate-N439 layout; those presentation assertions remain unresolved.
+The unified accession pagination now clears model ordering before SQL UNION,
+which avoids SQLite compound-query errors during validation.

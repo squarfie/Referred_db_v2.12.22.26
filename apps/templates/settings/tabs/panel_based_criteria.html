@@ -15,12 +15,14 @@
         <div class="row">
           <div class="col-md-6 mb-3">{{ panel_rule_form.annual_quota.label_tag }}{{ panel_rule_form.annual_quota }}{{ panel_rule_form.annual_quota.errors }}</div>
           <div class="col-md-6 mb-3">{{ panel_rule_form.quota_period.label_tag }}{{ panel_rule_form.quota_period }}{{ panel_rule_form.quota_period.errors }}</div>
+          <div class="col-md-6 mb-3">{{ panel_rule_form.effective_from.label_tag }}{{ panel_rule_form.effective_from }}{{ panel_rule_form.effective_from.errors }}</div>
+          <div class="col-md-6 mb-3">{{ panel_rule_form.effective_to.label_tag }}{{ panel_rule_form.effective_to }}{{ panel_rule_form.effective_to.errors }}</div>
           <div class="col-md-4 mb-3">{{ panel_rule_form.minimum_age.label_tag }}{{ panel_rule_form.minimum_age }}{{ panel_rule_form.minimum_age.errors }}</div>
           <div class="col-md-4 mb-3">{{ panel_rule_form.Ref_age.label_tag }}{{ panel_rule_form.Ref_age }}{{ panel_rule_form.Ref_age.errors }}</div>
           <div class="col-md-4 mb-3">{{ panel_rule_form.age_unit.label_tag }}{{ panel_rule_form.age_unit }}{{ panel_rule_form.age_unit.errors }}</div>
         </div>
         {{ panel_rule_form.specimens.label_tag }}{{ panel_rule_form.specimens }}{{ panel_rule_form.specimens.errors }}
-        <p class="referral-help mb-0">Blank limits = unrestricted. No specimens selected = any type.</p>
+        <p class="referral-help mb-0">Effective dates use the referral date, including both endpoints. Blank limits = unrestricted. No specimens selected = any type.</p>
       </fieldset>
       <div class="d-flex flex-wrap mb-3" style="gap:1rem;">
         <label>{{ panel_rule_form.is_active }} Enable automatic counting</label>
@@ -45,6 +47,7 @@
       {% for rule in panel_based_rules %}<tr>
         <td>{{ rule.antibiotic_panel.organism_code }} · {{ rule.antibiotic_panel.name }}</td><td>{{ rule.report_label }}</td><td>{{ rule.get_interpretation_display }}</td><td>{{ rule.antibiotic_match|upper }}</td>
         <td>{% if rule.annual_quota %}First {{ rule.annual_quota }}/site/{{ rule.quota_period }}{% else %}Unlimited{% endif %}<br>
+          {% if rule.effective_from or rule.effective_to %}Referral: {{ rule.effective_from|date:'Y-m-d'|default:'Any' }} – {{ rule.effective_to|date:'Y-m-d'|default:'Any' }}<br>{% endif %}
           {% if rule.minimum_age != None or rule.Ref_age != None %}Age: {{ rule.minimum_age|default_if_none:'any' }}–{{ rule.Ref_age|default_if_none:'any' }} {{ rule.age_unit }}<br>{% endif %}
           {% for specimen in rule.specimens.all %}{{ specimen.Specimen_name }}{% if not forloop.last %}, {% endif %}{% empty %}Any specimen{% endfor %}</td>
         <td>{% if rule.is_active and rule.antibiotic_panel.active %}Active{% else %}Disabled{% endif %}</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="?tab=ref_criteria&amp;criteria_mode=panel&amp;edit_panel_rule={{ rule.pk }}">Edit criterion</a>

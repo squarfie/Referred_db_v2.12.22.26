@@ -1,0 +1,38 @@
+/* Focused entry pages; scientific/custody states remain controlled by services. */
+.receiving-page .receiving-hero { padding-top:1rem; padding-bottom:1rem; }
+.receiving-page .receiving-card-header p,.receiving-page .receiving-card-header small { font-size:.8rem; line-height:1.45; }
+.receiving-page .receiving-stepnav { flex-wrap:wrap; position:static; margin-bottom:1rem; }
+.receiving-page .receiving-stepnav a { flex:1; justify-content:center; white-space:nowrap; }
+.receiving-page [hidden] { display:none !important; }
+.receiving-page section[id] { scroll-margin-top:1rem; }
+.isolate-detail-page .ip-revival-group { padding:1rem; background:#fff; }
+.isolate-detail-page .ip-revival-layout { align-items:start; }
+.isolate-detail-page .ip-revival-layout textarea { min-height:75px; }
+.isolate-detail-page .ip-actions { gap:.5rem; }
+.main-lab-detail-page .mlid-form { max-width:1050px; margin:0 auto; }
+.main-lab-detail-page .mlid-entry-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); gap:1.5rem; align-items:start; }
+.main-lab-detail-page .mlid-panel { background:#fff; padding:0; border:0; margin:0; }
+.main-lab-detail-page .mlid-label { text-transform:none; letter-spacing:normal; font-size:.9rem; color:#173f63; }
+.main-lab-detail-page .mlid-hint { font-size:.8rem; margin:.25rem 0 .6rem; }
+.main-lab-detail-page .mlid-pair { max-width:none; grid-template-columns:90px minmax(0,1fr); }
+.main-lab-detail-page .mlid-panel > .lab-organism-picker > input[type="search"] { max-width:none; }
+.main-lab-detail-page .mlid-run { display:grid; grid-template-columns:1fr; gap:.8rem; }
+.main-lab-detail-page .mlid-disclosure { margin-top:1rem; background:#fff; }
+.main-lab-detail-page .mlid-footer { margin-top:1rem; padding-top:1rem; }
+.main-lab-detail-page .main-lab-history-card > summary { cursor:pointer; }
+.main-lab-detail-page .mlid-summary > summary { cursor:pointer; }
+.main-lab-detail-page .main-lab-progress-heading { padding:.75rem 1rem; }
+.main-lab-detail-page .main-lab-progress-heading .receiving-eyebrow { margin:0; }
+.isolate-detail-page .isolate-summary-panel img { max-width:100px; height:auto; }
+#final-processing .final-batch-summary { display:flex; align-items:center; justify-content:space-between; gap:1.25rem; padding:1rem; margin-bottom:1rem; border:1px solid #c9e2e9; border-radius:.6rem; background:#f4fafc; }
+#final-processing .final-batch-progress { display:grid; gap:.3rem; min-width:0; flex:1; max-width:600px; }
+#final-processing .final-batch-progress > span,.final-batch-wait { color:#526b7d; font-size:.85rem; }
+#final-processing .final-batch-meter { height:6px; background:#dce9ee; border-radius:4px; overflow:hidden; margin-top:.2rem; }
+#final-processing .final-batch-meter > span { display:block; height:100%; background:#14959d; }
+#final-processing .final-id-reference { font-size:.85rem; color:#35566b; margin:0 0 .75rem; }
+#final-processing details > summary { padding:.8rem 1rem !important; }
+@media(max-width:700px) { #final-processing .final-batch-summary { align-items:stretch; flex-direction:column; gap:.75rem; } }
+@media(max-width:800px) {
+  .main-lab-detail-page .mlid-entry-grid { grid-template-columns:1fr; gap:1rem; }
+  .receiving-page .receiving-stepnav a { flex:1 1 40%; }
+}

@@ -304,6 +304,17 @@ class PanSTests(TestCase):
         self.matching_raw('UNKNOWN', date(2026, 5, 1), Age=0)
         self.assertEqual([r['id'] for r in self.matches()], [newborn.pk])
 
+    def test_effective_dates_use_referral_date_with_inclusive_bounds(self):
+        from .pan_s import eligibility_matches
+        rule = self.limited_rule(effective_from='2026-05-01', effective_to='2026-05-31')
+        self.raw.monitoring_date = date(2026, 8, 1)
+        for day, expected in ((date(2026, 4, 30), False), (date(2026, 5, 1), True),
+                              (date(2026, 5, 31), True), (date(2026, 6, 1), False), (None, False)):
+            self.raw.criterion_referral_date = day
+            self.assertEqual(eligibility_matches(rule, self.raw), expected)
+        raw = self.matching_raw('IN-RANGE', date(2026, 5, 31))
+        self.assertEqual([r['id'] for r in self.matches()], [raw.pk])
+
     def test_demo_verification_ignores_other_automatic_interpretation_rules(self):
         Antibiotic_List.objects.create(Whonet_Abx='GEN_NM', Abx_code='GEN', Test_Method='MIC')
         self.panel.test_codes = ['CIP_NM', 'GEN_NM', 'MEM_NM']

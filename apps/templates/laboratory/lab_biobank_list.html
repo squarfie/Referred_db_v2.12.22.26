@@ -19,7 +19,7 @@
 {% block content %}
 <main class="receiving-page">
 <header class="receiving-hero"><div class="receiving-hero-main"><span class="receiving-hero-icon"><i class="fas fa-archive"></i></span><div><p class="receiving-eyebrow">Laboratory staff</p><h1>Biobank Inventory</h1><p class="receiving-hero-subtitle">Batch-based inventory with accession-level preservation, storage, and specimen tracking.</p></div></div>
-<div class="receiving-hero-actions">{% if user_access.is_admin or user_access.is_lab_encoder %}<a href="{% url 'laboratory_processing_worklist' %}" class="btn btn-outline-light">Revival &amp; Processing</a>{% endif %}{% if user_access.nav_can_main_lab %}<a href="{% url 'main_lab_dashboard' %}" class="btn btn-outline-light">Identification Testing</a>{% endif %}</div></header>
+<div class="receiving-hero-actions"><a href="{% url 'laboratory_box_map' %}" class="btn btn-outline-light">Box map</a>{% if user_access.is_admin or user_access.is_lab_encoder %}<a href="{% url 'laboratory_processing_worklist' %}" class="btn btn-outline-light">Revival &amp; Processing</a>{% endif %}{% if user_access.nav_can_main_lab %}<a href="{% url 'main_lab_dashboard' %}" class="btn btn-outline-light">Identification Testing</a>{% endif %}</div></header>
 <div class="receiving-content">
 <section class="receiving-surface mb-4" id="print-stickers-by-date">
   <div class="receiving-card-header">

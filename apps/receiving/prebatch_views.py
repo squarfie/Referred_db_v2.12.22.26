@@ -36,4 +36,6 @@ def create_dmu_handoff_batch(request, handoff_id):
         messages.error(request, detail)
         return redirect("/receiving/workflow/?tab=received")
     messages.success(request, f"DMU created Raw Data batch {result.batch.bat_Batch_Code}.")
+    if result.lab_id_conflicts:
+        messages.warning(request, "Existing Raw IDs were kept. Review against laboratory IDs: " + "; ".join(result.lab_id_conflicts))
     return redirect(reverse("receiving_workflow_dashboard") + "?tab=processing")

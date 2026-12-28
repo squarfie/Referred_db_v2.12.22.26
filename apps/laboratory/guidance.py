@@ -15,7 +15,7 @@ def next_action(isolate, user):
         S.REVIVAL_QUEUED: ('Record revival outcome', 'Laboratory Receiving', can_review_id_results, 'revival'),
         S.REVIVAL_IN_PROGRESS: ('Record revival outcome', 'Laboratory Receiving', can_review_id_results, 'revival'),
         S.REVIVAL_FAILED: ('Retry revival', 'Laboratory Receiving', can_review_id_results, 'revival'),
-        S.REVIVED: ('Temporarily bank using Site ID or endorse for Main Lab ID', 'Laboratory Receiving',
+        S.REVIVED: ('Queue for endorsement or choose temporary storage', 'Laboratory Receiving',
                     lambda user: can_review_id_results(user) or can_manage_id_testing(user) or can_manage_biobank(user), 'disposition'),
         S.SITE_BANKED: ('Await Main Lab retrieval for ID testing', 'Main Laboratory',
                         can_access_main_lab, 'site_banked'),

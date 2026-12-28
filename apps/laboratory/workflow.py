@@ -11,6 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import LaboratoryAccession, LaboratoryBiobank, LaboratoryIsolate, ReceivingEvent
+from .record_history import snapshot, record_change, STORAGE_FIELDS, DATE_FIELDS
 from .permissions import can_manage_id_testing, can_manage_biobank, can_review_id_results, can_access_main_lab
 
 
@@ -606,12 +607,44 @@ def complete_lyophilization(isolate_id, harvested, lyophilized, user, whonet_cod
 
 
 @transaction.atomic
-def save_biobank(isolate_id, details, user):
+def correct_lyophilization_dates(isolate_id, harvested, lyophilized, user):
+    if not can_review_id_results(user):
+        raise WorkflowError("Only Bench A or Admin may correct harvest and lyophilization dates.")
+    item = lock_isolate(isolate_id)
+    bank = LaboratoryBiobank.objects.select_for_update().filter(isolate=item).first()
+    if not bank or not (bank.date_harvested and bank.date_lyophilized):
+        raise WorkflowError("Record harvest and lyophilization before correcting their dates.")
+    harvest = _valid_date(harvested, "Harvest date")
+    lyoph = _valid_date(lyophilized, "Lyophilization date")
+    received = item.accession_range.laboratory_receiving.receipt.lab_date_received
+    if received and min(harvest, lyoph) < received:
+        raise WorkflowError("Harvest and lyophilization dates cannot precede laboratory receipt.")
+    if item.revival_completed_at and lyoph < timezone.localdate(item.revival_completed_at):
+        raise WorkflowError("Lyophilization cannot precede revival completion.")
+    if harvest > lyoph:
+        raise WorkflowError("Harvest date cannot be later than lyophilization date.")
+    before = snapshot(bank, DATE_FIELDS)
+    bank.date_harvested, bank.date_lyophilized = harvest, lyoph
+    bank.recorded_by = user
+    bank.save(update_fields=[*DATE_FIELDS, "recorded_by", "updated_at"])
+    record_change(bank, "lyophilization", before, user)
+    return bank
+
+
+@transaction.atomic
+def save_biobank(isolate_id, details, user, *, change_note="", allow_shared=False):
     if not can_manage_biobank(user):
         raise WorkflowError("You do not have permission to edit storage.")
+    from .storage_mapping import lock_storage, validate_storage
     item = lock_isolate(isolate_id)
+    lock_storage()
     if item.status not in (S.READY_FOR_BIOBANK, S.SITE_BANKED, S.BIOBANKED):
         raise WorkflowError("Choose temporary Site ID storage, or complete Main Laboratory ID and lyophilization, before saving storage.")
+    if item.status == S.READY_FOR_BIOBANK and item.identification_source != 'site':
+        from .batch_banking import batch_banking_readiness
+        readiness = batch_banking_readiness(item.accession_range)
+        if not readiness['ready']:
+            raise WorkflowError(readiness['message'])
     if (not item.identification_source and item.status == S.READY_FOR_BIOBANK
             and item.returned_at and item.reviewed_at and item.lyophilization_completed_at
             and item.final_organism and item.approved_organism_code
@@ -646,11 +679,19 @@ def save_biobank(isolate_id, details, user):
     blocked = {"date_harvested", "date_lyophilized", "whonet_code"}
     if blocked.intersection(details):
         raise WorkflowError("Harvest and lyophilization dates cannot be edited from storage.")
+    if set(details) - set(STORAGE_FIELDS):
+        raise WorkflowError("Unknown storage field.")
+    change_note = (change_note or "").strip()
+    if len(change_note) > 1000:
+        raise WorkflowError("Storage change note exceeds 1000 characters.")
+    before = snapshot(bank, STORAGE_FIELDS)
     for name, value in details.items():
         setattr(bank, name, value)
     bank.recorded_by = user
     bank.full_clean()
+    shared = validate_storage(bank, allow_shared=allow_shared, note=change_note)
     bank.save()
+    record_change(bank, "storage", before, user, change_note, force=shared)
     if item.identification_source == "site":
         # Site storage is a holding state, even after a box/position is assigned.
         # It does not satisfy the Main Lab identification requirement.

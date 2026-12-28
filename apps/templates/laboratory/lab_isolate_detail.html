@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 {% block title %}Isolate {{ isolate.accession_number }}{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-organism-picker.css' %}"><link rel="stylesheet" href="{% static 'assets/css/laboratory-isolate-progress.css' %}?v=20261126-disposition-1"><link rel="stylesheet" href="{% static 'assets/css/isolate-page.css' %}?v=20261126-isolate-3"><link rel="stylesheet" href="{% static 'assets/css/isolate-page-2.css' %}?v=disposition-layout-2"><link rel="stylesheet" href="{% static 'assets/css/isolate-history-layout.css' %}?v=20261126-history-left-2">{% endblock stylesheets %}
+{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-organism-picker.css' %}"><link rel="stylesheet" href="{% static 'assets/css/laboratory-isolate-progress.css' %}?v=20261229-five-steps"><link rel="stylesheet" href="{% static 'assets/css/isolate-page.css' %}?v=20261126-isolate-3"><link rel="stylesheet" href="{% static 'assets/css/isolate-page-2.css' %}?v=disposition-layout-2"><link rel="stylesheet" href="{% static 'assets/css/isolate-history-layout.css' %}?v=20261126-history-left-2"><link rel="stylesheet" href="{% static 'assets/css/laboratory-workflow.css' %}?v=1">{% endblock stylesheets %}
 {% block content %}
 <main class="receiving-page isolate-detail-page" data-page="laboratory-isolate">
 
@@ -15,7 +15,7 @@
     </div>
   </div>
   <div class="receiving-hero-actions">
-    <a href="{% url 'laboratory_batch_detail' isolate.accession_range.pk %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}" class="btn btn-outline-light"><i class="fas fa-layer-group mr-1" aria-hidden="true"></i>Back to Batch</a>
+    <a href="{{ batch_return_url }}" data-native-navigation class="btn btn-outline-light"><i class="fas fa-layer-group mr-1" aria-hidden="true"></i>Back to Batch</a>
     {% if previous_isolate_id %}<a href="{% url 'laboratory_isolate_detail' previous_isolate_id %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}" class="btn btn-outline-light"><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Previous Isolate</a>{% endif %}
     {% if next_isolate_id %}<a href="{% url 'laboratory_isolate_detail' next_isolate_id %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}" class="btn btn-outline-light">Next Isolate<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>{% endif %}
     {% if isolate.status == 'ready_for_biobank' or isolate.status == 'biobanked' %}<a href="{% url 'laboratory_biobank_label' isolate.pk %}" target="_blank" rel="noopener" class="btn btn-info"><i class="fas fa-print mr-1" aria-hidden="true"></i>Biobank Sticker</a>{% endif %}
@@ -23,7 +23,7 @@
 </header>
 
 <div class="receiving-content">
-{% if return_to %}<p class="ip-back"><a class="btn btn-outline-primary" href="{{ return_to }}"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Back to filtered worklist</a></p>{% endif %}
+{% if return_to %}<p class="ip-back"><a data-native-navigation class="btn btn-outline-primary" href="{{ return_to }}"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Back to filtered worklist</a></p>{% endif %}
 
 <!-- Workflow progress -->
 <section class="receiving-surface isolate-progress-panel mb-3" aria-label="Isolate workflow progress">
@@ -194,18 +194,18 @@
           </div>
           </section>
           </div>
-          <div class="ip-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-check mr-1" aria-hidden="true"></i>Record revival outcome</button></div>
+          <div class="ip-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1" aria-hidden="true"></i>Save revival &amp; Site ID</button><button class="btn btn-outline-primary" type="submit" name="after_save" value="next">Save &amp; next isolate</button></div>
         </form>
       {% endif %}
 
     {% elif next_action.section == 'disposition' %}
-      <small class="ip-lead"><i class="fas fa-info-circle mr-1"></i>Revival and Site ID recording are complete. Select the next route. This decision completes the routing step, not the full scientific workflow.</small>
+      <small class="ip-lead">Revival and Site ID saved. Choose the next route.</small>
       <div class="ip-routes">
         {% if can_review %}
         <div class="ip-route">
           <span class="ip-route-title"><i class="fas fa-paper-plane mr-1" aria-hidden="true"></i>Main Lab identification</span>
-          <p>Open the batch to endorse ready revived accessions together.</p>
-          <a class="btn btn-primary" href="{% url 'laboratory_batch_detail' isolate.accession_range.pk %}?next={{ return_to|urlencode }}">Endorse to Main Lab</a>
+          <p>Queue this isolate now; send the complete batch from the batch page.</p>
+          <form method="post" action="{% url 'laboratory_queue_main_lab' isolate.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ return_to }}"><button class="btn btn-primary" type="submit">Queue for endorsement</button></form>
         </div>
         {% endif %}
         {% if can_bank %}
@@ -255,7 +255,12 @@
         <div class="ip-disclosure-body">{% include 'laboratory/_lab_lyophilization_form.html' %}</div>
       </details>
       {% endif %}
-      {% include 'laboratory/_lab_isolate_storage_form.html' %}
+      {% if isolate.identification_source == 'site' or batch_banking.ready %}
+        {% include 'laboratory/_lab_isolate_storage_form.html' %}
+      {% else %}
+        <p>{{ batch_banking.message }}</p>
+        <a class="btn btn-outline-primary" href="{% url 'laboratory_receiving_workspace' isolate.accession_range.laboratory_receiving.receipt.receiving_id %}?final_tab=in_progress#final-processing">Continue batch lyophilization</a>
+      {% endif %}
     {% endif %}
 
   </div>
@@ -434,9 +439,37 @@
 </details>
 {% endif %}
 
+{% if can_review and biobank.date_harvested and biobank.date_lyophilized %}
+<details class="receiving-surface receiving-form-card mb-4 ip-record" id="lyophilization-date-correction">
+  <summary><span class="ip-record-title">Edit harvest / lyophilization dates</span></summary>
+  <div class="receiving-card-body">
+    <form method="post" action="{% url 'laboratory_lyophilization_dates_correct' isolate.pk %}">
+      {% csrf_token %}<input type="hidden" name="area" value="{{ area }}">
+      <p class="small text-muted">Previous dates are kept in history.</p>
+      <div class="form-row">
+        <div class="col-md-5 form-group"><label for="correct-harvest">Harvest date</label><input class="form-control" id="correct-harvest" type="date" name="date_harvested" value="{{ biobank.date_harvested|date:'Y-m-d' }}" required></div>
+        <div class="col-md-5 form-group"><label for="correct-lyophilization">Lyophilization date</label><input class="form-control" id="correct-lyophilization" type="date" name="date_lyophilized" value="{{ biobank.date_lyophilized|date:'Y-m-d' }}" required></div>
+      </div><button type="submit" class="btn btn-primary">Save dates</button>
+    </form>
+  </div>
+</details>
+{% endif %}
+<details class="receiving-surface mb-4 ip-record">
+  <summary id="storage-date-history"><span class="ip-record-title">Storage and date history</span></summary>
+  <div class="receiving-card-body">
+    {% for entry in record_changes %}
+    <div class="border-bottom pb-3 mb-3">
+      <strong>{{ entry.get_kind_display }}</strong> <span class="small text-muted">{{ entry.performed_at|date:'M j, Y g:i A' }} · {{ entry.performed_by.get_full_name|default:entry.performed_by.username|default:'Former user' }}</span>
+      <dl class="mb-1">{% for label, before, after in entry.changes %}<dt class="small">{{ label }}</dt><dd class="small mb-1">{{ before|default_if_none:'—' }} → {{ after|default_if_none:'—' }}</dd>{% endfor %}</dl>
+      {% if entry.note %}<p class="small mb-0">{{ entry.note }}</p>{% endif %}
+    </div>
+    {% empty %}<p class="text-muted mb-0">No storage or date changes recorded.</p>{% endfor %}
+  </div>
+</details>
+
 <!-- Bottom navigation -->
 <nav class="receiving-surface ip-bottom" aria-label="Isolate navigation">
-  <a class="btn btn-outline-secondary" href="{% url 'laboratory_batch_detail' isolate.accession_range.pk %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}"><i class="fas fa-layer-group mr-1" aria-hidden="true"></i>Back to Batch</a>
+  <a href="{{ batch_return_url }}" data-native-navigation class="btn btn-outline-secondary"><i class="fas fa-layer-group mr-1" aria-hidden="true"></i>Back to Batch</a>
   <div class="ip-bottom-nav">
     {% if previous_isolate_id %}<a class="btn btn-outline-primary" href="{% url 'laboratory_isolate_detail' previous_isolate_id %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}"><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Previous Isolate</a>{% endif %}
     {% if next_isolate_id %}<a class="btn btn-primary" href="{% url 'laboratory_isolate_detail' next_isolate_id %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}">Next Isolate<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>{% endif %}
@@ -458,4 +491,4 @@ document.addEventListener('DOMContentLoaded', function () {
     updateReasonRequirement();
   }
 });
-</script><script defer src="{% static 'assets/js/laboratory-organism-picker.js' %}"></script>{% endblock javascripts %}
+</script><script defer src="{% static 'assets/js/laboratory-organism-picker.js' %}"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock javascripts %}

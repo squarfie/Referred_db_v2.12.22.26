@@ -122,7 +122,7 @@ def visible_prebatch_handoffs(user):
     qs = LaboratoryBatchHandoff.objects.select_related(
         "accession__laboratory_receiving__receipt__site",
         "endorsed_by", "confirmed_by", "created_by",
-    )
+    ).prefetch_related("accession__isolate_records")
     if ROLE_ADMIN in roles or ROLE_ENCODER in roles:
         return qs
     if ROLE_LAB_ENCODER in roles:

@@ -48,6 +48,9 @@ class LegacyWorkflowReviewTests(TestCase):
 
     def test_evidence_backed_legacy_final_banking_preserves_audit_dates(self):
         item = self.item('ready_for_biobank')
+        accession = item.accession_range
+        accession.end_number = accession.start_number
+        accession.save(update_fields=['end_number'])
         now = timezone.now()
         item.returned_at = now-timedelta(days=2)
         item.reviewed_at = now-timedelta(days=1)

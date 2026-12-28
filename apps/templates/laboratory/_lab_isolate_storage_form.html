@@ -2,6 +2,7 @@
 <form class="laboratory-storage-form bs-form" data-model="LaboratoryBiobank" method="post" action="{% url 'laboratory_biobank_save' isolate.pk %}">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ return_to }}">
+  {% if storage_only %}<input type="hidden" name="storage_page" value="1">{% endif %}
 
   <div class="bs-head">
     <div>
@@ -75,6 +76,14 @@
     </div>
   </fieldset>
 
+  <details class="mb-3">
+    <summary>Storage change note / shared position</summary>
+    <div class="pt-2">
+      <label for="storage-change-note">Storage change note (optional)</label>
+      <input id="storage-change-note" name="change_note" maxlength="1000" class="form-control mb-2">
+      <label><input type="checkbox" name="allow_shared"> Allow a shared position (requires a note)</label>
+    </div>
+  </details>
   <div class="bs-footer">
     <p class="bs-footnote"><i class="fas fa-info-circle" aria-hidden="true"></i><span>Confirm the identification above and the banking map. Enter both a box name or number and its position within the same storage section.</span></p>
     <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1" aria-hidden="true"></i>{% if isolate.status == 'biobanked' %}Update banking map{% else %}Finalize ID and banking map{% endif %}</button>

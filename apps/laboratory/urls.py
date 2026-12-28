@@ -4,6 +4,8 @@ from . import identification_views, referral_monitoring
 from .referral_tags import save_referral_tag
 
 urlpatterns = [
+    path("biobank-inventory/box-map/", views.laboratory_box_map, name="laboratory_box_map"),
+    path("laboratory-worklist/<int:isolate_id>/lyophilization/dates/", views.laboratory_lyophilization_dates_correct, name="laboratory_lyophilization_dates_correct"),
     path("laboratory-receiving/register/export/<str:file_format>/", receiving_views.laboratory_receiving_register_export, name="laboratory_receiving_register_export"),
     path("referral-monitoring/", referral_monitoring.monitoring, name="laboratory_referral_monitoring"),
     path("referral-monitoring/save/", referral_monitoring.save_monitoring_matrix, name="laboratory_referral_monitoring_matrix_save"),

@@ -42,6 +42,7 @@ class BatchCreationResult:
     accession_numbers: list[str]
     isolate_count: int
     recovered_orphan: bool = False
+    lab_id_conflicts: tuple[str, ...] = ()
 
 
 def parse_batch_ref_range(ref_no_raw):

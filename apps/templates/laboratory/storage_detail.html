@@ -6,7 +6,8 @@
 <main class="receiving-page"><header class="receiving-hero"><div class="receiving-hero-main"><div><p class="receiving-eyebrow">Biobank Inventory · Storage map</p><h1>{{ isolate.accession_number }}</h1><p>{{ isolate.get_status_display }}</p></div></div></header>
 <div class="receiving-content"><section class="receiving-surface receiving-form-card"><div class="receiving-card-body">
 <p>Update the storage map. Scientific identification and physical-work dates remain protected.</p>
-<p><a class="btn btn-outline-primary" href="{% if return_to %}{{ return_to }}{% else %}{% url 'laboratory_biobank_list' %}{% endif %}">Back to inventory</a></p>
+<p><a data-native-navigation class="btn btn-outline-primary" href="{% if return_to %}{{ return_to }}{% else %}{% url 'laboratory_biobank_list' %}{% endif %}">{% if return_to %}Back{% else %}Back to inventory{% endif %}</a> <a class="btn btn-outline-primary" href="{% url 'laboratory_isolate_detail' isolate.pk %}#storage-date-history">Storage and date history</a></p>
 {% include 'laboratory/_lab_isolate_storage_form.html' with show_notice_icon=True %}
 </div></section></div></main>
 {% endblock %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock %}

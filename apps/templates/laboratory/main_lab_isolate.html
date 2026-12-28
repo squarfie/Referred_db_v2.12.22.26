@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 {% block title %}Main Lab ID — {{ isolate.accession_number }}{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261125-mainlab-id-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-organism-picker.css' %}"><link rel="stylesheet" href="{% static 'assets/css/main-lab-progress.css' %}?v=20261126-1"><link rel="stylesheet" href="{% static 'assets/css/main-lab-id.css' %}?v=20261126-mainlab-id-2">{% endblock stylesheets %}
+{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261125-mainlab-id-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-organism-picker.css' %}"><link rel="stylesheet" href="{% static 'assets/css/main-lab-progress.css' %}?v=20261126-1"><link rel="stylesheet" href="{% static 'assets/css/main-lab-id.css' %}?v=20261126-mainlab-id-2"><link rel="stylesheet" href="{% static 'assets/css/laboratory-workflow.css' %}?v=1">{% endblock stylesheets %}
 {% block content %}
 <main class="receiving-page main-lab-detail-page">
 
@@ -15,7 +15,7 @@
       </div>
     </div>
     <div class="receiving-hero-actions">
-      <a class="btn btn-outline-light" href="{{ return_to|default:main_lab_back_url }}"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Back to Main Lab</a>
+      <a data-native-navigation class="btn btn-outline-light" href="{{ return_to|default:main_lab_back_url }}"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Back to Main Lab</a>
       {% if previous_isolate_url %}<a class="btn btn-outline-light" href="{{ previous_isolate_url }}"><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Previous Isolate</a>{% endif %}
       {% if next_isolate_url %}<a class="btn btn-outline-light" href="{{ next_isolate_url }}">Next Isolate<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></a>{% endif %}
       <a class="btn btn-info" href="{% url 'laboratory_isolate_scan_label' isolate.pk %}" target="_blank" rel="noopener"><i class="fas fa-print mr-1" aria-hidden="true"></i>Print accession QR</a>
@@ -28,8 +28,7 @@
       <div class="main-lab-progress-heading">
         <div>
           <p class="receiving-eyebrow">Main Laboratory workflow</p>
-          <h2>Identification milestones</h2>
-          <p>Scientific identification and physical cassette return are tracked separately.</p>
+
         </div>
         <div class="main-lab-progress-total"><strong>{{ main_lab_progress.completed }} / {{ main_lab_progress.total }}</strong><span>completed</span></div>
       </div>
@@ -44,7 +43,7 @@
     </section>
 
     <!-- Accession summary and QR -->
-    <section class="receiving-surface receiving-card mlid-summary" aria-label="Accession summary">
+    <details class="receiving-surface receiving-card mlid-summary"><summary class="receiving-card-header">Site ID reference and accession QR</summary>
       <div class="receiving-card-body receiving-batch-summary has-qr">
         <div>
           <div class="receiving-info-grid is-three">
@@ -59,15 +58,14 @@
           <figcaption><strong>{{ isolate.accession_number }}</strong><span>Scan to receive or resume</span></figcaption>
         </figure>
       </div>
-    </section>
+    </details>
 
-    {% include "laboratory/referral_tag_card.html" %}
 
     <!-- ID testing -->
     <section id="identification" class="receiving-surface receiving-form-card mb-4">
       <div class="receiving-card-header">
         <h2>Main Laboratory ID testing</h2>
-        <p>Responsible team: Main Lab. Save the ID result to complete testing and notify Bench A. Physical cassette return is recorded independently.</p>
+        <p>Record the confirmed organism and instrument details.</p>
       </div>
       <div class="receiving-card-body main-lab-body">
 
@@ -93,24 +91,29 @@
           <form method="post" action="{% url 'laboratory_record_id' isolate.pk %}" class="mlid-form">
             {% csrf_token %}
 
-            <div class="receiving-form-section">Final ID</div>
+            <div class="mlid-entry-grid">
             <div class="mlid-panel">
               <div class="lab-organism-picker" data-organism-picker data-endpoint="{% url 'laboratory_organism_search' %}">
                 <label for="mainlab-final-id-search" class="mlid-label">Final ID (Main Lab)</label>
-                <p class="mlid-hint">Organism used for lyophilization and banking. Search, then select the confirmed result.</p>
+                <p class="mlid-hint">Search and select the confirmed organism.</p>
                 <input id="mainlab-final-id-search" class="form-control" type="search" data-organism-search placeholder="Search and select confirmed Final ID" required>
                 <div class="organism-picker-results" data-organism-results role="listbox" hidden></div>
                 <div class="organism-picker-pair mlid-pair">
                   <input data-organism-code name="final_organism_code" type="text" readonly required class="form-control mlid-code" placeholder="Code" aria-label="Final organism code">
                   <input data-organism-name name="final_organism" type="text" readonly required class="form-control mlid-name" placeholder="Organism name appears here after you select" aria-label="Final organism name">
                 </div>
-                <p class="mlid-note"><i class="fas fa-info-circle" aria-hidden="true"></i><span>This is the confirmed identification Bench A uses for lyophilization and banking. It is also saved as the instrument organism unless a different result is recorded below.</span></p>
+
               </div>
             </div>
 
-            <div class="receiving-form-section">Instrument result <span class="mlid-optional">optional</span></div>
+            <div class="receiving-info-grid mlid-run">
+              <div class="receiving-field"><label for="mainlab-instrument" class="mlid-label">Instrument</label><input id="mainlab-instrument" class="form-control" name="instrument" maxlength="100"></div>
+              <div class="receiving-field"><label for="mainlab-cassette" class="mlid-label">Cassette / slot reference</label><input id="mainlab-cassette" class="form-control" name="cassette_reference" maxlength="100"></div>
+            </div>
+
+            </div>
             <details class="mlid-disclosure">
-              <summary>Instrument result differs from the confirmed Final ID</summary>
+              <summary>Different instrument organism (optional)</summary>
               <div class="mlid-panel mlid-panel--inner">
                 <div class="lab-organism-picker" data-organism-picker data-allow-unlisted data-optional-organism data-endpoint="{% url 'laboratory_organism_search' %}">
                   <label for="mainlab-organism-search" class="mlid-label">Instrument-reported organism</label>
@@ -120,20 +123,14 @@
                     <input data-organism-code name="organism_reported_code" type="text" readonly class="form-control mlid-code" placeholder="Code" aria-label="Instrument organism code">
                     <input data-organism-name name="organism_reported" type="text" readonly class="form-control mlid-name" placeholder="Selected instrument organism appears here" aria-label="Instrument organism name">
                   </div>
-                  <p class="mlid-note"><i class="fas fa-info-circle" aria-hidden="true"></i><span>Leave this empty if the instrument result matches the confirmed Final ID. If it differs, select the instrument organism. Unlisted names are allowed.</span></p>
+                  <p class="mlid-note"><i class="fas fa-info-circle" aria-hidden="true"></i><span>Complete only when the instrument organism differs from Final ID.</span></p>
                 </div>
               </div>
             </details>
 
-            <div class="receiving-form-section">Run details</div>
-            <div class="receiving-info-grid mlid-run">
-              <div class="receiving-field"><label for="mainlab-instrument" class="mlid-label">Instrument</label><input id="mainlab-instrument" class="form-control" name="instrument" maxlength="100"></div>
-              <div class="receiving-field"><label for="mainlab-cassette" class="mlid-label">Cassette / slot reference</label><input id="mainlab-cassette" class="form-control" name="cassette_reference" maxlength="100"></div>
-            </div>
-
             <div class="mlid-footer">
               <input type="hidden" name="next" value="{{ return_to }}">
-              <p class="mlid-footnote">Check the Final ID before saving. The result is recorded in the instrument history.</p>
+              <p class="mlid-footnote">Saving notifies Bench A that ID testing is complete.</p>
               <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1" aria-hidden="true"></i>Save ID result</button>
             </div>
           </form>
@@ -182,20 +179,22 @@
     </section>
     {% endif %}
 
+    {% include "laboratory/referral_tag_card.html" %}
+
     <!-- History -->
-    <section class="receiving-surface receiving-card main-lab-history-card mb-4" aria-labelledby="history-title">
-      <div class="receiving-card-header">
+    <details class="receiving-surface receiving-card main-lab-history-card mb-4" aria-labelledby="history-title">
+      <summary class="receiving-card-header">
         <h2 id="history-title">Instrument result history</h2>
-      </div>
+      </summary>
       <div class="receiving-card-body">
         {% include "laboratory/_lab_isolate_results.html" %}
         {% if isolate.identification_corrections.exists %}
           {% include "laboratory/_identification_correction_history.html" %}
         {% endif %}
       </div>
-    </section>
+    </details>
 
   </div>
 </main>
 {% endblock content %}
-{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-organism-picker.js' %}?v=20261126-2"></script>{% endblock javascripts %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-organism-picker.js' %}?v=20261126-2"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock javascripts %}

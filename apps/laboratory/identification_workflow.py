@@ -164,7 +164,7 @@ def proceed_to_lyophilization(isolate_id, user):
 
 
 @transaction.atomic
-def finalize_banking(isolate_id, details, code, name, user):
+def finalize_banking(isolate_id, details, code, name, user, *, change_note="", allow_shared=False):
     if not can_review_id_results(user):
         raise WorkflowError('Only Bench A or Admin may record final banking.')
     item = _locked(isolate_id)
@@ -184,7 +184,7 @@ def finalize_banking(isolate_id, details, code, name, user):
     if bank.whonet_code != item.approved_organism_code:
         bank.whonet_code = item.approved_organism_code
         bank.save(update_fields=['whonet_code'])
-    return save_biobank(item.pk, details, user)
+    return save_biobank(item.pk, details, user, change_note=change_note, allow_shared=allow_shared)
 
 
 @transaction.atomic

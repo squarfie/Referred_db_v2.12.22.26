@@ -212,7 +212,7 @@ class RevivalBeforeIdentificationTests(TestCase):
         self.assertEqual(receipt.lab_workflow, 'processing')
         self.assertEqual(next_action(first, self.lab_user)['section'], 'site_banked')
         self.assertContains(self.client.get(reverse('laboratory_isolate_detail', args=[first.pk])),
-                            'Main Lab Staff can retrieve')
+                            'Main Lab staff can retrieve')
         self.assertTrue(queue_for_id(accession.pk, self.lab_user, isolate_id=first.pk))
         first.refresh_from_db()
         self.assertEqual(first.status, 'id_queued')
@@ -296,6 +296,9 @@ class RevivalBeforeIdentificationTests(TestCase):
         from apps.laboratory.identification_workflow import finalize_banking
         accession = self.prepare()
         item = accession.isolate_records.first()
+        accession.isolate_records.exclude(pk=item.pk).delete()
+        accession.end_number = accession.start_number
+        accession.save(update_fields=['end_number'])
         self.revive(item)
         original = (item.revival_started_at, item.revival_completed_at)
         self.prepare_complete_id_batch(accession)

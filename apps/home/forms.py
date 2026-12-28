@@ -1764,6 +1764,7 @@ class PanelReferralRuleForm(forms.ModelForm):
         model = Referral_Criteria
         fields = ['antibiotic_panel', 'report_label', 'interpretation', 'antibiotic_match',
                   'annual_quota', 'quota_period', 'minimum_age', 'Ref_age', 'age_unit', 'specimens',
+                  'effective_from', 'effective_to',
                   'is_active', 'available_for_referral', 'available_for_confirmatory']
         labels = {'antibiotic_panel': 'Antibiotic panel', 'report_label': 'Summary row label',
                   'interpretation': 'Required interpretation code', 'antibiotic_match': 'Antibiotic match rule',
@@ -1772,6 +1773,8 @@ class PanelReferralRuleForm(forms.ModelForm):
                   'age_unit': 'Patient age unit', 'specimens': 'Eligible specimen types',
                   'is_active': 'Enable automatic counting', 'available_for_referral': 'Referable (site enRIS)',
                   'available_for_confirmatory': 'Confirmatory (retest enRIS)'}
+        widgets = {'effective_from': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+                   'effective_to': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1797,6 +1800,9 @@ class PanelReferralRuleForm(forms.ModelForm):
         cleaned = super().clean()
         cleaned['quota_period'] = cleaned.get('quota_period') or 'year'
         cleaned['age_unit'] = cleaned.get('age_unit') or 'years'
+        start, end = cleaned.get('effective_from'), cleaned.get('effective_to')
+        if start and end and end < start:
+            self.add_error('effective_to', 'End date must follow the start date.')
         if cleaned.get('annual_quota') == 0:
             self.add_error('annual_quota', 'Enter a positive limit or leave it blank.')
         minimum, maximum = cleaned.get('minimum_age'), cleaned.get('Ref_age')

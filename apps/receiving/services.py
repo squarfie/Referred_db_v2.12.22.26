@@ -13,6 +13,7 @@ from .models import (
     LaboratoryBiobank,
     LaboratoryIdentification,
     LaboratoryIdentificationCorrection,
+    LaboratoryRecordChange,
     LaboratoryIsolate,
     LaboratoryOrganismCount,
     LaboratoryReceiving,
@@ -270,6 +271,7 @@ def delete_receipt_with_workflow(*, receipt_id, user):
                     accession_range_id__in=range_ids
                 ).values_list("pk", flat=True)
             )
+            LaboratoryRecordChange.objects.filter(isolate_id__in=isolate_ids).delete()
             LaboratoryIdentificationCorrection.objects.filter(isolate_id__in=isolate_ids).delete()
             LaboratoryIdentification.objects.filter(isolate_id__in=isolate_ids).delete()
             LaboratoryBiobank.objects.filter(isolate_id__in=isolate_ids).delete()

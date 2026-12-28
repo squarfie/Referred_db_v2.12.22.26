@@ -1,0 +1,34 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block title %}Biobank box map{% endblock %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}">
+<style>
+.box-map{display:grid;grid-template-columns:repeat(var(--box-columns,9),minmax(100px,1fr));gap:6px;min-width:calc(var(--box-columns,9) * 106px)}
+.box-slot{border:1px solid #c8dfe7;border-radius:6px;padding:8px;min-height:94px;background:#f5fafc;color:#245164;font-size:12px}
+.box-slot.occupied{background:#e5f6f3;border-color:#84c8bb}.box-slot.conflict{background:#fff1db;border:2px solid #c4872c}
+.box-slot strong,.box-slot a,.box-slot small{display:block}.box-slot a{font-weight:600;overflow-wrap:anywhere}
+.box-map-scroll{overflow:auto;max-height:72vh}.box-selector{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.box-selector label{display:block}.box-selector select{max-width:100%;min-width:280px}.box-map-legend{font-size:13px;color:#466577}
+</style>
+{% endblock %}
+{% block content %}
+<main class="receiving-page">
+  <header class="receiving-hero"><div><h1>Biobank box map</h1><p class="receiving-hero-subtitle">Choose a box to see its saved vial positions.</p></div><a href="{% url 'laboratory_biobank_list' %}" class="btn btn-outline-light" data-native-navigation>Biobank inventory</a></header>
+  <div class="receiving-content"><section class="receiving-surface"><div class="receiving-card-body">
+    <form method="get" class="box-selector"><div><label for="map-box">Storage box</label><select id="map-box" name="box" class="form-control">
+      {% for box in boxes %}<option value="{{ box.id }}" {% if box.id == selected.id %}selected{% endif %}>{{ box.section }} · {{ box.box }}{% if box.location %} · {{ box.location }}{% endif %}{% if box.device %} · {{ box.device }}{% endif %} ({{ box.count }})</option>{% endfor %}
+    </select></div><button class="btn btn-primary" type="submit">View box</button></form>
+    {% if selected %}
+    <p class="box-map-legend">{{ selected.box }} · {{ selected.count }} stored records. Green = occupied · Pale = no saved record · Amber = shared / duplicate position.</p>
+    <div class="box-map-scroll" tabindex="0" aria-label="Box positions"><div class="box-map" style="--box-columns:{{ selected.columns }}">
+      {% for slot in positions %}<div class="box-slot {% if slot.records %}occupied{% endif %} {% if slot.duplicate %}conflict{% endif %}">
+        <strong>{{ slot.label }} {{ slot.position }}</strong>
+        {% for record in slot.records %}<a href="{% url 'laboratory_storage_detail' record.isolate.pk %}?next={{ request.get_full_path|urlencode }}">{{ record.isolate.accession_number }}</a><small>{{ record.organism }} · {{ record.date|date:'d M Y' }}</small>{% empty %}<small>No saved record</small>{% endfor %}
+        {% if slot.duplicate %}<small>Shared / duplicate position</small>{% endif %}
+      </div>{% endfor %}
+    </div></div>
+    {% else %}<p class="text-muted">No box positions have been saved yet.</p>{% endif %}
+  </div></section></div>
+</main>
+{% endblock %}

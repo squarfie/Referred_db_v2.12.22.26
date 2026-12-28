@@ -10,6 +10,7 @@ from .models import LaboratoryIsolate
 from .navigation import detail_url, return_url
 from .permissions import main_lab_required, lab_review_required, lab_worklist_required, can_access_main_lab
 from .workflow import WorkflowError, complete_lyophilization
+from .batch_banking import batch_banking_readiness
 
 
 @login_required
@@ -17,6 +18,14 @@ from .workflow import WorkflowError, complete_lyophilization
 def laboratory_storage_detail(request, isolate_id):
     item = get_object_or_404(LaboratoryIsolate.objects.select_related('biobank'), pk=isolate_id,
         status__in=('site_banked', 'biobanked', 'ready_for_biobank'), biobank__isnull=False)
+    if item.status == 'ready_for_biobank' and item.identification_source != 'site':
+        readiness = batch_banking_readiness(item.accession_range)
+        if not readiness['ready']:
+            from django.urls import reverse
+            messages.info(request, readiness['message'])
+            return redirect(reverse('laboratory_receiving_workspace', args=[
+                item.accession_range.laboratory_receiving.receipt.receiving_id]) +
+                '?final_tab=in_progress#final-processing')
     return render(request, 'laboratory/storage_detail.html', {
         'isolate': item, 'biobank': item.biobank, 'return_to': return_url(request),
         'storage_only': True,
@@ -55,7 +64,7 @@ def laboratory_proceed_lyophilization(request, isolate_id):
                     request.POST.get("date_lyophilized"),
                     request.user,
                 )
-            messages.success(request, 'Harvest and lyophilization recorded. Continue to final biobanking.')
+            messages.success(request, 'Lyophilization saved. Biobanking opens after every viable isolate in the batch is complete.')
         else:
             proceed_to_lyophilization(isolate_id, request.user)
             messages.success(request, 'Main Lab Final ID is available. Record harvest and lyophilization, then enter storage details.')

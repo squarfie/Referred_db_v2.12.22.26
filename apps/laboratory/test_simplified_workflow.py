@@ -302,6 +302,8 @@ class SimplifiedWorkflowTests(TestCase):
         self.assertEqual(bank.box_position, 'A1')
 
     def test_final_id_is_available_before_lyophilization_and_bench_a_only_banks(self):
+        self.accession.end_number = self.accession.start_number
+        self.accession.save(update_fields=['end_number'])
         item = self.isolate('id_testing', endorsed_at=self.now, acknowledged_at=self.now)
         service = self.services()
         service.record_identification(

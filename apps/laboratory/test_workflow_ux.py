@@ -26,7 +26,7 @@ class WorkflowUXTests(TestCase):
         response = self.client.get(batch_url + query)
         self.assertContains(response, isolate_url + query.replace("&", "&amp;"), html=False)
         response = self.client.get(isolate_url + query)
-        self.assertContains(response, batch_url + query, html=False)
+        self.assertContains(response, batch_url + query.replace('&', '&amp;'), html=False)
 
     def test_result_completion_needs_no_cassette_return(self):
         self.staff()
@@ -201,12 +201,12 @@ class WorkflowUXTests(TestCase):
             'laboratory_receiving_workspace', args=[self.receipt.receiving_id],
         ))
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, 'Manage Revival &amp; Site ID', html=False)
+        self.assertContains(page, 'Continue revival &amp; Site ID', html=False)
         self.assertNotContains(page, 'Review / Edit Saved Revival')
         self.assertContains(page, 'Open Batch')
         # The main Accessioning Actions column must not carry long workflow
         # blockers. Readiness is still checked on actual endorsement.
-        accession_section = page.content.decode('utf-8').split('id="accessioning"', 1)[1].split('id="organism-inventory"', 1)[0]
+        accession_section = page.content.decode('utf-8').split('id="accessioning"', 1)[1].split('id="revival"', 1)[0]
         self.assertNotIn('receiving-action-note', accession_section)
         self.assertNotIn('No new revived isolates are ready for endorsement.', accession_section)
 

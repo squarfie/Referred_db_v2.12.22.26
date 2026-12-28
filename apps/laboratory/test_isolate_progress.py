@@ -27,15 +27,15 @@ class IsolateProgressTests(TestCase):
     def step_map(self, isolate):
         return {step["key"]: step for step in isolate_worksheet_steps(isolate)["steps"]}
 
-    def test_pending_isolate_shows_six_steps_without_fabricated_completion(self):
+    def test_pending_isolate_shows_five_steps_without_fabricated_completion(self):
         isolate = self.make_isolate()
         progress = isolate_worksheet_steps(isolate)
         states = self.step_map(isolate)
-        self.assertEqual(progress["total"], 6)
+        self.assertEqual(progress["total"], 5)
         self.assertTrue(states["receiving"]["done"])
         self.assertTrue(states["accessioning"]["done"])
-        self.assertFalse(states["organisms"]["done"])
-        self.assertTrue(states["organisms"]["current"])
+        self.assertNotIn("organisms", states)
+        self.assertTrue(states["revival"]["current"])
         self.assertFalse(states["revival"]["done"])
         self.assertFalse(states["final"]["done"])
         self.assertFalse(states["dmu"]["done"])
@@ -45,7 +45,7 @@ class IsolateProgressTests(TestCase):
         self.assertContains(page, "Processing milestones")
         self.assertContains(page, "Revival &amp; Site ID")
         self.assertContains(page, "laboratory-isolate-progress.css")
-        self.assertContains(page, "2 / 6")
+        self.assertContains(page, "2 / 5")
         self.assertContains(page, "Print accession QR")
 
     def test_revival_requires_recorded_outcome_and_site_id(self):
@@ -60,7 +60,7 @@ class IsolateProgressTests(TestCase):
         isolate.revival_completed_at = now
         isolate.save(update_fields=("status", "revival_started_at", "revival_completed_at"))
         steps = self.step_map(isolate)
-        self.assertTrue(steps["organisms"]["done"])
+        self.assertNotIn("organisms", steps)
         self.assertFalse(steps["revival"]["done"])
         self.assertTrue(steps["revival"]["current"])
 

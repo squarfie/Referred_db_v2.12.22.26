@@ -209,6 +209,7 @@
           {{ ref_criteria_form.effective_to.label_tag }}
           {{ ref_criteria_form.effective_to }}
           {% for error in ref_criteria_form.effective_to.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          <small class="form-text text-muted">Effective dates use the referral date, including both endpoints.</small>
         </div>
       </div>
       <hr class="my-3">

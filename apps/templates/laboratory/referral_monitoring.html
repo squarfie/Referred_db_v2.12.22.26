@@ -202,7 +202,7 @@
             </tbody>
           </table>
         </div>
-        <p class="small text-muted mt-3 mb-0">Panel-based counts start from encoded enRIS and include saved count adjustments. Manually excluded isolates stay excluded on refresh. Edit these checks in Classify Isolates. Receiving and manual tagging totals remain separate.</p>
+        <p class="small text-muted mt-3 mb-0">Raw organism inventory counts all Raw records in the selected receipt year, using the selected ID stage. Panel-based counts use encoded enRIS and saved count adjustments. Manually excluded isolates stay excluded on refresh. Edit these checks in Classify Isolates. Receiving and manual tagging totals remain separate.</p>
         {% else %}
         {% if criterion or category or week or tag_status == "n439" %}<p class="small">Showing {% if tag_status == "n439" %}FOR N439 isolates{% elif criterion or category %}accessions contributing to the selected summary classification{% else %}isolates{% endif %}{% if week %} · {{ week }}{% endif %}. <a href="?tab=summary&amp;{{ common_query }}">Back to summary</a> · <a href="?tab=classify&amp;year={{ year }}&amp;stage={{ stage }}&amp;site={{ site|urlencode }}">Clear drill-down filters</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}

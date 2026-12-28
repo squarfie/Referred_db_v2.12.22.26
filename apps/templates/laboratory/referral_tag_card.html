@@ -1,7 +1,6 @@
-<section class="receiving-surface receiving-form-card mb-4" id="referral-tag">
-  <div class="receiving-card-header">
-    <h2>{{ tagging_stage_title }} criteria</h2>
-  </div>
+{% if tagging_choices or saved_referral_tags or other_referral_tags %}
+<details class="receiving-surface receiving-form-card mb-4" id="referral-tag">
+  <summary class="receiving-card-header">{{ tagging_stage_title }} · Manual referral tags</summary>
   <div class="receiving-card-body">
     {% for tag in other_referral_tags %}
       <p class="small mb-1"><strong>{{ tag.get_stage_display }}:</strong> {{ tag.organism_code|upper }} · {{ tag.report_label }}</p>
@@ -19,4 +18,5 @@
       <p class="text-muted mb-0">Not tagged.</p>
     {% endif %}
   </div>
-</section>
+</details>
+{% endif %}

@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 {% block title %}Laboratory Batch {{ accession.batch_number }}{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1">{% endblock stylesheets %}
+{% block stylesheets %}<link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}?v=20261126-undo-icons-1"><link rel="stylesheet" href="{% static 'assets/css/laboratory-workflow.css' %}?v=1">{% endblock stylesheets %}
 {% block content %}
 <main class="receiving-page">
   <header class="receiving-hero">
@@ -19,8 +19,8 @@
   </header>
   <div class="receiving-content">
     <section class="receiving-surface receiving-card">
-      <div class="receiving-card-header"><h2>Isolates in this batch</h2>
-      <p>{% if area == 'processing' and not show_history %}Bench A records revival and the Site ID from the sentinel referral form. These are pre-handoff tasks only. Isolates leave this worklist when Main Lab testing begins; subsequent processing takes place in Step 5 of the Receiving Worksheet.{% else %}Review accession history and recorded actions. Main Lab identification and Final ID entry occur in the Main Laboratory workspace.{% endif %}</p></div>
+      <div class="receiving-card-header"><h2>{% if area == 'biobank' %}Batch biobanking{% else %}Isolates in this batch{% endif %}</h2>
+      <p>{% if area == 'biobank' %}Batch lyophilization is complete. Record each isolate's storage location.{% elif area == 'processing' and not show_history %}Record revival and Site ID for each isolate, then endorse the ready batch to Main Lab.{% else %}Review accession history and recorded actions. Main Lab identification and Final ID entry occur in the Main Laboratory workspace.{% endif %}</p></div>
       <div class="receiving-card-body">
         {% if area == 'processing' %}
         <div class="d-flex justify-content-end mb-3">
@@ -68,8 +68,20 @@
           {% else %}<p>{{ id_handoff.reason }} <a href="{% url 'laboratory_receiving_workspace' accession.laboratory_receiving.receipt.receiving_id %}#accessioning">Review batch readiness</a></p>{% endif %}
         </div>
         {% endif %}
+        {% if area == 'biobank' %}
         <div class="table-responsive"><table class="table receiving-table">
-        <thead><tr><th>Accession</th><th>Workflow status</th><th>Site-reported ID</th><th>Main Lab results</th><th>ID returned / by</th><th>Banking ID / source</th><th>Next action / owner</th><th class="receiving-nowrap">Action</th></tr></thead>
+          <thead><tr><th>Accession</th><th>Main Lab Final ID</th><th>Date lyophilized</th><th>Storage status</th><th>Action</th></tr></thead>
+          <tbody>{% for isolate in isolates %}<tr>
+            <td><strong>{{ isolate.accession_number }}</strong></td>
+            <td>{{ isolate.approved_organism_code }} · {{ isolate.final_organism }}</td>
+            <td>{{ isolate.biobank.date_lyophilized|date:'M j, Y'|default:'—' }}</td>
+            <td>{% if isolate.status == 'biobanked' %}Banked{% elif isolate.status == 'non_viable' %}Closed · non-viable{% else %}Storage to record{% endif %}</td>
+            <td>{% if isolate.status != 'non_viable' %}<a class="btn btn-sm btn-primary" href="{% url 'laboratory_isolate_detail' isolate.pk %}?area=biobank&amp;next={{ request.get_full_path|urlencode }}#biobank">{% if isolate.status == 'biobanked' %}View storage{% else %}Record storage{% endif %}</a>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}
+        <div class="table-responsive"><table class="table receiving-table">
+        <thead><tr><th>Accession</th><th>Workflow status</th><th>Site-reported ID</th>{% if area != 'processing' or show_history %}<th>Main Lab results</th><th>ID returned / by</th><th>Banking ID / source</th>{% endif %}<th>Next action / owner</th><th class="receiving-nowrap">Action</th></tr></thead>
         <tbody>
         {% for isolate in isolates %}
         <tr>
@@ -81,16 +93,20 @@
             {% else %}<span class="badge badge-warning">Revival Outcome to Record</span>{% endif %}
           {% else %}<span class="badge badge-light">{{ isolate.get_status_display }}</span>{% endif %}</td>
           <td>{% if isolate.reported_site_id %}{{ isolate.reported_site_id.0 }} &middot; {{ isolate.reported_site_id.1 }}{% else %}<span class="text-muted">Not recorded</span>{% endif %}</td>
+          {% if area != 'processing' or show_history %}
           <td>{{ isolate.identifications.count }}</td>
           <td>{% if isolate.returned_at %}{{ isolate.returned_at|date:"M j, Y g:i A" }}<span class="receiving-site-name">{% if isolate.returned_by %}{{ isolate.returned_by.get_full_name|default:isolate.returned_by.username }}{% else %}—{% endif %}</span>{% else %}<span class="text-muted">Pending</span>{% endif %}</td>
           <td>{{ isolate.final_organism|default:"Pending identification" }}{% if isolate.identification_source %}<span class="receiving-site-name">{{ isolate.get_identification_source_display }}</span>{% endif %}</td>
+          {% endif %}
           <td><strong>{{ isolate.next_action.label }}</strong><span class="receiving-site-name">{{ isolate.next_action.owner }}</span>{% if not isolate.next_action.allowed %}<span class="small text-muted">Assigned to another role</span>{% endif %}</td>
           <td class="receiving-nowrap"><a class="btn btn-sm {% if isolate.next_action.allowed %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'laboratory_isolate_detail' isolate.pk %}?area={{ area }}{% if show_history %}&amp;history=1{% endif %}&amp;next={{ return_to|urlencode }}#{{ isolate.next_action.section }}"><i class="fas {% if isolate.next_action.allowed %}fa-folder-open{% else %}fa-eye{% endif %} mr-1" aria-hidden="true"></i>{% if isolate.next_action.allowed %}Open Isolate{% else %}View Isolate{% endif %}</a></td>
         </tr>
-        {% empty %}<tr><td colspan="8" class="receiving-empty"><i class="fas fa-vial" aria-hidden="true"></i>{% if area == 'processing' and not show_history %}No isolates need revival or Site ID preparation in this batch. Check Step 5 for later-stage work.{% else %}No isolate records available for this batch.{% endif %}</td></tr>{% endfor %}
+        {% empty %}<tr><td colspan="8" class="receiving-empty"><i class="fas fa-vial" aria-hidden="true"></i>{% if area == 'processing' and not show_history %}No isolates need revival or Site ID preparation in this batch. Open Final Processing on the worksheet for later-stage work.{% else %}No isolate records available for this batch.{% endif %}</td></tr>{% endfor %}
         </tbody></table></div>
+        {% endif %}
       </div>
     </section>
   </div>
 </main>
 {% endblock content %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock javascripts %}

@@ -48,12 +48,14 @@ class ReferralTagTests(TestCase):
         response = self.client.get(url, {'year': 2026, 'tab': 'classify'})
         rows = response.context['automatic_rows']
         row = next(item for item in rows if item['id'] == raw.pk)
-        self.assertContains(response, f'name="raw_n439_{raw.pk}"')
-        self.assertEqual(row['n439_id'], self.isolate.pk)
+        pk = self.isolate.pk
+        self.assertContains(response, f'name="n439_{pk}"', count=1)
+        self.assertNotContains(response, f'name="raw_n439_{raw.pk}"')
+        self.assertEqual(row['n439_id'], pk)
+        self.assertEqual(len(response.context['unified_rows']), 1)
         before_events = ReceivingEvent.objects.count()
         data = {'auto_row': [raw.pk], f'auto_original_{raw.pk}': row['original'],
-            f'raw_original_n439_{raw.pk}': '0', f'raw_n439_isolate_{raw.pk}': self.isolate.pk,
-            f'raw_n439_{raw.pk}': '1'}
+                'matrix_row': [pk], f'original_{pk}': '', f'original_n439_{pk}': '0', f'n439_{pk}': '1'}
         save_url = reverse('laboratory_referral_monitoring_matrix_save') + '?year=2026&stage=referral'
         self.assertEqual(self.client.post(save_url, data).status_code, 302)
         self.isolate.refresh_from_db()
@@ -61,10 +63,9 @@ class ReferralTagTests(TestCase):
         self.assertEqual(ReceivingEvent.objects.count(), before_events + 1)
         summary = self.client.get(url, {'year': 2026})
         self.assertEqual(summary.context['receiving_rows'][3]['total'], 1)
-        # Both rendered views submit matching values; the source tag updates once.
-        data.update({'matrix_row': [self.isolate.pk], f'original_{self.isolate.pk}': '',
-            f'original_n439_{self.isolate.pk}': '1', f'raw_original_n439_{raw.pk}': '1'})
-        data.pop(f'raw_n439_{raw.pk}')
+        # The unified row submits one receiving-side checkbox for both sources.
+        data[f'original_n439_{pk}'] = '1'
+        data.pop(f'n439_{pk}')
         self.assertEqual(self.client.post(save_url, data).status_code, 302)
         self.isolate.refresh_from_db()
         self.assertFalse(self.isolate.for_n439)
@@ -247,7 +248,7 @@ class ReferralTagTests(TestCase):
         legacy.delete()
         response = self.client.get(url, {"year": 2026, "tab": "classify", "stage": "referral"})
         self.assertNotContains(response, 'alert alert-warning')
-        self.assertContains(response, 'Open a section, tick or untick its criteria')
+        self.assertContains(response, 'Tick or untick criteria, then save')
         self.assertEqual(response.context["matrix_categories"], [])
         self.assertEqual(response.context["matrix_status_messages"], ["No referral criteria configured for KPN."])
         self.assertNotContains(response, 'class="matrix-checkbox"')
@@ -471,8 +472,8 @@ class ReferralTagTests(TestCase):
         self.assertContains(response, f'name="original_n439_{pk}"', count=1)
         self.assertContains(response, f'name="n439_{pk}"', count=1)
         self.assertContains(response, f'name="criterion_{pk}"', count=4)
-        self.assertContains(response, 'data-referral-category="survey-test"')
-        self.assertContains(response, 'data-referral-category="new-test"')
+        self.assertContains(response, 'title="Survey test ·')
+        self.assertContains(response, 'title="New category ·')
         self.assertContains(response, "Save All Changes")
 
         save_url = reverse("laboratory_referral_monitoring_matrix_save") + "?stage=referral&year=2026"
@@ -513,32 +514,17 @@ class ReferralTagTests(TestCase):
         self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["eligible"])
         self.assertFalse(cards["new-test"]["rows"][0]["cells"][0]["editable"])
 
-    def test_classification_accordion_opens_only_relevant_card(self):
-        from html.parser import HTMLParser
-
-        class AccordionMarkup(HTMLParser):
-            def __init__(self):
-                super().__init__()
-                self.cards = []
-                self.save_buttons = []
-
-            def handle_starttag(self, tag, attrs):
-                attrs = dict(attrs)
-                if tag == "details" and "ref-class-card" in attrs.get("class", "").split():
-                    self.cards.append(attrs)
-                if tag == "button" and attrs.get("form") == "classification-matrix":
-                    self.save_buttons.append(attrs)
-
-        def inspect(response):
-            self.assertEqual(response.status_code, 200)
-            markup = AccordionMarkup()
-            markup.feed(response.content.decode())
-            self.assertEqual({card.get("name") for card in markup.cards},
-                             {"referral-classification-cards"})
-            self.assertEqual(sum("open" in card for card in markup.cards), 1)
-            self.assertEqual(len(markup.save_buttons), 1)
-            self.assertEqual(markup.save_buttons[0].get("type"), "submit")
-            return next(card for card in markup.cards if "open" in card)
+    def test_classification_drilldowns_keep_one_unified_matrix(self):
+        def inspect(response, expected):
+            self.assertContains(response, 'id="classification-matrix"', count=1)
+            self.assertContains(response, 'form="classification-matrix"', count=expected)
+            self.assertContains(response, 'data-matrix-isolate=', count=expected)
+            if expected:
+                self.assertContains(response, f'name="n439_{self.isolate.pk}"', count=1)
+                self.assertContains(response, f'name="criterion_{self.isolate.pk}" value="{self.referral.pk}"')
+                self.assertContains(response, 'title="Accordion test ·')
+            else:
+                self.assertNotContains(response, f'name="n439_{self.isolate.pk}"')
 
         category = ReferralCategory.objects.create(code="accordion-test", label="Accordion test")
         self.referral.category = category
@@ -549,14 +535,9 @@ class ReferralTagTests(TestCase):
         self.post_tag("referral", self.referral)
         url = reverse("laboratory_referral_monitoring")
         query = {"year": 2026, "tab": "classify", "stage": "referral"}
-        default = inspect(self.client.get(url, query))
-        self.assertNotIn("data-referral-category", default)
-        for selection in ({"category": category.code}, {"criterion": self.referral.pk}):
-            opened = inspect(self.client.get(url, {**query, **selection}))
-            self.assertEqual(opened["data-referral-category"], category.code)
-        n439 = inspect(self.client.get(url, {**query, "tag_status": "n439"}))
-        self.assertNotIn("data-referral-category", n439)
-        continued = inspect(self.client.get(url, {**query, "open_card": "category:" + category.code}))
-        self.assertEqual(continued["data-referral-category"], category.code)
-        invalid = inspect(self.client.get(url, {**query, "open_card": "category:missing"}))
-        self.assertNotIn("data-referral-category", invalid)
+        for selection in ({}, {"category": category.code}, {"criterion": self.referral.pk},
+                          {"tag_status": "n439"}, {"open_card": "category:" + category.code},
+                          {"open_card": "category:missing"}):
+            with self.subTest(selection=selection):
+                inspect(self.client.get(url, {**query, **selection}), 1)
+        inspect(self.client.get(url, {**query, "tag_status": "untagged"}), 0)

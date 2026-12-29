@@ -43,15 +43,24 @@ class ReceiptWorkflowTabsTests(TestCase):
 
     def test_dmu_created_matching_batch_is_excluded_without_laboratory_link(self):
         from apps.home.services.batch_creation import create_referred_batch
+        from apps.home.services.batch_creation import BatchCreationError
         accession = self.create_pending_accession()
         dmu = User.objects.create_user('dmu-batch-creator')
         dmu.groups.add(Group.objects.get_or_create(name='DMU Encoder')[0])
-        create_referred_batch(
-            site_code=self.receipt.site.SiteCode, referral_date=accession.date_referred,
-            start_number=accession.start_number, end_number=accession.end_number,
-            batch_number=accession.batch_number, total_batches=accession.total_batches,
-            created_by=dmu,
-        )
+        with self.assertRaisesMessage(BatchCreationError, 'endorsed and confirmed'):
+            create_referred_batch(
+                site_code=self.receipt.site.SiteCode, referral_date=accession.date_referred,
+                start_number=accession.start_number, end_number=accession.end_number,
+                batch_number=accession.batch_number, total_batches=accession.total_batches,
+                created_by=dmu,
+            )
+        self.assertIn(self.receipt.pk, self.ids('pending_batch'))
+        # Historical batches may have been created before the laboratory range existed.
+        from apps.home.models import Batch_Table
+        from apps.home.services.batch_creation import build_batch_code
+        code = build_batch_code(self.receipt.site.SiteCode, accession.date_referred, 1, 1, '0001-0005')
+        Batch_Table.objects.create(bat_Batch_Code=code, bat_Referral_Date=accession.date_referred,
+                                   bat_RefNo='0001-0005', bat_BatchNo='1', bat_Total_batch='1', bat_SiteCode=self.receipt.site.SiteCode)
         accession.refresh_from_db()
         self.assertIsNone(accession.batch_id)
         self.assertNotIn(self.receipt.pk, self.ids('pending_batch'))
@@ -67,7 +76,6 @@ class ReceiptWorkflowTabsTests(TestCase):
         self.assertIn(self.receipt.pk, self.ids('pending_batch'))
 
     def test_receipt_stays_pending_until_every_range_has_a_batch(self):
-        from apps.home.services.batch_creation import create_referred_batch
         from apps.laboratory.models import LaboratoryAccession
         first = self.create_pending_accession()
         self.lab_record.total_isolates_received = 10
@@ -77,13 +85,18 @@ class ReceiptWorkflowTabsTests(TestCase):
             laboratory_receiving=self.lab_record, date_referred=first.date_referred,
             start_number=6, end_number=10, batch_number=1, total_batches=1,
         )
+        from apps.receiving.prebatch import endorse_accession_to_dmu, confirm_dmu_accession, create_dmu_batch
+        from apps.home.permissions import ROLE_ENCODER
+        dmu = User.objects.create_user('range-encoder')
+        dmu.groups.add(Group.objects.get_or_create(name=ROLE_ENCODER)[0])
         for index, accession in enumerate((first, second)):
-            create_referred_batch(
-                site_code=self.receipt.site.SiteCode, referral_date=accession.date_referred,
-                start_number=accession.start_number, end_number=accession.end_number,
-                batch_number=accession.batch_number, total_batches=accession.total_batches,
-                created_by=self.lab_user,
-            )
+            for number in accession.accession_numbers:
+                LaboratoryIsolate.objects.create(accession_range=accession, accession_number=number,
+                                                status=LaboratoryIsolate.Status.NON_VIABLE)
+            handoff = endorse_accession_to_dmu(accession_id=accession.pk, user=self.lab_user)
+            self.assertIn(self.receipt.pk, self.ids('pending_batch'))
+            confirm_dmu_accession(handoff_id=handoff.pk, user=dmu)
+            create_dmu_batch(handoff_id=handoff.pk, user=dmu)
             self.assertEqual(self.receipt.pk in self.ids('pending_batch'), index == 0)
 
     def test_receipt_moves_from_handoff_through_id_and_processing_to_complete(self):
@@ -191,7 +204,6 @@ class ReceiptWorkflowTabsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         counts = {task['key']: task['count'] for task in response.context['stage_filters']}
         self.assertEqual(counts, {
-            'receipt': 0,
             'accessioning': 1,
             'processing': 0,
             'lyophilization': 0,

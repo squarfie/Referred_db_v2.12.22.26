@@ -19,10 +19,11 @@ class SiteInventoryTests(TestCase):
         prepare_revival(accession.pk, self.lab_user)
         return accession.isolate_records.first()
 
-    def test_inventory_has_inline_add_row_within_existing_range(self):
+    def test_worksheet_omits_manual_inventory_entry(self):
         self.create_pending_accession()
         page = self.client.get(reverse('laboratory_receiving_workspace', args=[self.receipt.receiving_id]))
-        self.assertContains(page, 'Add row')
+        self.assertNotContains(page, 'data-add-inventory-row')
+        self.assertNotContains(page, 'name="organism_ECO"')
 
     def test_additional_rows_share_the_range_limit_and_survive_matrix_saves(self):
         accession = self.create_pending_accession()
@@ -35,7 +36,7 @@ class SiteInventoryTests(TestCase):
         self.client.post(reverse('laboratory_organism_matrix_save', args=[accession.pk]), {'organism_HA': '4'})
         self.assertEqual(accession.organism_counts.get().organism_code, 'ECO')
         self.client.post(reverse('laboratory_organism_matrix_save', args=[accession.pk]), {'organism_HA': '1'})
-        self.assertEqual(accession.organism_counts.get().count, 1)
+        self.assertEqual(dict(accession.organism_counts.values_list('organism_code', 'count')), {'ECO': 2, 'HA': 1})
         self.assertEqual(accession.additional_organism_counts.get().count, 2)
 
     def test_added_rows_are_editable_and_included_in_register_totals(self):

@@ -55,6 +55,7 @@ def filters(request):
         "organism": request.GET.get("organism", "").strip()[:20],
         "q": request.GET.get("q", "").strip()[:100],
         "tag_status": request.GET.get("tag_status", ""),
+        "automatic_rule": request.GET.get("automatic_rule", "").strip()[:60],
         "criterion": request.GET.get("criterion", ""),
         "category": request.GET.get("category", "").strip()[:100],
         "open_card": request.GET.get("open_card", "").strip()[:40],
@@ -358,9 +359,9 @@ def monitoring(request):
                 continue
             if category.get('automatic'):
                 for item in [category, *category['rows']]:
-                    params = {**common, 'tab': 'pan_s'}
+                    params = {**common, 'tab': 'classify', 'tag_status': 'automatic'}
                     if item is not category:
-                        params['rule'] = item['id']
+                        params['automatic_rule'] = item['id']
                     item['total_url'] = '?' + urlencode(params) if item['total'] else ''
                     item['display_cells'] = [{'code': code, 'count': count,
                         'url': '?' + urlencode({**params, 'site': code}) if count else ''}
@@ -370,7 +371,7 @@ def monitoring(request):
             for row in category["rows"]:
                 drilldown(row, {"criterion": row["id"]})
         unique = {"total": sum(unique_counts), "counts": unique_counts}
-        drilldown(unique, {"tag_status": "tagged"})
+        drilldown(unique, {"tag_status": "manual"})
         context.update(groups=groups, columns=columns, receiving_rows=rows, categories=categories,
                        unique_counts=unique_counts, unique_total=sum(unique_counts), unique_row=unique)
     else:
@@ -398,14 +399,23 @@ def monitoring(request):
             auto_qs = auto_qs.filter(Q(AccessionNo__icontains=f['q']) | Q(Batch_Code__icontains=f['q']))
         if f['tag_status'] == 'n439' or f['category'] or f['criterion']:
             auto_qs = auto_qs.filter(AccessionNo__in=qs.values('accession_number'))
-        if f['tag_status'] in ('tagged', 'untagged'):
-            # Count saved tags and live panel matches before pagination, including
-            # historical Raw accessions with no corresponding receiving record.
+        if f['tag_status'] == 'manual':
+            # The manual Summary total excludes all automatic-only matches.
+            qs = qs.filter(pk__in=tagged.values('isolate_id'))
+            auto_qs = auto_qs.filter(AccessionNo__in=qs.values('accession_number'))
+        elif f['tag_status'] in ('tagged', 'untagged', 'automatic'):
+            # Evaluate the same full reporting cohort as Summary before pagination.
+            # A search, selected rule, or page must not restart quota selection.
             _, matches = automatic_pan_s(f)
+            if f['tag_status'] == 'automatic' and f['automatic_rule']:
+                matches = [record for record in matches if record['rule_id'] == f['automatic_rule']]
             matched_ids = {record['id'] for record in matches}
             manual_keys = qs.filter(pk__in=tagged.values('isolate_id')).values('accession_number')
             auto_keys = auto_qs.filter(pk__in=matched_ids).values('AccessionNo')
-            if f['tag_status'] == 'tagged':
+            if f['tag_status'] == 'automatic':
+                qs = qs.filter(accession_number__in=auto_keys)
+                auto_qs = auto_qs.filter(pk__in=matched_ids)
+            elif f['tag_status'] == 'tagged':
                 qs = qs.filter(Q(pk__in=tagged.values('isolate_id')) | Q(accession_number__in=auto_keys))
                 auto_qs = auto_qs.filter(Q(pk__in=matched_ids) | Q(AccessionNo__in=manual_keys))
             else:
@@ -419,6 +429,12 @@ def monitoring(request):
         raw_items = list(auto_qs.filter(AccessionNo__in=keys).order_by('AccessionNo', 'pk'))
         auto_columns, _, auto_rows = automatic_pan_s(f, matrix=True, raw_ids=[row.pk for row in raw_items])
         context.update(automatic_columns=auto_columns, automatic_rows=auto_rows, automatic_page=page)
+        if f['tag_status'] == 'automatic':
+            context['automatic_rule_label'] = next(
+                (column['label'] for column in auto_columns if column['id'] == f['automatic_rule']), '')
+            if not f['organism'] and not f['q']:
+                context['automatic_detail_query'] = urlencode(
+                    {**common, 'tab': 'pan_s', 'rule': f['automatic_rule']})
         context["page"] = page
         context["class_rows"] = [
             {"isolate": item, **referral_tag_context(item, f["stage"], context["can_edit"])}

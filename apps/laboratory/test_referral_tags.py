@@ -435,6 +435,40 @@ class ReferralTagTests(TestCase):
         self.assertEqual(invalid.context["week"], "")
         self.assertEqual(invalid.context["week_options"], [])
 
+    def test_historical_inventory_audit_reconciles_without_writes(self):
+        from io import StringIO
+        from django.core.management import call_command
+        receipt = self.isolate.accession_range.laboratory_receiving.receipt
+        receipt.site = SiteData.objects.create(SiteCode="CRH", SiteName="Audit site")
+        receipt.save(update_fields=["site"])
+        self.isolate.for_n439 = True
+        self.isolate.save(update_fields=["for_n439"])
+        year = receipt.lab_date_received.year
+        Referred_Data.objects.create(AccessionNo=self.isolate.accession_number,
+            SiteCode="CRH", Site_Org="kpn", Referral_Date=receipt.lab_date_received)
+        Referred_Data.objects.create(AccessionNo="AUDIT-LEGACY",
+            SiteCode="CRH", Referral_Date=date(year, 8, 1))
+        Referred_Data.objects.create(AccessionNo="AUDIT-NO-SITE",
+            Referral_Date=date(year, 8, 1))
+        Referred_Data.objects.create(AccessionNo="AUDIT-UNDATED", SiteCode="CRH")
+        before = list(Referred_Data.objects.order_by("pk").values())
+        events = ReceivingEvent.objects.count()
+        output = StringIO()
+        call_command("audit_historical_inventory", year=year, stdout=output)
+        lines = output.getvalue().splitlines()
+        header = next(line for line in lines if line.startswith("site\t")).split("\t")
+        totals = next(line for line in lines if line.startswith("TOTAL\t")).split("\t")
+        counts = dict(zip(header[1:], map(int, totals[1:])))
+        for key, expected in {"raw": 2, "raw_linked": 1, "raw_without_lab_link": 1,
+                              "summary_raw": 2, "inventory_raw": 2, "n439": 1,
+                              "summary_n439": 1, "site_id_blank": 1}.items():
+            self.assertEqual(counts[key], expected, key)
+        self.assertIn(f"Raw records excluded for blank site in {year}: 1", lines)
+        self.assertIn("Raw records with no usable reporting date (all years): 1", lines)
+        self.assertNotIn("AUDIT-LEGACY", output.getvalue())
+        self.assertEqual(before, list(Referred_Data.objects.order_by("pk").values()))
+        self.assertEqual(events, ReceivingEvent.objects.count())
+
     def test_raw_inventory_includes_legacy_and_linked_records_and_separate_exports(self):
         receipt = self.isolate.accession_range.laboratory_receiving.receipt
         receipt.site = SiteData.objects.create(SiteCode="CRH", SiteName="Week one site")

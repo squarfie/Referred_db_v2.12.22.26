@@ -119,6 +119,20 @@
 @media (max-width: 575px) {
   .ref-monitor-filters, .ref-monitor-filters--summary { grid-template-columns: minmax(0,1fr); }
 }
+.ref-monitor-filters--inventory { display:flex; flex-wrap:wrap; align-items:flex-end; overflow:visible; }
+.ref-monitor-filters--inventory .ref-monitor-field { flex:1 1 140px; max-width:230px; }
+.ref-monitor-filters--inventory .ref-monitor-field:first-of-type { flex:0 1 110px; }
+.ref-monitor-filters--inventory .ref-monitor-filter-actions { flex:0 0 auto; }
+.ref-inventory-inline-total { margin-left:auto; align-self:center; min-width:170px; padding:.4rem .85rem; }
+.ref-inventory-inline-total strong { font-size:1.5rem; line-height:1.2; }
+@media (max-width:900px) {
+  .ref-monitor-filters--inventory .ref-monitor-field { max-width:none; }
+}
+@media (max-width:575px) {
+  .ref-monitor-filters--inventory .ref-monitor-field,
+  .ref-monitor-filters--inventory .ref-monitor-field:first-of-type { flex:1 1 100%; }
+  .ref-inventory-inline-total { flex:1 1 100%; margin-left:0; }
+}
 </style>
 {% endblock %}
 {% block content %}
@@ -140,7 +154,7 @@
         <a class="receiving-tab {% if tab == 'inventory' %}active{% endif %}" href="?tab=inventory&amp;{{ common_query }}">Raw Organism Inventory</a>
       </nav>
       <div class="receiving-card-body">
-        <form method="get" class="ref-monitor-filters{% if tab != 'classify' %} ref-monitor-filters--summary{% endif %}">
+        <form method="get" class="ref-monitor-filters{% if tab != 'classify' %} ref-monitor-filters--summary{% endif %}{% if tab == 'inventory' %} ref-monitor-filters--inventory{% endif %}">
           <input type="hidden" name="tab" value="{{ tab }}">
           <div class="ref-monitor-field"><label for="ref-year">Receipt year</label><input class="form-control" type="number" min="1900" max="2100" name="year" id="ref-year" value="{{ year }}"></div>
           <div class="ref-monitor-field"><label for="ref-stage">Classification stage</label><select class="form-control" name="stage" id="ref-stage"><option value="referral" {% if stage == 'referral' %}selected{% endif %}>Referable — Site ID</option><option value="confirmatory" {% if stage == 'confirmatory' %}selected{% endif %}>Confirmatory — ARSRL ID</option></select></div>
@@ -158,15 +172,24 @@
           <div class="ref-monitor-field"><label for="ref-page-size">Rows per page</label><select class="form-control" id="ref-page-size" name="page_size">{% for size in page_size_options %}<option value="{{ size }}" {% if size == page_size %}selected{% endif %}>{{ size }}</option>{% endfor %}</select></div>
           {% endif %}
           <div class="ref-monitor-filter-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Apply</button></div>
+          {% if tab == 'inventory' %}
+          {% for row in receiving_rows %}
+          {% if row.raw_inventory %}
+          <div class="ref-summary-card raw-inventory-summary ref-inventory-inline-total"><span>{{ row.label }}</span><strong>{{ row.total }}</strong></div>
+          {% endif %}
+          {% endfor %}
+          {% endif %}
         </form>
         {% if tab != 'classify' %}
+        {% if tab == 'summary' %}
         <div class="ref-summary-cards" aria-label="Reporting totals">
           {% for row in receiving_rows %}
-          {% if tab == 'inventory' or not row.raw_inventory %}
+          {% if not row.raw_inventory %}
           <div class="ref-summary-card{% if row.raw_inventory %} raw-inventory-summary{% endif %}"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
           {% endif %}
           {% endfor %}
         </div>
+        {% endif %}
         <div class="ref-summary-toolbar">
           <h2>{% if tab == "inventory" %}Raw organism inventory{% else %}Summary by sentinel site{% endif %} <small class="text-muted">· {{ week|default:"All groups" }}{% if site %} · {{ site }}{% endif %}</small></h2>
           <details class="d-inline-block export-menu position-relative">

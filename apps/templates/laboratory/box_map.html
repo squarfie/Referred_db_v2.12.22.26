@@ -8,6 +8,7 @@
 .box-slot{border:1px solid #c8dfe7;border-radius:6px;padding:8px;min-height:94px;background:#f5fafc;color:#245164;font-size:12px}
 .box-slot.occupied{background:#e5f6f3;border-color:#84c8bb}.box-slot.conflict{background:#fff1db;border:2px solid #c4872c}
 .box-slot strong,.box-slot a,.box-slot small{display:block}.box-slot a{font-weight:600;overflow-wrap:anywhere}
+.box-organism-name{font-size:12px;font-style:italic;overflow-wrap:anywhere}
 .box-map-scroll{overflow:auto;max-height:72vh}.box-selector{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .box-selector label{display:block}.box-selector select{max-width:100%;min-width:280px}.box-map-legend{font-size:13px;color:#466577}
 </style>
@@ -24,7 +25,7 @@
     <div class="box-map-scroll" tabindex="0" aria-label="Box positions"><div class="box-map" style="--box-columns:{{ selected.columns }}">
       {% for slot in positions %}<div class="box-slot {% if slot.records %}occupied{% endif %} {% if slot.duplicate %}conflict{% endif %}">
         <strong>{{ slot.label }} {{ slot.position }}</strong>
-        {% for record in slot.records %}<a href="{% url 'laboratory_storage_detail' record.isolate.pk %}?next={{ request.get_full_path|urlencode }}">{{ record.isolate.accession_number }}</a><small>{{ record.organism }} · {{ record.date|date:'d M Y' }}</small>{% empty %}<small>No saved record</small>{% endfor %}
+        {% for record in slot.records %}<a href="{% url 'laboratory_storage_detail' record.isolate.pk %}?next={{ request.get_full_path|urlencode }}">{{ record.isolate.accession_number }}</a><small>{{ record.organism }} · {{ record.date|date:'d M Y' }}</small>{% if record.organism_name %}<small class="box-organism-name">{{ record.organism_name }}</small>{% endif %}{% empty %}<small>No saved record</small>{% endfor %}
         {% if slot.duplicate %}<small>Shared / duplicate position</small>{% endif %}
       </div>{% endfor %}
     </div></div>

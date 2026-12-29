@@ -10,7 +10,10 @@
 .box-slot strong,.box-slot a,.box-slot small{display:block}.box-slot a{font-weight:600;overflow-wrap:anywhere}
 .box-organism-name{font-size:12px;font-style:italic;overflow-wrap:anywhere}
 .box-map-scroll{overflow:auto;max-height:72vh}.box-selector{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.box-selector label{display:block}.box-selector select{max-width:100%;min-width:280px}.box-map-legend{font-size:13px;color:#466577}
+.box-selector label{display:block}.box-selector select{max-width:100%;min-width:280px}.box-map-legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;margin:0 0 14px;background:#f0f7fa;border:1px solid #c8dfe7;border-left:4px solid #167e91;border-radius:6px;color:#245164;font-size:13px}
+.box-map-summary,.box-map-keys,.box-map-keys span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.box-map-summary strong{font-size:16px}.box-map-summary span{font-weight:600}.box-map-keys{gap:16px}.box-map-keys span{font-weight:600}
+.box-key{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #c8dfe7;flex-shrink:0}.box-key.occupied{background:#e5f6f3;border-color:#84c8bb}.box-key.empty{background:#f5fafc}.box-key.conflict{background:#fff1db;border-color:#c4872c}
 </style>
 {% endblock %}
 {% block content %}
@@ -21,7 +24,14 @@
       {% for box in boxes %}<option value="{{ box.id }}" {% if box.id == selected.id %}selected{% endif %}>{{ box.section }} · {{ box.box }}{% if box.location %} · {{ box.location }}{% endif %}{% if box.device %} · {{ box.device }}{% endif %} ({{ box.count }})</option>{% endfor %}
     </select></div><button class="btn btn-primary" type="submit">View box</button></form>
     {% if selected %}
-    <p class="box-map-legend">{{ selected.box }} · {{ selected.count }} stored records. Green = occupied · Pale = no saved record · Amber = shared / duplicate position.</p>
+    <div class="box-map-legend">
+      <div class="box-map-summary"><strong>{{ selected.box }}</strong><span>{{ selected.count }} stored record{{ selected.count|pluralize }}</span></div>
+      <div class="box-map-keys" aria-label="Storage position legend">
+        <span><i class="box-key occupied" aria-hidden="true"></i>Occupied</span>
+        <span><i class="box-key empty" aria-hidden="true"></i>No saved record</span>
+        <span><i class="box-key conflict" aria-hidden="true"></i>Shared / duplicate position</span>
+      </div>
+    </div>
     <div class="box-map-scroll" tabindex="0" aria-label="Box positions"><div class="box-map" style="--box-columns:{{ selected.columns }}">
       {% for slot in positions %}<div class="box-slot {% if slot.records %}occupied{% endif %} {% if slot.duplicate %}conflict{% endif %}">
         <strong>{{ slot.label }} {{ slot.position }}</strong>

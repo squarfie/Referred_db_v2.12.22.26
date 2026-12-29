@@ -203,6 +203,57 @@ class PanSTests(TestCase):
         self.assertFalse(PanelCountOverride.objects.exists())
         self.assertFalse(LaboratoryReferralTag.objects.exists())
 
+    def test_summary_links_open_exact_checked_matrix_cohort_after_first_page(self):
+        self.result('CIP')
+        self.result('MEM')
+        # Many earlier accessions are not qualifying; the default first page
+        # is not evidence that the report has no automatic matches.
+        Referred_Data.objects.bulk_create([
+            Referred_Data(AccessionNo=f'A-{index:03}', Batch_id=self.raw.Batch_id,
+                SiteCode='CRH', Site_Org='eco', Referral_Date=date(2026, 5, 1))
+            for index in range(26)
+        ])
+        other = self.matching_raw('OTHER-SITE', date(2026, 5, 1), site='ONP')
+        excluded = self.matching_raw('EXCLUDED', date(2026, 5, 1))
+        PanelCountOverride.objects.create(raw=excluded, stage='referral', panel=self.panel,
+            included=False, updated_by=self.user)
+        rejected = self.matching_raw('RESISTANT', date(2026, 5, 1))
+        rejected.antibiotic_entries.filter(ab_Abx='MEM').update(ab_MIC_enRIS='R')
+        form = PanelReferralRuleForm({'antibiotic_panel': self.panel.pk, 'report_label': 'Any R',
+            'interpretation': 'R', 'antibiotic_match': 'any', 'is_active': True,
+            'available_for_referral': True, 'available_for_confirmatory': True})
+        self.assertTrue(form.is_valid(), form.errors)
+        rule = form.save()
+        self.client.force_login(self.user)
+        url = reverse('laboratory_referral_monitoring')
+        initial = self.client.get(url, {'year': 2026, 'tab': 'classify'})
+        self.assertFalse(any(cell['checked'] for row in initial.context['automatic_rows'] for cell in row['cells']))
+        summary = self.client.get(url, {'year': 2026})
+        category = next(row for row in summary.context['categories'] if row['id'] == 'automatic_pan_s')
+        self.assertEqual(category['total'], 3)
+        panel_key = f'panel-{self.panel.pk}'
+        panel = next(row for row in category['rows'] if row['id'] == panel_key)
+        self.assertEqual(panel['total'], 2)
+        response = self.client.get(url + panel['total_url'])
+        self.assertEqual(response.context['tab'], 'classify')
+        self.assertEqual(response.context['page'].paginator.count, 2)
+        self.assertEqual({row['id'] for row in response.context['automatic_rows']}, {self.raw.pk, other.pk})
+        for row in response.context['automatic_rows']:
+            self.assertTrue(row['state'][panel_key]['checked'])
+        self.assertContains(response, 'data-automatic="1"', count=2)
+        self.assertContains(response, 'name="automatic_rule"')
+        site_link = next(cell['url'] for cell in panel['display_cells'] if cell['code'] == 'CRH')
+        self.assertEqual(self.client.get(url + site_link).context['page'].paginator.count, 1)
+        rule_row = next(row for row in category['rows'] if row['id'] == f'criterion-{rule.pk}')
+        rule_response = self.client.get(url + rule_row['total_url'])
+        self.assertEqual([row['id'] for row in rule_response.context['automatic_rows']], [rejected.pk])
+        all_matches = self.client.get(url + category['total_url'])
+        self.assertEqual(all_matches.context['page'].paginator.count, 3)
+        self.assertEqual(self.client.get(url, {'year': 2026, 'tab': 'classify',
+            'tag_status': 'manual'}).context['page'].paginator.count, 0)
+        self.assertFalse(PanelCountOverride.objects.get(raw=excluded).included)
+        self.assertEqual(PanelCountOverride.objects.count(), 1)
+
     def test_all_required_s_counts_without_tags_or_passed_status(self):
         self.result('CIP')
         self.result('MEM')

@@ -65,6 +65,11 @@ def validate_storage(bank, *, allow_shared=False, note=""):
 
 
 def box_maps():
+    from apps.home.models import Organism_List
+
+    organism_names = {}
+    for code, name in Organism_List.objects.order_by("pk").values_list("Whonet_Org_Code", "Organism"):
+        organism_names.setdefault(normalized(code), (name or "").strip())
     boxes = {}
     for bank in LaboratoryBiobank.objects.select_related("isolate").order_by("isolate__accession_number"):
         for address in addresses(bank):
@@ -73,8 +78,10 @@ def box_maps():
                 boxes[key] = {**address, "id": sha256(repr(key).encode()).hexdigest()[:20], "slots": defaultdict(list), "count": 0}
             box = boxes[key]
             box["count"] += 1
+            code = bank.whonet_code or bank.isolate.approved_organism_code
             box["slots"][address["position"]].append({
-                "isolate": bank.isolate, "organism": bank.whonet_code or bank.isolate.approved_organism_code,
+                "isolate": bank.isolate, "organism": code,
+                "organism_name": organism_names.get(normalized(code), ""),
                 "date": bank.date_lyophilized,
             })
     return sorted(boxes.values(), key=lambda box: box["box_key"])

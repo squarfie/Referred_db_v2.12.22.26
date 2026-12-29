@@ -31,7 +31,7 @@
     </nav>
     {% if return_to %}<p><a data-native-navigation class="btn btn-outline-primary" href="{{ return_to }}">Back to filtered worklist</a></p>{% endif %}
 
-  <section class="receiving-surface receiving-form-card mb-4{% if step_done.summary %} is-complete{% endif %}" id="receiving-summary"><div class="receiving-card-header"><h2>Step 1: Receiving and acceptance summary</h2><p>Record the completed acceptance and rejection totals, then save before assigning accession ranges.</p></div>
+  <section class="receiving-surface receiving-form-card mb-4{% if step_done.summary %} is-complete{% endif %}" id="receiving-summary" data-validation-errors="{% if form.errors %}true{% else %}false{% endif %}"><div class="receiving-card-header"><h2>Step 1: Receiving and acceptance summary</h2><p>Record the completed acceptance and rejection totals, then save before assigning accession ranges.</p></div>
     <div class="receiving-card-body">
     <div class="alert alert-info receiving-notice"><i class="fas fa-user-check"></i><div><strong>The LAB Encoder decides acceptance or rejection.</strong> The system validates the totals but does not classify isolates automatically.</div></div>
       <form method="post" novalidate>
@@ -103,7 +103,7 @@
 
         {% if can_edit %}
         <div class="receiving-form-actions">
-          <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i>Save inventory details</button>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i>Save &amp; Continue</button>
         </div>
         {% endif %}
       </form>
@@ -520,4 +520,4 @@
   });
 </script>
 {% endblock content %}
-{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock javascripts %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=3"></script>{% endblock javascripts %}

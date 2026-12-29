@@ -100,7 +100,7 @@ class InventoryGridRowTests(TestCase):
         self.assertContains(page, "Manual / Other category")
         self.assertContains(page, "Individual organism")
         self.assertContains(page, "Catalog group")
-        self.assertContains(page, 'id="inventory-manual-instructions"')
+        self.assertContains(page, 'id="inventory-group-instructions"')
 
     def test_admin_can_delete_unused_inventory_column(self):
         self.client.force_login(User.objects.create_superuser("delete-unused-admin"))
@@ -259,8 +259,10 @@ class InventoryGridRowTests(TestCase):
         self.client.force_login(self.lab_user)
         self.create_pending_accession()
         page = self.client.get(reverse("laboratory_receiving_workspace", args=[self.receipt.receiving_id]))
+        self.assertNotContains(page, 'name="organism_HIN"')
+        page = self.client.get(reverse("laboratory_receiving_register"), {"month": 11, "year": 2026})
         self.assertContains(page, '<th colspan="5" scope="colgroup">Fastidious Organisms</th>', html=True)
-        self.assertContains(page, '<th title="Haemophilus influenzae" scope="col">HIN</th>', html=True)
+        self.assertContains(page, '<th title="Haemophilus influenzae">HIN</th>', html=True)
 
     def test_added_row_accepts_counts_across_all_original_columns(self):
         accession = self.create_pending_accession()
@@ -304,17 +306,20 @@ class InventoryGridRowTests(TestCase):
         self.assertEqual(accession.additional_organism_counts.count(), 2)
         self.assertEqual(sum(accession.additional_organism_counts.values_list('count', flat=True)), 0)
 
-    def test_saved_and_new_grid_rows_have_every_organism_column(self):
+    def test_historical_grid_rows_remain_in_register_only(self):
         accession = self.create_pending_accession()
         self.client.post(reverse('laboratory_inventory_row_add', args=[accession.pk]), {'organism_HA': '1'})
         page = self.client.get(reverse('laboratory_receiving_workspace', args=[self.receipt.receiving_id]))
         for code in REGISTER_CODES:
-            self.assertContains(page, f'name="organism_{code}"', count=3)
-        self.assertContains(page, 'data-add-inventory-row')
+            self.assertNotContains(page, f'name="organism_{code}"')
+        self.assertNotContains(page, 'data-add-inventory-row')
+        rows, _, totals = build_register_rows([self.lab_record])
+        self.assertTrue(set(REGISTER_CODES).issubset(rows[0]['organisms']))
+        self.assertEqual(totals['HA'], 1)
         self.assertNotContains(page, 'name="register_category"')
         self.assertNotContains(page, 'name="whonet_code"')
 
-    def test_catalog_group_column_appears_in_worksheet_and_register(self):
+    def test_catalog_group_column_preserved_in_register_only(self):
         Organism_List.objects.create(Whonet_Org_Code="custom-test", Organism="Catalog test organism", Genus_Code="TEST")
         accession = self.create_pending_accession()
         settings_url = reverse("inventory_column_settings")
@@ -331,8 +336,8 @@ class InventoryGridRowTests(TestCase):
         self.client.force_login(self.lab_user)
         self.client.post(reverse("laboratory_organism_matrix_save", args=[accession.pk]), {"organism_TEST_GENUS": "2"})
         page = self.client.get(reverse("laboratory_receiving_workspace", args=[self.receipt.receiving_id]))
-        self.assertContains(page, "Configured group")
-        self.assertContains(page, 'name="organism_TEST_GENUS"')
+        self.assertNotContains(page, "Configured group")
+        self.assertNotContains(page, 'name="organism_TEST_GENUS"')
         _, _, totals = build_register_rows([self.lab_record])
         self.assertEqual(totals["TEST_GENUS"], 2)
         report_params = {"month": 11, "year": 2026}

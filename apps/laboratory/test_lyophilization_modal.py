@@ -23,7 +23,7 @@ class LyophilizationModalTests(TestCase):
         self.assertIn('id="lyophilization-modal-{{ isolate.pk }}"', html)
         self.assertIn('name="date_harvested"', html)
         self.assertIn('name="date_lyophilized"', html)
-        self.assertIn('name="next" value="{{ worksheet_next_biobank }}"', html)
+        self.assertIn('name="next" value="{{ worksheet_next_in_progress }}"', html)
         self.assertIn('type="button" class="btn btn-outline-secondary" data-dismiss="modal"', html)
 
     @patch("apps.laboratory.identification_views.complete_lyophilization")

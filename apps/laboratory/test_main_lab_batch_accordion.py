@@ -30,7 +30,7 @@ class MainLabBatchAccordionTests(TestCase):
         self.login_main_lab()
         page = self.client.get(reverse('main_lab_dashboard'), {'tab': 'testing'})
         self.assertEqual(page.context['page_obj'].paginator.count, 1)
-        self.assertContains(page, '<details', count=1)
+        self.assertContains(page, '<details class="ml-batch"', count=1)
         self.assertContains(page, 'GROUP-0034')
         self.assertEqual(page.context['counts']['testing'], 35)
         self.assertContains(page, 'class="ml-worklist-footer"')
@@ -56,7 +56,7 @@ class MainLabBatchAccordionTests(TestCase):
         self.login_main_lab()
         page = self.client.get(reverse('main_lab_dashboard'), {'tab': 'testing'})
         self.assertEqual(page.context['page_obj'].paginator.count, 2)
-        self.assertContains(page, '<details', count=2)
+        self.assertContains(page, '<details class="ml-batch"', count=2)
 
     def test_search_and_tabs_filter_accessions_inside_the_batch(self):
         accession = self.create_pending_accession()

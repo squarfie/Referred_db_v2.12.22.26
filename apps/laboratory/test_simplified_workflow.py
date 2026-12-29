@@ -67,7 +67,7 @@ class SimplifiedWorkflowTests(TestCase):
         ))
         self.assertEqual(len(events), 1)
         history_page = self.client.get(reverse("laboratory_isolate_detail", args=[case.pk]))
-        self.assertContains(history_page, "Routing decision history")
+        self.assertContains(history_page, "Routing decisions")
         self.assertContains(history_page, "Main Lab endorsement recalled")
         # The unaccepted whole batch may be endorsed again.
         self.assertTrue(create_id_handoff(self.accession.pk, self.lab_user))
@@ -89,8 +89,8 @@ class SimplifiedWorkflowTests(TestCase):
         self.assertContains(page, "Completed · Routing decision")
         self.assertContains(page, "Temporary banking using Site ID")
         self.assertContains(page, "Record temporary storage details before Main Lab retrieval")
-        self.assertContains(page, "Scientific record and completed history")
-        self.assertContains(page, "Routing decision history")
+        self.assertContains(page, "Scientific records and history")
+        self.assertContains(page, "Routing decisions")
         self.assertTrue(self.receipt.events.filter(
             remarks__startswith="Disposition: Temporary Site ID banking selected for",
         ).exists())
@@ -191,7 +191,7 @@ class SimplifiedWorkflowTests(TestCase):
         self.assertIsNone(item.returned_at)
         self.client.force_login(self.lab_user)
         bench = self.client.get(reverse('laboratory_isolate_detail', args=[item.pk]))
-        self.assertContains(bench, 'Final ID (recorded by Main Lab)')
+        self.assertContains(bench, 'Final ID (Main Lab)')
         self.assertNotContains(bench, 'name="final_organism_code"')
 
     def test_final_id_from_retrieved_isolate_is_recorded_by_main_lab(self):
@@ -455,9 +455,9 @@ class SimplifiedWorkflowTests(TestCase):
         item = self.isolate('id_testing', endorsed_at=self.now, acknowledged_at=self.now)
         self.client.force_login(self.main_user)
         page = self.client.get(reverse('main_lab_isolate_detail', args=[item.pk]))
-        self.assertContains(page, 'Instrument result differs from the confirmed Final ID')
-        self.assertContains(page, 'Instrument result <span class="small text-muted"')
-        self.assertContains(page, '(optional)')
+        self.assertContains(page, 'Different instrument organism (optional)')
+        self.assertContains(page, 'name="organism_reported_code"')
+        self.assertContains(page, 'name="organism_reported"')
         self.assertContains(page, 'name="final_organism_code"')
         result = self.client.post(reverse('laboratory_record_id', args=[item.pk]), {
             'final_organism_code': 'ECO', 'final_organism': 'Escherichia coli',
@@ -510,7 +510,7 @@ class SimplifiedWorkflowTests(TestCase):
         item = self.isolate('id_testing', endorsed_at=self.now)
         self.client.force_login(self.lab_user)
         detail = self.client.get(reverse('laboratory_isolate_detail', args=[item.pk]))
-        self.assertContains(detail, 'Correct Site ID')
+        self.assertContains(detail, 'name="kind" value="site"')
         # No identification correction form should require a manual reason.
         self.assertNotContains(detail, 'Correction reason')
         response = self.client.post(reverse('laboratory_identification_correct', args=[item.pk]), {
@@ -633,7 +633,7 @@ class SimplifiedWorkflowTests(TestCase):
         service.proceed_to_lyophilization(item.pk, self.lab_user)
         self.client.force_login(self.lab_user)
         page = self.client.get(reverse('laboratory_isolate_detail', args=[item.pk]))
-        self.assertContains(page, 'Main Lab Final ID:')
+        self.assertContains(page, 'Main Lab Final ID')
         self.assertContains(page, 'Klebsiella pneumoniae')
         self.assertNotContains(page, 'WHONET organism for sticker')
         self.assertNotContains(page, 'name="whonet_code"')

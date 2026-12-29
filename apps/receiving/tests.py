@@ -2308,16 +2308,16 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         self.assertEqual(pdf["Content-Type"], "application/pdf")
         self.assertTrue(pdf.content.startswith(b"%PDF"))
 
-    def create_pending_accession(self):
-        self.lab_record.total_isolates_received = 5
-        self.lab_record.isolates_accepted = 5
+    def create_pending_accession(self, count=5):
+        self.lab_record.total_isolates_received = count
+        self.lab_record.isolates_accepted = count
         self.lab_record.date_accepted = date(2026, 11, 19)
         self.lab_record.save()
         return LaboratoryAccession.objects.create(
             laboratory_receiving=self.lab_record,
             date_referred=date(2026, 11, 19),
             start_number=1,
-            end_number=5,
+            end_number=count,
             batch_number=1,
             total_batches=1,
             assigned_by=self.lab_user,
@@ -2568,7 +2568,7 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         last_response = self.client.get(reverse("laboratory_isolate_detail", kwargs={"isolate_id": last.pk}))
         self.assertNotContains(last_response, "Next Isolate")
 
-    def test_one_returned_cassette_can_reach_biobank_while_siblings_wait_for_id(self):
+    def test_one_returned_cassette_waits_for_batch_before_biobank(self):
         accession = self.create_pending_accession()
         self._queue_and_endorse_to_main_lab(accession)
         isolate = accession.isolate_records.order_by("accession_number").first()
@@ -2598,13 +2598,13 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         })
         isolate.refresh_from_db()
         self.assertEqual(isolate.status, LaboratoryIsolate.Status.READY_FOR_BIOBANK)
-        self.assertContains(self.client.get(url), "Final banking storage")
+        self.assertContains(self.client.get(url), "Continue batch lyophilization")
         self.client.post(reverse("laboratory_biobank_save", kwargs={"isolate_id": isolate.pk}), {
             "lyo_box_name": "Test storage", "lyo_position": "A1",
         })
         isolate.refresh_from_db()
-        self.assertEqual(isolate.status, LaboratoryIsolate.Status.BIOBANKED)
-        self.assertEqual(isolate.biobank.lyo_position, "A1")
+        self.assertEqual(isolate.status, LaboratoryIsolate.Status.READY_FOR_BIOBANK)
+        self.assertEqual(isolate.biobank.lyo_position, "")
 
 
     def test_per_isolate_revival_is_post_only_and_requires_cassette_and_role(self):
@@ -2657,7 +2657,7 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         self.assertFalse(hasattr(accession, "dmu_handoff"))
 
     def test_id_handoff_and_review_follow_roles(self):
-        accession = self.create_pending_accession()
+        accession = self.create_pending_accession(count=1)
         self._queue_and_endorse_to_main_lab(accession)
         isolate = accession.isolate_records.order_by("accession_number").first()
         staff = User.objects.create_user(username="id-laboratory-staff", password="test-pass")
@@ -3087,7 +3087,7 @@ class LaboratoryReceivingWorkspaceTests(TestCase):
         self.assertFalse(isolate.identifications.exists())
 
     def test_biobank_form_records_lyophilization_and_supplementary_storage(self):
-        accession = self.create_pending_accession()
+        accession = self.create_pending_accession(count=1)
         self._queue_and_endorse_to_main_lab(accession)
         isolate = accession.isolate_records.first()
         isolate.final_organism = "Escherichia coli"

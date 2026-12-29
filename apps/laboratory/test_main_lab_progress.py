@@ -27,7 +27,7 @@ class MainLabProgressTests(TestCase):
         self.assertFalse(steps["return"]["done"])
         self.client.force_login(self.main_lab_user())
         page = self.client.get(reverse("main_lab_isolate_detail", args=[item.pk]))
-        self.assertContains(page, "Identification milestones")
+        self.assertContains(page, "Main Laboratory workflow progress")
         self.assertContains(page, "Cassette returned")
         self.assertContains(page, "1 / 5")
         self.assertContains(page, "main-lab-progress.css")

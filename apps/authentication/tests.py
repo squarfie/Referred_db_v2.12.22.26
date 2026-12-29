@@ -88,7 +88,8 @@ class PasswordResetSecurityTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("NewVeryStrongPassword123!"))
         response = self.client.get(path, follow=True)
-        self.assertContains(response, "invalid or has expired")
+        self.assertContains(response, "This password reset link is invalid or has already been used.")
+        self.assertFalse(response.context["validlink"])
         self.assertEqual(self.client.post(confirmed, {
             "new_password1": "DifferentStrongPassword123!",
             "new_password2": "DifferentStrongPassword123!",
@@ -104,6 +105,7 @@ class PasswordResetSecurityTests(TestCase):
             self._request_link()
         path = self._get_reset_path()
         response = self.client.get(path, follow=True)
-        self.assertContains(response, "invalid or has expired")
+        self.assertContains(response, "This password reset link is invalid or has already been used.")
+        self.assertFalse(response.context["validlink"])
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("OldVeryStrongPassword123!"))

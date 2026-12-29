@@ -134,15 +134,16 @@
     <section class="receiving-surface">
       <nav class="receiving-tabs" aria-label="Referral monitoring tabs">
         <a class="receiving-tab {% if tab == 'classify' %}active{% endif %}" href="?tab=classify&amp;{{ common_query }}">Classify Isolates</a>
-        <a class="receiving-tab {% if tab == 'summary' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
+        <a class="receiving-tab {% if tab != 'classify' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
+        <a class="receiving-tab {% if tab == 'inventory' %}active{% endif %}" href="?tab=inventory&amp;{{ common_query }}">Raw Organism Inventory</a>
       </nav>
       <div class="receiving-card-body">
-        <form method="get" class="ref-monitor-filters{% if tab == 'summary' %} ref-monitor-filters--summary{% endif %}">
+        <form method="get" class="ref-monitor-filters{% if tab != 'classify' %} ref-monitor-filters--summary{% endif %}">
           <input type="hidden" name="tab" value="{{ tab }}">
           <div class="ref-monitor-field"><label for="ref-year">Receipt year</label><input class="form-control" type="number" min="1900" max="2100" name="year" id="ref-year" value="{{ year }}"></div>
           <div class="ref-monitor-field"><label for="ref-stage">Classification stage</label><select class="form-control" name="stage" id="ref-stage"><option value="referral" {% if stage == 'referral' %}selected{% endif %}>Referable — Site ID</option><option value="confirmatory" {% if stage == 'confirmatory' %}selected{% endif %}>Confirmatory — ARSRL ID</option></select></div>
           <div class="ref-monitor-field"><label for="ref-site">Sentinel site</label><select class="form-control" name="site" id="ref-site"><option value="">All sites</option>{% for code in site_codes %}<option value="{{ code }}" {% if code == site %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
-          {% if week_options and tab == 'summary' %}
+          {% if week_options and tab != 'classify' %}
           <div class="ref-monitor-field"><label for="ref-week">Site group</label><select class="form-control" name="week" id="ref-week"><option value="">All groups</option>{% for option in week_options %}<option value="{{ option }}" {% if week == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
           {% endif %}
           {% if tab == 'classify' %}
@@ -156,28 +157,28 @@
           {% endif %}
           <div class="ref-monitor-filter-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Apply</button></div>
         </form>
-        {% if tab == 'summary' %}
-        <div class="ref-summary-cards" aria-label="Receiving totals">
+        {% if tab != 'classify' %}
+        <div class="ref-summary-cards" aria-label="Reporting totals">
           {% for row in receiving_rows %}
           <div class="ref-summary-card{% if row.raw_inventory %} raw-inventory-summary{% endif %}"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
           {% endfor %}
         </div>
         <div class="ref-summary-toolbar">
-          <h2>Summary by sentinel site <small class="text-muted">· {{ week|default:"All groups" }}{% if site %} · {{ site }}{% endif %}</small></h2>
+          <h2>{% if tab == "inventory" %}Raw organism inventory{% else %}Summary by sentinel site{% endif %} <small class="text-muted">· {{ week|default:"All groups" }}{% if site %} · {{ site }}{% endif %}</small></h2>
           <details class="d-inline-block export-menu position-relative">
             <summary class="btn btn-sm btn-outline-primary dropdown-toggle" style="cursor:pointer;list-style:none"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</summary>
             <div class="bg-white border rounded shadow-sm py-1" style="position:absolute;top:100%;right:0;z-index:1050;min-width:10rem;margin-top:.25rem">
-              <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
-              <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=csv">CSV</a>
+              <a class="dropdown-item" href="?tab={{ tab }}&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
+              <a class="dropdown-item" href="?tab={{ tab }}&amp;{{ common_query }}&amp;export=csv">CSV</a>
             </div>
           </details>
         </div>
-        <div class="ref-summary-legend" aria-label="Annual quota legend">
+        {% if tab == "summary" %}<div class="ref-summary-legend" aria-label="Annual quota legend">
           <span><i style="background:#fff3d9"></i>Below quota</span>
           <span><i style="background:#dcf3e5"></i>Quota met</span>
           <span><i style="background:#f9dfe0"></i>Above quota</span>
           <span class="ml-auto">Select linked counts to view isolates.</span>
-        </div>
+        </div>{% endif %}
         {% if not columns %}<p class="alert alert-info">No sites match the selected group and sentinel site. Choose another group or all sites.</p>{% endif %}
         <div class="table-responsive ref-summary-scroll" tabindex="0" role="region" aria-label="Summary by sentinel site" style="--site-count:{{ columns|length }}">
           <table class="table ref-summary mb-0" data-no-sort>
@@ -198,12 +199,12 @@
             {% endfor %}
             </tbody>
             {% endfor %}
-            <tbody>
+            {% if tab == "summary" %}<tbody>
             <tr class="summary-final"><th scope="row" class="sticky-label">Total distinct manually classified isolates</th>{% include "laboratory/includes/referral_summary_counts.html" with row=unique_row %}</tr>
-            </tbody>
+            </tbody>{% endif %}
           </table>
         </div>
-        <p class="small text-muted mt-3 mb-0">Raw organism inventory counts all Raw records in the selected receipt year, using the selected ID stage. Panel-based counts use encoded enRIS and saved count adjustments. Manually excluded isolates stay excluded on refresh. Edit these checks in Classify Isolates. Receiving and manual tagging totals remain separate.</p>
+        <p class="small text-muted mt-3 mb-0">{% if tab == "inventory" %}Raw organism inventory counts all Raw records in the selected reporting year, using the selected ID stage, including historical records.{% else %}Panel-based counts use encoded enRIS and saved count adjustments. Manually excluded isolates stay excluded on refresh. Edit these checks in Classify Isolates. Receiving and manual tagging totals remain separate.{% endif %}</p>
         {% else %}
         {% if criterion or category or week or tag_status == "n439" %}<p class="small">Showing {% if tag_status == "n439" %}FOR N439 isolates{% elif criterion or category %}accessions contributing to the selected summary classification{% else %}isolates{% endif %}{% if week %} · {{ week }}{% endif %}. <a href="?tab=summary&amp;{{ common_query }}">Back to summary</a> · <a href="?tab=classify&amp;year={{ year }}&amp;stage={{ stage }}&amp;site={{ site|urlencode }}">Clear drill-down filters</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}

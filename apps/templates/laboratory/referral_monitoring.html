@@ -4,6 +4,7 @@
 {% block stylesheets %}
 <link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}">
 <style>
+.raw-inventory-summary, .raw-inventory-summary > th, .raw-inventory-summary > td { background-color: #e5f3f8 !important; color: #155e75; font-weight: 600; }
 .ref-monitor-hero { padding-top: .85rem; padding-bottom: .85rem; }
 .ref-monitor-hero .receiving-hero-icon { width: 42px; height: 42px; }
 .ref-summary-toolbar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.7rem; }
@@ -158,7 +159,7 @@
         {% if tab == 'summary' %}
         <div class="ref-summary-cards" aria-label="Receiving totals">
           {% for row in receiving_rows %}
-          <div class="ref-summary-card"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
+          <div class="ref-summary-card{% if row.raw_inventory %} raw-inventory-summary{% endif %}"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
           {% endfor %}
         </div>
         <div class="ref-summary-toolbar">
@@ -184,7 +185,7 @@
             <thead><tr><th scope="col" class="sticky-label" rowspan="2">Organism / Criterion</th><th scope="col" class="sticky-total" rowspan="2">Total</th>{% for label, codes in groups %}<th scope="colgroup" colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th scope="col">{{ code }}</th>{% endfor %}</tr></thead>
             <tbody>
             {% for row in receiving_rows %}
-            <tr><th scope="row" class="sticky-label">{{ row.label }}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
+            <tr{% if row.raw_inventory %} class="raw-inventory-summary"{% endif %}><th scope="row" class="sticky-label">{{ row.label }}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
             {% endfor %}
             </tbody>
             {% for category in categories %}

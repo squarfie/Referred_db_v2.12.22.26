@@ -12,6 +12,10 @@ from .n439 import counts_by_site
 from .referral_tags import matching_criteria
 
 
+def summary_indicator(rows, label="FOR N439 - Tagged Isolates"):
+    return next(row for row in rows if row["label"] == label)
+
+
 class ReferralTagTests(TestCase):
     create_pending_accession = receiving_fixtures.LaboratoryReceivingWorkspaceTests.create_pending_accession
 
@@ -62,7 +66,7 @@ class ReferralTagTests(TestCase):
         self.assertTrue(self.isolate.for_n439)
         self.assertEqual(ReceivingEvent.objects.count(), before_events + 1)
         summary = self.client.get(url, {'year': 2026})
-        self.assertEqual(summary.context['receiving_rows'][3]['total'], 1)
+        self.assertEqual(summary_indicator(summary.context['receiving_rows'])['total'], 1)
         # The unified row submits one receiving-side checkbox for both sources.
         data[f'original_n439_{pk}'] = '1'
         data.pop(f'n439_{pk}')
@@ -319,8 +323,8 @@ class ReferralTagTests(TestCase):
             rows = response.context["receiving_rows"]
             self.assertEqual([row["label"] for row in rows],
                              ["Overall Received", "Overall Rejected", "Overall Accepted",
-                              "FOR N439 - Tagged Isolates"])
-            self.assertEqual(rows[3]["total"], 0)
+                              "Total Raw Data Isolates", "FOR N439 - Tagged Isolates"])
+            self.assertEqual(summary_indicator(rows)["total"], 0)
             self.assertNotContains(response, "N439 - Site Tested (AST)")
             self.assertNotContains(response, "N439 - ARSRL Not Tested (AST)")
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
@@ -367,10 +371,10 @@ class ReferralTagTests(TestCase):
 
         summary = self.client.get(url, {"year": 2026, "tab": "summary", "site": "RI"})
         rows = summary.context["receiving_rows"]
-        self.assertEqual(rows[3]["label"], "FOR N439 - Tagged Isolates")
-        self.assertEqual(rows[3]["total"], 1)
-        self.assertEqual(len(rows), 4)
-        self.assertEqual(self.client.get(url, {"year": 2025, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
+        self.assertEqual(summary_indicator(rows)["label"], "FOR N439 - Tagged Isolates")
+        self.assertEqual(summary_indicator(rows)["total"], 1)
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(summary_indicator(self.client.get(url, {"year": 2025, "tab": "summary"}).context["receiving_rows"])["total"], 0)
         export = self.client.get(url, {"year": 2026, "site": "RI", "export": "csv"})
         self.assertContains(export, "N439,,FOR N439 - Tagged Isolates,,1,1")
 
@@ -389,7 +393,7 @@ class ReferralTagTests(TestCase):
         self.assertEqual(self.client.post(save_url, data).status_code, 302)
         self.isolate.refresh_from_db()
         self.assertFalse(self.isolate.for_n439)
-        self.assertEqual(self.client.get(url, {"year": 2026, "tab": "summary"}).context["receiving_rows"][3]["total"], 0)
+        self.assertEqual(summary_indicator(self.client.get(url, {"year": 2026, "tab": "summary"}).context["receiving_rows"])["total"], 0)
         # Stale baseline claiming it is already tagged cannot clear/rewrite the new state.
         audit_count = ReceivingEvent.objects.filter(remarks__contains="FOR N439 tag").count()
         self.client.post(save_url, data)
@@ -408,10 +412,10 @@ class ReferralTagTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["columns"], ["CRH", "ONP", "RTH", "ZPH", "ZMC"])
         self.assertEqual(response.context["unique_total"], 1)
-        self.assertEqual(response.context["receiving_rows"][3]["total"], 1)
+        self.assertEqual(summary_indicator(response.context["receiving_rows"])["total"], 1)
         self.assertContains(response, 'class="sticky-total"')
         self.assertContains(response, 'aria-controls="ref-category-1"')
-        for row in (response.context["receiving_rows"][3],
+        for row in (summary_indicator(response.context["receiving_rows"]),
                     response.context["categories"][0],
                     response.context["categories"][0]["rows"][0],
                     response.context["unique_row"]):
@@ -421,7 +425,7 @@ class ReferralTagTests(TestCase):
                 self.assertEqual(detail.context["page"].paginator.count, 1)
         other = self.client.get(url, {"year": 2026, "week": "Week 2"})
         self.assertEqual(other.context["unique_total"], 0)
-        self.assertEqual(other.context["receiving_rows"][3]["total"], 0)
+        self.assertEqual(summary_indicator(other.context["receiving_rows"])["total"], 0)
         self.assertEqual(other.context["receiving_rows"][0]["total"], 0)
         export = self.client.get(url, {"year": 2026, "week": "Week 1", "export": "csv"})
         import csv
@@ -430,6 +434,41 @@ class ReferralTagTests(TestCase):
         invalid = self.client.get(url, {"year": 2025, "week": "Week 1"})
         self.assertEqual(invalid.context["week"], "")
         self.assertEqual(invalid.context["week_options"], [])
+
+    def test_raw_inventory_includes_legacy_and_linked_records_and_separate_exports(self):
+        receipt = self.isolate.accession_range.laboratory_receiving.receipt
+        receipt.site = SiteData.objects.create(SiteCode="CRH", SiteName="Week one site")
+        receipt.save(update_fields=["site"])
+        Referred_Data.objects.create(AccessionNo=self.isolate.accession_number,
+            SiteCode="CRH", Site_Org="kpn", Referral_Date=receipt.lab_date_received)
+        Referred_Data.objects.create(AccessionNo="LEGACY-INVENTORY-01",
+            SiteCode="CRH", Site_Org="eco", Referral_Date=date(2026, 8, 1))
+        Referred_Data.objects.create(AccessionNo="LEGACY-INVENTORY-02",
+            SiteCode="CRH", Referral_Date=date(2025, 8, 1))
+        self.client.force_login(self.lab_user)
+        url = reverse("laboratory_referral_monitoring")
+        query = {"year": 2026, "site": "CRH", "week": "Week 1"}
+        for stage in ("referral", "confirmatory"):
+            summary = self.client.get(url, {**query, "stage": stage, "tab": "summary"})
+            self.assertEqual(summary.status_code, 200)
+            self.assertEqual(summary_indicator(summary.context["receiving_rows"], "Total Raw Data Isolates")["total"], 2)
+            self.assertFalse(any(cat.get("raw_inventory") for cat in summary.context["categories"]))
+            inventory = self.client.get(url, {**query, "stage": stage, "tab": "inventory"})
+            self.assertEqual(inventory.status_code, 200)
+            self.assertEqual(len(inventory.context["receiving_rows"]), 1)
+            category, = inventory.context["categories"]
+            self.assertTrue(category["raw_inventory"])
+            self.assertEqual(category["total"], 2)
+            self.assertEqual(sum(row["total"] for row in category["rows"]), 2)
+        export = self.client.get(url, {**query, "tab": "inventory", "export": "csv"})
+        self.assertContains(export, "Raw Data,,Total Raw Data Isolates,,2,2")
+        self.assertNotContains(export, "Overall Received")
+        self.assertNotContains(export, "All classifications")
+        export = self.client.get(url, {**query, "tab": "summary", "export": "csv"})
+        self.assertContains(export, "Raw Data,,Total Raw Data Isolates,,2,2")
+        self.assertNotContains(export, "Raw organism inventory")
+        older = self.client.get(url, {"year": 2025, "site": "CRH", "tab": "inventory"})
+        self.assertEqual(older.context["categories"][0]["total"], 1)
 
     def test_classification_cards_group_dynamic_categories_and_save_in_one_form(self):
         survey = ReferralCategory.objects.create(code="survey-test", label="Survey test")

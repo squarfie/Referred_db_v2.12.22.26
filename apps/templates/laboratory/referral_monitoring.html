@@ -4,6 +4,9 @@
 {% block stylesheets %}
 <link rel="stylesheet" href="{% static 'assets/css/receiving.css' %}">
 <style>
+.ref-inventory-sort { border:0; background:none; color:inherit; font:inherit; cursor:pointer; padding:0; white-space:nowrap; }
+.ref-inventory-sort:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.raw-inventory-summary, .raw-inventory-summary > th, .raw-inventory-summary > td { background-color: #e5f3f8 !important; color: #155e75; font-weight: 600; }
 .ref-monitor-hero { padding-top: .85rem; padding-bottom: .85rem; }
 .ref-monitor-hero .receiving-hero-icon { width: 42px; height: 42px; }
 .ref-summary-toolbar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.7rem; }
@@ -133,15 +136,16 @@
     <section class="receiving-surface">
       <nav class="receiving-tabs" aria-label="Referral monitoring tabs">
         <a class="receiving-tab {% if tab == 'classify' %}active{% endif %}" href="?tab=classify&amp;{{ common_query }}">Classify Isolates</a>
-        <a class="receiving-tab {% if tab == 'summary' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
+        <a class="receiving-tab {% if tab != 'classify' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
+        <a class="receiving-tab {% if tab == 'inventory' %}active{% endif %}" href="?tab=inventory&amp;{{ common_query }}">Raw Organism Inventory</a>
       </nav>
       <div class="receiving-card-body">
-        <form method="get" class="ref-monitor-filters{% if tab == 'summary' %} ref-monitor-filters--summary{% endif %}">
+        <form method="get" class="ref-monitor-filters{% if tab != 'classify' %} ref-monitor-filters--summary{% endif %}">
           <input type="hidden" name="tab" value="{{ tab }}">
           <div class="ref-monitor-field"><label for="ref-year">Receipt year</label><input class="form-control" type="number" min="1900" max="2100" name="year" id="ref-year" value="{{ year }}"></div>
           <div class="ref-monitor-field"><label for="ref-stage">Classification stage</label><select class="form-control" name="stage" id="ref-stage"><option value="referral" {% if stage == 'referral' %}selected{% endif %}>Referable — Site ID</option><option value="confirmatory" {% if stage == 'confirmatory' %}selected{% endif %}>Confirmatory — ARSRL ID</option></select></div>
           <div class="ref-monitor-field"><label for="ref-site">Sentinel site</label><select class="form-control" name="site" id="ref-site"><option value="">All sites</option>{% for code in site_codes %}<option value="{{ code }}" {% if code == site %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
-          {% if week_options and tab == 'summary' %}
+          {% if week_options and tab != 'classify' %}
           <div class="ref-monitor-field"><label for="ref-week">Site group</label><select class="form-control" name="week" id="ref-week"><option value="">All groups</option>{% for option in week_options %}<option value="{{ option }}" {% if week == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
           {% endif %}
           {% if tab == 'classify' %}
@@ -155,54 +159,54 @@
           {% endif %}
           <div class="ref-monitor-filter-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Apply</button></div>
         </form>
-        {% if tab == 'summary' %}
-        <div class="ref-summary-cards" aria-label="Receiving totals">
+        {% if tab != 'classify' %}
+        <div class="ref-summary-cards" aria-label="Reporting totals">
           {% for row in receiving_rows %}
-          <div class="ref-summary-card"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
+          <div class="ref-summary-card{% if row.raw_inventory %} raw-inventory-summary{% endif %}"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
           {% endfor %}
         </div>
         <div class="ref-summary-toolbar">
-          <h2>Summary by sentinel site <small class="text-muted">· {{ week|default:"All groups" }}{% if site %} · {{ site }}{% endif %}</small></h2>
+          <h2>{% if tab == "inventory" %}Raw organism inventory{% else %}Summary by sentinel site{% endif %} <small class="text-muted">· {{ week|default:"All groups" }}{% if site %} · {{ site }}{% endif %}</small></h2>
           <details class="d-inline-block export-menu position-relative">
             <summary class="btn btn-sm btn-outline-primary dropdown-toggle" style="cursor:pointer;list-style:none"><i class="fas fa-download mr-1" aria-hidden="true"></i>Export</summary>
             <div class="bg-white border rounded shadow-sm py-1" style="position:absolute;top:100%;right:0;z-index:1050;min-width:10rem;margin-top:.25rem">
-              <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
-              <a class="dropdown-item" href="?tab=summary&amp;{{ common_query }}&amp;export=csv">CSV</a>
+              <a class="dropdown-item" href="?tab={{ tab }}&amp;{{ common_query }}&amp;export=xlsx">Excel</a>
+              <a class="dropdown-item" href="?tab={{ tab }}&amp;{{ common_query }}&amp;export=csv">CSV</a>
             </div>
           </details>
         </div>
-        <div class="ref-summary-legend" aria-label="Annual quota legend">
+        {% if tab == "summary" %}<div class="ref-summary-legend" aria-label="Annual quota legend">
           <span><i style="background:#fff3d9"></i>Below quota</span>
           <span><i style="background:#dcf3e5"></i>Quota met</span>
           <span><i style="background:#f9dfe0"></i>Above quota</span>
           <span class="ml-auto">Select linked counts to view isolates.</span>
-        </div>
+        </div>{% endif %}
         {% if not columns %}<p class="alert alert-info">No sites match the selected group and sentinel site. Choose another group or all sites.</p>{% endif %}
         <div class="table-responsive ref-summary-scroll" tabindex="0" role="region" aria-label="Summary by sentinel site" style="--site-count:{{ columns|length }}">
           <table class="table ref-summary mb-0" data-no-sort>
             <colgroup><col class="summary-label-col"><col class="summary-total-col">{% for code in columns %}<col class="summary-site-col">{% endfor %}</colgroup>
-            <thead><tr><th scope="col" class="sticky-label" rowspan="2">Organism / Criterion</th><th scope="col" class="sticky-total" rowspan="2">Total</th>{% for label, codes in groups %}<th scope="colgroup" colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th scope="col">{{ code }}</th>{% endfor %}</tr></thead>
+            <thead><tr><th scope="col" class="sticky-label" rowspan="2"><button type="button" class="ref-inventory-sort" data-sort-column="0">{% if tab == "inventory" %}Organism{% else %}Organism / Criterion{% endif %} <span aria-hidden="true">↕</span></button></th><th scope="col" class="sticky-total" rowspan="2"><button type="button" class="ref-inventory-sort" data-sort-column="1">Total <span aria-hidden="true">↕</span></button></th>{% for label, codes in groups %}<th scope="colgroup" colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th scope="col"><button type="button" class="ref-inventory-sort" data-sort-column="{{ forloop.counter|add:1 }}">{{ code }} <span aria-hidden="true">↕</span></button></th>{% endfor %}</tr></thead>
             <tbody>
             {% for row in receiving_rows %}
-            <tr><th scope="row" class="sticky-label">{{ row.label }}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
+            <tr{% if row.raw_inventory %} class="raw-inventory-summary"{% endif %}><th scope="row" class="sticky-label">{{ row.label }}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
             {% endfor %}
             </tbody>
             {% for category in categories %}
             <tbody>
             <tr class="category-row"><th scope="row" class="sticky-label"><button type="button" class="ref-category-toggle" aria-expanded="true" aria-controls="ref-category-{{ forloop.counter }}"><i class="fas fa-chevron-down" aria-hidden="true"></i>{{ category.label }}</button></th>{% include "laboratory/includes/referral_summary_counts.html" with row=category %}</tr>
             </tbody>
-            <tbody id="ref-category-{{ forloop.counter }}">
+            <tbody id="ref-category-{{ forloop.counter }}" data-inventory-sort-body>
             {% for row in category.rows %}
             <tr><th scope="row" class="sticky-label">{{ row.organism }} · {{ row.label }}{% if row.configuration_error %}<small class="text-danger">Panel requirements unavailable; counting disabled.</small>{% endif %}{% if row.quota %}<small class="text-muted"> ({{ row.quota }}/site/{{ row.quota_period|default:'year' }})</small>{% endif %}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
             {% endfor %}
             </tbody>
             {% endfor %}
-            <tbody>
+            {% if tab == "summary" %}<tbody>
             <tr class="summary-final"><th scope="row" class="sticky-label">Total distinct manually classified isolates</th>{% include "laboratory/includes/referral_summary_counts.html" with row=unique_row %}</tr>
-            </tbody>
+            </tbody>{% endif %}
           </table>
         </div>
-        <p class="small text-muted mt-3 mb-0">Raw organism inventory counts all Raw records in the selected receipt year, using the selected ID stage. Panel-based counts use encoded enRIS and saved count adjustments. Manually excluded isolates stay excluded on refresh. Edit these checks in Classify Isolates. Receiving and manual tagging totals remain separate.</p>
+        <p class="small text-muted mt-3 mb-0">{% if tab == "inventory" %}Raw organism inventory counts all Raw records in the selected reporting year, using the selected ID stage, including historical records.{% else %}Panel-based counts use encoded enRIS and saved count adjustments. Manually excluded isolates stay excluded on refresh. Edit these checks in Classify Isolates. Receiving and manual tagging totals remain separate.{% endif %}</p>
         {% else %}
         {% if criterion or category or week or tag_status == "n439" %}<p class="small">Showing {% if tag_status == "n439" %}FOR N439 isolates{% elif criterion or category %}accessions contributing to the selected summary classification{% else %}isolates{% endif %}{% if week %} · {{ week }}{% endif %}. <a href="?tab=summary&amp;{{ common_query }}">Back to summary</a> · <a href="?tab=classify&amp;year={{ year }}&amp;stage={{ stage }}&amp;site={{ site|urlencode }}">Clear drill-down filters</a></p>{% endif %}
         {% if not can_edit %}<p class="receiving-note">Read-only for this stage.</p>{% endif %}
@@ -246,6 +250,35 @@
 </main>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  const inventoryBodies = Array.from(document.querySelectorAll("[data-inventory-sort-body]"));
+  if (inventoryBodies.length) {
+    const buttons = Array.from(document.querySelectorAll(".ref-inventory-sort"));
+    let active = -1, ascending = true;
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const column = Number(button.dataset.sortColumn);
+        ascending = active === column ? !ascending : column === 0;
+        active = column;
+        inventoryBodies.forEach(function (inventoryBody) {
+        const rows = Array.from(inventoryBody.rows);
+        const value = row => row.cells[column].textContent.trim();
+        rows.sort(function (a, b) {
+          const difference = column === 0
+            ? value(a).localeCompare(value(b), undefined, {numeric:true, sensitivity:"base"})
+            : Number(value(a).replace(/,/g, "")) - Number(value(b).replace(/,/g, ""));
+          return (ascending ? difference : -difference) || a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+        });
+        rows.forEach(row => inventoryBody.appendChild(row));
+        });
+        buttons.forEach(function (item) {
+          item.closest("th").removeAttribute("aria-sort");
+          item.querySelector("span").textContent = "↕";
+        });
+        button.closest("th").setAttribute("aria-sort", ascending ? "ascending" : "descending");
+        button.querySelector("span").textContent = ascending ? "↑" : "↓";
+      });
+    });
+  }
   const matrix = document.getElementById("classification-matrix");
   if (matrix) {
     // Native named details panels provide exclusive opening in modern browsers.

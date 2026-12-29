@@ -112,6 +112,15 @@ def summary_data(f, site_codes):
         counts = [totals.get(code, {}).get(key, 0) or 0 for code in sites]
         rows.append({"label": label, "counts": counts, "total": sum(counts)})
 
+    # Raw Data includes historical encoded isolates without receiving records.
+    raw_by_site = defaultdict(int)
+    for item in inventory_counts:
+        raw_by_site[item["monitoring_site"]] += item["total"]
+    raw_counts = [raw_by_site[code] for code in sites]
+    rows.append({"label": "Total Raw Data Isolates", "counts": raw_counts,
+                 "total": sum(raw_counts), "export_category": "Raw Data",
+                 "raw_inventory": True})
+
     site_field = RECEIPT + "__site__SiteCode"
     manual_by_site = dict(cohort(f).filter(for_n439=True).order_by().values(site_field)
                           .annotate(total=Count("pk")).values_list(site_field, "total"))
@@ -294,7 +303,9 @@ def monitoring(request):
             'back_url': '?' + urlencode(params),
             'page_query': urlencode({**params, 'tab': 'pan_s', 'panel': panel, 'rule': rule}),
         })
-    tab = "classify" if request.GET.get("tab") == "classify" else "summary"
+    tab = request.GET.get("tab", "summary")
+    if tab not in ("classify", "summary", "inventory"):
+        tab = "summary"
     sites = list(SiteData.objects.order_by("SiteCode").values_list("SiteCode", flat=True).distinct())
     site_codes = sorted(set(code for code in sites if code) |
                         {code for code in cohort(f).values_list(RECEIPT + "__site__SiteCode", flat=True).distinct() if code})
@@ -303,8 +314,13 @@ def monitoring(request):
     common = {key: f[key] for key in ("year", "stage", "site", "week") if f[key]}
     context["common_query"] = urlencode(common)
     context["week_options"] = [label for label, _ in SITE_GROUPS] + ["Other sites"] if f["year"] == 2026 else []
-    if tab == "summary":
+    if tab in ("summary", "inventory"):
         groups, columns, rows, categories, unique_counts = summary_data(f, site_codes)
+        if tab == "inventory":
+            rows = [row for row in rows if row.get("raw_inventory")]
+            categories = [category for category in categories if category.get("raw_inventory")]
+        else:
+            categories = [category for category in categories if not category.get("raw_inventory")]
         if request.GET.get("export"):
             def export_rows():
                 for row in rows:
@@ -314,8 +330,9 @@ def monitoring(request):
                     for row in category["rows"]:
                         limit = f"{row['quota']}/{row.get('quota_period', 'year')}" if row['quota'] else None
                         yield (category["label"], row["organism"], row["label"], limit, row["total"], *row["counts"])
-                yield ("All classifications", "", "Distinct isolates", None, sum(unique_counts), *unique_counts)
-            return export_table(f"referral-summary-{f['year']}-{f['stage']}", request.GET["export"],
+                if tab == "summary":
+                    yield ("All classifications", "", "Distinct isolates", None, sum(unique_counts), *unique_counts)
+            return export_table(f"referral-{tab}-{f['year']}-{f['stage']}", request.GET["export"],
                                 ["Category", "Organism", "Criterion", "Limit per site", "Total", *columns], export_rows())
         def drilldown(row, selection=None, stage=None):
             """Use exactly the visible summary cohort; links are generated only for nonzero counts."""

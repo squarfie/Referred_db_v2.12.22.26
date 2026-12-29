@@ -103,7 +103,7 @@
 
         {% if can_edit %}
         <div class="receiving-form-actions">
-          <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i>Save inventory details</button>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-save mr-1"></i>Save &amp; Continue</button>
         </div>
         {% endif %}
       </form>
@@ -520,4 +520,4 @@
   });
 </script>
 {% endblock content %}
-{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=1"></script>{% endblock javascripts %}
+{% block javascripts %}{{ block.super }}<script defer src="{% static 'assets/js/laboratory-accession-counts.js' %}"></script><script defer src="{% static 'assets/js/laboratory-form-position.js' %}?v=2"></script>{% endblock javascripts %}

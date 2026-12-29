@@ -46,6 +46,22 @@ def qualifies(required, results):
     return bool(required) and all(results.get(code) == {'S'} for code in required)
 
 
+def workbook_pan_s(codes, results, rules):
+    """Optional tests can be absent. All reported panel interpretations must agree on S."""
+    if not codes or any(results.get(code) and results[code] != {'S'} for code in codes):
+        return False
+    optional = set(rules.get('optional', []))
+    mandatory = codes - optional
+    for group in rules.get('alternatives', []):
+        members = codes.intersection(group)
+        if members & mandatory and not any(results.get(code) == {'S'} for code in members):
+            return False
+        mandatory -= members
+    return any(results.get(code) == {'S'} for code in codes) and all(
+        results.get(code) == {'S'} for code in mandatory
+    )
+
+
 def matches_interpretation(required, results, interpretation, mode):
     allowed = {'S': {'S'}, 'R': {'R'}, 'I': {'I'}, 'SDD': {'SDD'},
                'I_R': {'I', 'R'}, 'NS': {'NS'}, 'SDD_R': {'SDD', 'R'}}.get(interpretation)
@@ -107,7 +123,7 @@ def eligibility_matches(criterion, isolate):
 def automatic_pan_s(f, *, matrix=False, raw_ids=None, use_overrides=True):
     """Return built-in PAN-S and configured panel-rule matches for the same cohort."""
     confirmed = f['stage'] == 'confirmatory'
-    panels = PrintPanels(final=confirmed)
+    panels = PrintPanels(final=confirmed, summary=True)
     rules = []
     for key, panel in panels.panel_objects.items():
         if panel.pan_s_enabled:
@@ -155,7 +171,11 @@ def automatic_pan_s(f, *, matrix=False, raw_ids=None, use_overrides=True):
             required = requirements[rule['key']]
             criterion = rule['criterion']
             eligible = key == rule['key'] and bool(required) and eligibility_matches(criterion, isolate)
-            matches = eligible and matches_interpretation(required, results, rule['interpretation'], rule['mode'])
+            workbook_rules = rule['panel'].pan_s_rules
+            if criterion is None and workbook_rules:
+                matches = eligible and workbook_pan_s(required, results, workbook_rules)
+            else:
+                matches = eligible and matches_interpretation(required, results, rule['interpretation'], rule['mode'])
             period = isolate.monitoring_date.month if criterion and criterion.quota_period == 'month' else 0
             bucket = (rule['id'], isolate.monitoring_site, period)
             limit = rule['quota']

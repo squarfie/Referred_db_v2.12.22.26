@@ -7,10 +7,12 @@ from .panel_organisms import matches_panel
 
 
 class PrintPanels:
-    def __init__(self, *, final=False):
-        panels = list(AntibioticPrintPanel.objects.filter(
-                active=True, **{'final_enabled' if final else 'raw_enabled': True}
-            ).order_by('pk'))
+    def __init__(self, *, final=False, summary=False):
+        from django.db.models import Q
+        stage = Q(final_enabled=True) if final else Q(raw_enabled=True)
+        if summary:
+            stage |= Q(pan_s_enabled=True, raw_enabled=False, final_enabled=False)
+        panels = list(AntibioticPrintPanel.objects.filter(stage, active=True).order_by('pk'))
         self.panels = {(panel.scope, panel.organism_code.upper()): panel.test_codes for panel in panels}
         self.panel_rules = {(panel.scope, panel.organism_code.upper()):
                             (panel.include_rules, panel.exclude_rules) for panel in panels}

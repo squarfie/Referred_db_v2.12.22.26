@@ -385,11 +385,7 @@ def monitoring(request):
         if f["q"]:
             qs = qs.filter(Q(accession_number__icontains=f["q"]) | Q(accession_range__batch__bat_Batch_Code__icontains=f["q"]))
         tagged = effective_manual_tags(LaboratoryReferralTag.objects.filter(stage=f["stage"]))
-        if f["tag_status"] == "tagged":
-            qs = qs.filter(pk__in=tagged.values("isolate_id"))
-        elif f["tag_status"] == "untagged":
-            qs = qs.exclude(pk__in=tagged.values("isolate_id"))
-        elif f["tag_status"] == "n439":
+        if f["tag_status"] == "n439":
             qs = qs.filter(for_n439=True)
         if f["category"]:
             qs = qs.filter(pk__in=tagged.filter(criterion__category_id=f["category"]).values("isolate_id"))
@@ -400,8 +396,21 @@ def monitoring(request):
             auto_qs = auto_qs.filter(**{('Site_Org' if f['stage'] == STAGE.REFERRAL else 'ars_OrgCode') + '__iexact': f['organism']})
         if f['q']:
             auto_qs = auto_qs.filter(Q(AccessionNo__icontains=f['q']) | Q(Batch_Code__icontains=f['q']))
-        if f['tag_status'] or f['category'] or f['criterion']:
+        if f['tag_status'] == 'n439' or f['category'] or f['criterion']:
             auto_qs = auto_qs.filter(AccessionNo__in=qs.values('accession_number'))
+        if f['tag_status'] in ('tagged', 'untagged'):
+            # Count saved tags and live panel matches before pagination, including
+            # historical Raw accessions with no corresponding receiving record.
+            _, matches = automatic_pan_s(f)
+            matched_ids = {record['id'] for record in matches}
+            manual_keys = qs.filter(pk__in=tagged.values('isolate_id')).values('accession_number')
+            auto_keys = auto_qs.filter(pk__in=matched_ids).values('AccessionNo')
+            if f['tag_status'] == 'tagged':
+                qs = qs.filter(Q(pk__in=tagged.values('isolate_id')) | Q(accession_number__in=auto_keys))
+                auto_qs = auto_qs.filter(Q(pk__in=matched_ids) | Q(AccessionNo__in=manual_keys))
+            else:
+                qs = qs.exclude(pk__in=tagged.values('isolate_id')).exclude(accession_number__in=auto_keys)
+                auto_qs = auto_qs.exclude(pk__in=matched_ids).exclude(AccessionNo__in=manual_keys)
         accessions = qs.order_by().values_list('accession_number', flat=True).union(
             auto_qs.order_by().values_list('AccessionNo', flat=True)).order_by('accession_number')
         page = Paginator(accessions, f['page_size']).get_page(request.GET.get('page'))

@@ -855,6 +855,7 @@ class AntibioticPrintPanel(models.Model):
     include_rules = models.JSONField(default=list, blank=True)
     exclude_rules = models.JSONField(default=list, blank=True)
     pan_s_enabled = models.BooleanField(default=False)
+    pan_s_rules = models.JSONField(default=dict, blank=True)
     raw_enabled = models.BooleanField(default=True)
     final_enabled = models.BooleanField(default=True)
     active = models.BooleanField(default=True)

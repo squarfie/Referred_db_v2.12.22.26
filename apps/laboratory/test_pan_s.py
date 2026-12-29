@@ -186,6 +186,23 @@ class PanSTests(TestCase):
         self.assertEqual(self.save_count(payload, page_size=100).status_code, 302)
         self.assertFalse(PanelCountOverride.objects.exists())
 
+    def test_historical_match_is_checked_and_filterable_without_manual_tags(self):
+        self.result('CIP')
+        self.result('MEM')
+        self.client.force_login(self.user)
+        url = reverse('laboratory_referral_monitoring')
+        query = {'year': 2026, 'tab': 'classify', 'q': self.raw.AccessionNo}
+        for status in ('', 'tagged'):
+            response = self.client.get(url, {**query, 'tag_status': status})
+            self.assertContains(response, 'data-automatic="1"', count=1)
+            self.assertTrue(response.context['automatic_rows'][0]['cells'][0]['checked'])
+            self.assertRegex(response.content.decode(), r'<input [^>]*auto-count-checkbox[^>]* checked')
+        self.assertEqual(self.client.get(url, {**query, 'tag_status': 'untagged'}).context['automatic_rows'], [])
+        self.raw.antibiotic_entries.filter(ab_Abx='MEM').update(ab_MIC_enRIS='R')
+        self.assertEqual(self.client.get(url, {**query, 'tag_status': 'tagged'}).context['automatic_rows'], [])
+        self.assertFalse(PanelCountOverride.objects.exists())
+        self.assertFalse(LaboratoryReferralTag.objects.exists())
+
     def test_all_required_s_counts_without_tags_or_passed_status(self):
         self.result('CIP')
         self.result('MEM')
@@ -384,6 +401,25 @@ class PanSTests(TestCase):
         self.assertFalse(matches_interpretation({'CIP'}, {'CIP': {'R', 'S'}}, 'R', 'any'))
         self.assertTrue(matches_interpretation({'CIP'}, {'CIP': {'I'}}, 'I_R', 'all'))
         self.assertTrue(matches_interpretation({'CIP'}, {'CIP': {'SDD'}}, 'SDD_R', 'all'))
+
+    def test_summary_only_workbook_optional_and_alternative_tests(self):
+        from apps.home.print_panels import PrintPanels
+        self.panel.raw_enabled = self.panel.final_enabled = False
+        self.panel.pan_s_rules = {'optional': ['MEM']}
+        self.panel.save()
+        self.assertFalse(PrintPanels().panels)
+        self.assertFalse(PrintPanels(final=True).panels)
+        self.result('CIP')
+        self.assertEqual(len(self.matches()), 1)
+        self.result('MEM', 'R')
+        self.assertFalse(self.matches())
+        self.panel.pan_s_rules = {'alternatives': [['CIP', 'MEM']]}
+        self.panel.save()
+        self.assertFalse(self.matches())
+        self.raw.antibiotic_entries.filter(ab_Abx='MEM').delete()
+        self.assertEqual(len(self.matches()), 1)
+        self.raw.antibiotic_entries.all().delete()
+        self.assertFalse(self.matches())
 
     def test_missing_blank_uninterpreted_and_non_s_results_never_count(self):
         self.result('CIP')

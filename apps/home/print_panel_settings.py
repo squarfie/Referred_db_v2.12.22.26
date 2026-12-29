@@ -109,8 +109,8 @@ class PrintPanelForm(forms.ModelForm):
         selected = [row for row in self.catalog if row.Whonet_Abx in tests]
         if len({row.Abx_code.upper() for row in selected}) > 58:
             self.add_error('test_codes', 'Choose at most 58 distinct antibiotics for the two-row report layout.')
-        if not cleaned.get('raw_enabled') and not cleaned.get('final_enabled'):
-            self.add_error(None, 'Select at least one printing stage.')
+        if not cleaned.get('raw_enabled') and not cleaned.get('final_enabled') and not cleaned.get('pan_s_enabled'):
+            self.add_error(None, 'Select a printing stage or automatic PAN-S counting.')
         cleaned['test_codes'] = list(dict.fromkeys(tests))
         return cleaned
 

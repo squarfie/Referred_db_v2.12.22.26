@@ -31,8 +31,8 @@
     // completion state. Explicit navigation to another section takes priority.
     var previous = state && document.getElementById(state.section);
     var explicit = location.hash.slice(1);
-    var hasErrors = previous && previous.querySelector('.text-danger:not([hidden]), .alert-danger, .is-invalid');
-    if (previous && state.wasComplete === false &&
+    var hasErrors = previous && previous.dataset.validationErrors === 'true';
+    if (previous && (state.wasComplete === false || state.section === 'receiving-summary') &&
         previous.classList.contains('is-complete') &&
         (!explicit || explicit === state.section) && !hasErrors) {
       var index = links.findIndex(function (link) { return link.hash === '#' + state.section; });

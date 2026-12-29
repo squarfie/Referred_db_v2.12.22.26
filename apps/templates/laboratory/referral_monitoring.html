@@ -136,7 +136,7 @@
     <section class="receiving-surface">
       <nav class="receiving-tabs" aria-label="Referral monitoring tabs">
         <a class="receiving-tab {% if tab == 'classify' %}active{% endif %}" href="?tab=classify&amp;{{ common_query }}">Classify Isolates</a>
-        <a class="receiving-tab {% if tab != 'classify' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
+        <a class="receiving-tab {% if tab == 'summary' %}active{% endif %}" href="?tab=summary&amp;{{ common_query }}">Summary</a>
         <a class="receiving-tab {% if tab == 'inventory' %}active{% endif %}" href="?tab=inventory&amp;{{ common_query }}">Raw Organism Inventory</a>
       </nav>
       <div class="receiving-card-body">
@@ -162,7 +162,9 @@
         {% if tab != 'classify' %}
         <div class="ref-summary-cards" aria-label="Reporting totals">
           {% for row in receiving_rows %}
+          {% if tab == 'inventory' or not row.raw_inventory %}
           <div class="ref-summary-card{% if row.raw_inventory %} raw-inventory-summary{% endif %}"><span>{{ row.label }}</span><strong>{% if row.total_url %}<a href="{{ row.total_url }}">{{ row.total }}</a>{% else %}{{ row.total }}{% endif %}</strong></div>
+          {% endif %}
           {% endfor %}
         </div>
         <div class="ref-summary-toolbar">
@@ -186,11 +188,11 @@
           <table class="table ref-summary mb-0" data-no-sort>
             <colgroup><col class="summary-label-col"><col class="summary-total-col">{% for code in columns %}<col class="summary-site-col">{% endfor %}</colgroup>
             <thead><tr><th scope="col" class="sticky-label" rowspan="2"><button type="button" class="ref-inventory-sort" data-sort-column="0">{% if tab == "inventory" %}Organism{% else %}Organism / Criterion{% endif %} <span aria-hidden="true">↕</span></button></th><th scope="col" class="sticky-total" rowspan="2"><button type="button" class="ref-inventory-sort" data-sort-column="1">Total <span aria-hidden="true">↕</span></button></th>{% for label, codes in groups %}<th scope="colgroup" colspan="{{ codes|length }}">{{ label }}</th>{% endfor %}</tr><tr>{% for code in columns %}<th scope="col"><button type="button" class="ref-inventory-sort" data-sort-column="{{ forloop.counter|add:1 }}">{{ code }} <span aria-hidden="true">↕</span></button></th>{% endfor %}</tr></thead>
-            <tbody>
+            {% if tab == 'summary' %}<tbody>
             {% for row in receiving_rows %}
             <tr{% if row.raw_inventory %} class="raw-inventory-summary"{% endif %}><th scope="row" class="sticky-label">{{ row.label }}</th>{% include "laboratory/includes/referral_summary_counts.html" %}</tr>
             {% endfor %}
-            </tbody>
+            </tbody>{% endif %}
             {% for category in categories %}
             <tbody>
             <tr class="category-row"><th scope="row" class="sticky-label"><button type="button" class="ref-category-toggle" aria-expanded="true" aria-controls="ref-category-{{ forloop.counter }}"><i class="fas fa-chevron-down" aria-hidden="true"></i>{{ category.label }}</button></th>{% include "laboratory/includes/referral_summary_counts.html" with row=category %}</tr>

@@ -1647,3 +1647,12 @@ VERIFY: 8 focused Django tests passed, including matrix GET/POST, multi-panel up
 2026-12-22 | REQUEST: Name the new behavior REFERRED DB Version 2 and update README.
 ACTION: Updated README.md with Version 2 WHONET resource sync, antibiotic panel matrix, ARSP grouping defaults, printing versus encoding behavior, reference limitations, routes and Ubuntu upgrade commands.
 FILES: README.md; PROJECT_ACTIVITY_LOG.txt.
+
+Register layout | Requested alignment of Load register with Month and Year. Matched bottom spacing and 42px field height. Files: apps/templates/laboratory/laboratory_register.html, PROJECT_ACTIVITY_LOG.txt.
+
+REQUEST | Create configured antibiotic panels in the database from CLSI_ORG_ATC_09092025_cel.xlsx for summary testing, including optional and OR statuses.
+ACTION | Applied home 0066 and saved 16 editable ARSP group panels in PostgreSQL, PAN-S enabled for referral and confirmatory only. Retained matched disk/MIC methods, deduplicated repeated entries. Missing exact disk codes FDC_ND, MTR_ND, SXT_ND1_2, TZD_ND have MIC coverage. Grouped contiguous OR rows by status; singleton OR rows in SPN treated as required pending review. Urine/species footnotes and tiers are not additional eligibility filters. No Raw/Final report activation.
+VERIFY | 44 focused tests passed. Database readback and 2026 summary: 16 rules at each stage, 58 referral matches and 0 confirmatory matches.
+FILES | Resources/clsi_summary_panels_2025.json, apps/home/management/commands/import_clsi_summary_panels.py, apps/home/migrations/0066_panel_summary_rules.py, apps/home/models.py, apps/home/print_panels.py, apps/home/print_panel_settings.py, apps/templates/settings/antibiotic_print_panels.html, apps/laboratory/pan_s.py, apps/laboratory/test_pan_s.py, PROJECT_ACTIVITY_LOG.txt.
+
+REQUEST | Automatically tick historical referral matches. Verified 58 checked cells for 58 matches in the 2026 referral matrix. Fixed Tagged and Not tagged filters for automatic matches including Raw-only records. Preserved manual overrides and encoded results. 52 targeted tests passed. Files: apps/laboratory/referral_monitoring.py, apps/laboratory/test_pan_s.py, PROJECT_ACTIVITY_LOG.txt.

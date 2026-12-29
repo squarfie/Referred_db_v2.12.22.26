@@ -27,6 +27,21 @@
   if (nav) {
     var initial = (state && state.section) || location.hash.slice(1) || page.dataset.defaultStep;
     if (!links.some(function (link) { return link.hash === '#' + initial; })) initial = page.dataset.defaultStep;
+    // A completed step should advance only when this submission changed its
+    // completion state. Explicit navigation to another section takes priority.
+    var previous = state && document.getElementById(state.section);
+    var explicit = location.hash.slice(1);
+    var hasErrors = previous && previous.querySelector('.text-danger:not([hidden]), .alert-danger, .is-invalid');
+    if (previous && state.wasComplete === false &&
+        previous.classList.contains('is-complete') &&
+        (!explicit || explicit === state.section) && !hasErrors) {
+      var index = links.findIndex(function (link) { return link.hash === '#' + state.section; });
+      if (index >= 0 && index + 1 < links.length) {
+        initial = links[index + 1].hash.slice(1);
+        state = null;
+        selectSection(initial, true);
+      }
+    }
     selectSection(initial, false);
     links.forEach(function (link) {
       link.addEventListener('click', function (event) {
@@ -50,6 +65,7 @@
     try {
       sessionStorage.setItem(key, JSON.stringify({
         at: Date.now(), x: window.scrollX, y: window.scrollY,
+        wasComplete: !!(form.closest('section.receiving-form-card') && form.closest('section.receiving-form-card').classList.contains('is-complete')),
         section: nav && nav.querySelector('[aria-current="step"]') ?
           nav.querySelector('[aria-current="step"]').hash.slice(1) : '',
         open: Array.from(page.querySelectorAll('details')).map(function (detail) {

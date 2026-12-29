@@ -112,6 +112,15 @@ def summary_data(f, site_codes):
         counts = [totals.get(code, {}).get(key, 0) or 0 for code in sites]
         rows.append({"label": label, "counts": counts, "total": sum(counts)})
 
+    # Raw Data includes historical encoded isolates without receiving records.
+    raw_by_site = defaultdict(int)
+    for item in inventory_counts:
+        raw_by_site[item["monitoring_site"]] += item["total"]
+    raw_counts = [raw_by_site[code] for code in sites]
+    rows.append({"label": "Total Raw Data Isolates", "counts": raw_counts,
+                 "total": sum(raw_counts), "export_category": "Raw Data",
+                 "raw_inventory": True})
+
     site_field = RECEIPT + "__site__SiteCode"
     manual_by_site = dict(cohort(f).filter(for_n439=True).order_by().values(site_field)
                           .annotate(total=Count("pk")).values_list(site_field, "total"))
